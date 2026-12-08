@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ЭРЗИ, автоуслуги. Демо-версия сайта</title>
+<meta name="description" content="Демонстрационная версия сайта для автоцентра ЭРЗИ: полировка, керамика, химчистка, шумоизоляция, ремонт бамперов, обработка днища.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050606">
+<meta property="og:title" content="ЭРЗИ. Искусство ухода за автомобилем">
+<meta property="og:description" content="Демо-версия сайта">
+<meta property="og:image" content="https://s2ativ.github.io/demos/erzi/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23050606' stroke='%2323e25d' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#services">К услугам</a>
+
+<header class="top">
+  <a class="logo" href="#hero" aria-label="ЭРЗИ, в начало">ЭРЗИ<small>автоуслуги</small></a>
+  <nav aria-label="Разделы">
+    <a href="#services">Услуги</a><a href="#works">Работы</a><a href="#why">Почему мы</a><a href="#contacts">Контакты</a>
+  </nav>
+  <a class="tel" href="tel:+79676050606">+7 (967) 605-0606</a>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <div class="stage" aria-hidden="true">
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/hm-dark.jpg"><img id="poster" src="img/hd-dark.jpg" alt=""></picture>
+    <noscript><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hm-full.jpg"><img src="img/hd-full.jpg" alt=""></picture></noscript>
+    <canvas id="light"></canvas>
+  </div>
+  <div class="hero-in">
+    <h1>Искусство ухода за&nbsp;автомобилем</h1>
+    <div class="hero-foot">
+      <p>Профессиональный уход, защита и&nbsp;восстановление вашего автомобиля</p>
+      <a class="btn" href="#services">Выбрать услугу</a>
+    </div>
+  </div>
+  <p class="hint" aria-hidden="true"><span class="h-m">Ведите мышью: свет пойдёт по&nbsp;кузову</span><span class="h-t">Проведите пальцем по&nbsp;машине</span></p>
+</section>
+
+<section class="services" id="services">
+  <h2>Наши услуги</h2>
+  <div class="cards" id="cards">
+    <article class="card" data-s="полировку">
+      <img src="img/polish.webp" width="840" height="840" loading="lazy" alt="Чёрный капот с чёткими отражениями ламп">
+      <div><h3>Полировка</h3><p>Убираем мелкие царапины и&nbsp;мутность лака. Цвет снова глубокий, отражения чёткие.</p><a class="btn">Записаться</a></div>
+    </article>
+    <article class="card" data-s="керамику">
+      <img src="img/ceramic.webp" width="840" height="840" loading="lazy" alt="Капли воды на капоте с керамическим покрытием">
+      <div><h3>Керамика</h3><p>Защитное покрытие поверх лака. Вода собирается в&nbsp;капли, машину легче мыть.</p><a class="btn">Записаться</a></div>
+    </article>
+    <article class="card" data-s="химчистку салона">
+      <img src="img/seats.webp" width="840" height="840" loading="lazy" alt="Чистые светлые сиденья">
+      <div><h3>Химчистка салона</h3><p>Чистим сиденья, обивку и&nbsp;пластик от&nbsp;пятен, пыли и&nbsp;запахов.</p><a class="btn">Записаться</a></div>
+    </article>
+    <article class="card" data-s="шумоизоляцию салона">
+      <img src="img/noise.webp" width="840" height="840" loading="lazy" alt="Пол салона, оклеенный листами шумоизоляции">
+      <div><h3>Шумоизоляция салона</h3><p>Оклеиваем салон изнутри. Меньше гула от&nbsp;колёс, музыка звучит чище.</p><a class="btn">Записаться</a></div>
+    </article>
+    <article class="card" data-s="ремонт бампера">
+      <img src="img/bumper.webp" width="840" height="840" loading="lazy" alt="Целый передний бампер чёрного автомобиля">
+      <div><h3>Ремонт бамперов</h3><p>Трещины, сколы и&nbsp;потёртости после парковок. Восстанавливаем форму и&nbsp;вид.</p><a class="btn">Записаться</a></div>
+    </article>
+    <article class="card" data-s="обработку днища">
+      <img src="img/under.webp" width="840" height="840" loading="lazy" alt="Днище поднятого автомобиля">
+      <div><h3>Обработка днища</h3><p>Защитный слой снизу: от&nbsp;соли, воды, камней и&nbsp;ржавчины.</p><a class="btn">Записаться</a></div>
+    </article>
+  </div>
+</section>
+
+<section class="works" id="works">
+  <div class="works-head"><h2>Наши работы</h2><p>Потяните линию и&nbsp;сравните. В&nbsp;демо-версии показаны 3D-примеры, на&nbsp;их&nbsp;место встанут фото реальных работ автоцентра.</p></div>
+  <div class="pairs">
+    <figure class="ba" data-a="polish"><figcaption>Полировка капота</figcaption></figure>
+    <figure class="ba" data-a="bumper"><figcaption>Ремонт бампера</figcaption></figure>
+    <figure class="ba" data-a="seats"><figcaption>Химчистка сидений</figcaption></figure>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <h2>Почему выбирают нас</h2>
+  <ul>
+    <li><h3>Кузов, салон и&nbsp;днище в&nbsp;одном месте</h3><p>Шесть услуг под одной вывеской. Не&nbsp;нужно возить машину по&nbsp;разным мастерам.</p></li>
+    <li><h3>Запись за&nbsp;минуту</h3><p>Выберите услугу, и&nbsp;WhatsApp откроется с&nbsp;готовым сообщением.</p></li>
+    <li><h3>Вопрос можно показать</h3><p>Пришлите фото царапины или салона в&nbsp;WhatsApp. Так проще обсудить работу.</p></li>
+    <li><h3>Работы на&nbsp;виду</h3><p>Смотрите примеры в&nbsp;Instagram* <a href="https://www.instagram.com/avto_uslugi_06/" target="_blank" rel="noopener">@avto_uslugi_06</a>.</p></li>
+  </ul>
+</section>
+
+<section class="contacts" id="contacts">
+  <h2>Контакты</h2>
+  <a class="bigtel" href="tel:+79676050606">+7 (967) 605&#8209;0606</a>
+  <dl>
+    <div><dt>WhatsApp</dt><dd><a href="https://wa.me/79676050606" target="_blank" rel="noopener">Написать сообщение</a></dd></div>
+    <div><dt>Instagram*</dt><dd><a href="https://www.instagram.com/avto_uslugi_06/" target="_blank" rel="noopener">@avto_uslugi_06</a></dd></div>
+    <div><dt>Где мы</dt><dd><a href="https://yandex.ru/maps/?text=%D0%9A%D0%B0%D1%80%D0%B0%D0%B1%D1%83%D0%BB%D0%B0%D0%BA%2C%20%D0%98%D0%BD%D0%B3%D1%83%D1%88%D0%B5%D1%82%D0%B8%D1%8F" target="_blank" rel="noopener">Карабулак</a> / <a href="https://yandex.ru/maps/?text=%D0%AD%D0%BA%D0%B0%D0%B6%D0%B5%D0%B2%D0%BE%2C%20%D0%98%D0%BD%D0%B3%D1%83%D1%88%D0%B5%D1%82%D0%B8%D1%8F" target="_blank" rel="noopener">Экажево</a><span>Точный адрес уточните при записи</span></dd></div>
+  </dl>
+</section>
+
+<section class="final" id="book">
+  <picture aria-hidden="true"><source media="(max-aspect-ratio:1/1)" srcset="img/hm-full.jpg"><img src="img/hd-full.jpg" loading="lazy" alt=""></picture>
+  <div class="final-in">
+    <h2>Доверьте свой автомобиль профессионалам</h2>
+    <fieldset><legend>Что нужно сделать?</legend><div class="chips" id="chips"></div></fieldset>
+    <a class="btn" id="go" href="https://wa.me/79676050606" target="_blank" rel="noopener">Записаться сейчас</a>
+    <p class="msg">Откроется WhatsApp с&nbsp;текстом: <q id="msg">Здравствуйте! Хочу записаться.</q></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><b>Демо-версия.</b> Концепт сайта для автоцентра «ЭРЗИ», не&nbsp;официальный сайт. Изображения: 3D-визуализация.</p>
+  <p>* Instagram принадлежит компании Meta, признанной в&nbsp;России экстремистской организацией и&nbsp;запрещённой.</p>
+  <p>3D-модель: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>, Eric Chadwick, Darmstadt Graphics Group, <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>, материалы и&nbsp;свет изменены.</p>
+</footer>
+
+<div class="bar" id="bar"><a href="tel:+79676050606">Позвонить</a><a class="g" href="https://wa.me/79676050606?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F." target="_blank" rel="noopener">WhatsApp</a></div>
+<p class="demo">Демо-версия сайта</p>
+<script src="app.js"></script>
+</body>
+</html>
