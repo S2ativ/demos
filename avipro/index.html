@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVIPRO. Покупай. Продавай. Находи</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Manrope','system-ui','sans-serif']},colors:{brand:{50:'#eef4ff',100:'#d9e6ff',500:'#2563eb',600:'#1d4fd8',700:'#1a3fb0',900:'#0b1b4d'}}}}}</script>
+<style>
+body{font-family:Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+<div id="root"><p style="padding:40px;font-family:sans-serif">Загружаем AVIPRO…</p></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useMemo,useRef} = React;
+const L = window.LucideReact || {};
+const I = ({n,...p}) => { const C = L[n]; return C ? <C size={20} strokeWidth={2} {...p}/> : null; };
+
+/* ---------- Данные. Слой api: сейчас localStorage, позже сервер ---------- */
+const CATS = [
+  {id:'electronics',name:'Электроника',icon:'Smartphone',c:'bg-sky-50 text-sky-700'},
+  {id:'auto',name:'Автомобили',icon:'Car',c:'bg-indigo-50 text-indigo-700'},
+  {id:'realty',name:'Недвижимость',icon:'Building2',c:'bg-violet-50 text-violet-700'},
+  {id:'clothes',name:'Одежда и обувь',icon:'Shirt',c:'bg-rose-50 text-rose-700'},
+  {id:'home',name:'Дом и ремонт',icon:'Hammer',c:'bg-amber-50 text-amber-700'},
+  {id:'kids',name:'Детские товары',icon:'Baby',c:'bg-pink-50 text-pink-700'},
+  {id:'jobs',name:'Работа',icon:'Briefcase',c:'bg-emerald-50 text-emerald-700'},
+  {id:'services',name:'Услуги',icon:'Wrench',c:'bg-teal-50 text-teal-700'},
+  {id:'sport',name:'Спорт и отдых',icon:'Bike',c:'bg-lime-50 text-lime-700'},
+];
+const CITIES = ['Москва','Санкт-Петербург','Казань','Краснодар','Грозный','Махачкала','Нальчик','Ростов-на-Дону'];
+const SELLERS = [
+  {id:'s1',name:'Алексей',rating:4.9,since:2021,shop:false},
+  {id:'s2',name:'TechStore',rating:4.8,since:2019,shop:true,about:'Смартфоны и ноутбуки с гарантией',icon:'Smartphone'},
+  {id:'s3',name:'АвтоДом',rating:4.7,since:2018,shop:true,about:'Проверенные автомобили с пробегом',icon:'Car'},
+  {id:'s4',name:'Марина',rating:5.0,since:2022,shop:false},
+  {id:'s5',name:'Уютный дом',rating:4.9,since:2020,shop:true,about:'Мебель и товары для дома',icon:'Sofa'},
+  {id:'s6',name:'KidsLand',rating:4.8,since:2021,shop:true,about:'Всё для детей от 0 до 12 лет',icon:'Baby'},
+];
+const img = (k,i) => `https://loremflickr.com/800/600/${k}?lock=${i}`;
+const D = 864e5, now = Date.now();
+const SEED = [
+  ['iPhone 15 Pro, 256 ГБ, титан','electronics',89900,'iphone',11,'s2','Состояние нового, аккумулятор 97%. Полный комплект, чек и гарантия магазина.'],
+  ['MacBook Air M2, 13 дюймов','electronics',74500,'macbook',12,'s2','Почти без следов использования, 120 циклов зарядки. Зарядка в комплекте.'],
+  ['Sony PlayStation 5 с дисководом','electronics',47000,'playstation',13,'s1','Два геймпада, три игры. Работает без нареканий.'],
+  ['Наушники AirPods Pro 2','electronics',16900,'headphones',14,'s2','Оригинал, новые, запечатанные.'],
+  ['Toyota Camry 2021, 2.5 AT','auto',2950000,'toyota,car',21,'s3','Один владелец, обслуживание у дилера, пробег 48 000 км.'],
+  ['Kia Rio 2019, 1.6 MT','auto',1150000,'sedan,car',22,'s3','Хорошее состояние, зимняя резина в подарок.'],
+  ['BMW X5 2020, дизель','auto',6100000,'bmw,suv',23,'s3','Полная комплектация, пробег 70 000 км, без ДТП.'],
+  ['2-комн. квартира, 58 м², 7/16 эт.','realty',8700000,'apartment,interior',31,'s4','Свежий ремонт, рядом школа и метро. Документы готовы.'],
+  ['Студия 26 м² в новостройке','realty',4300000,'studio,apartment',32,'s1','Чистовая отделка, сдача дома в этом году.'],
+  ['Дом 140 м² с участком 8 соток','realty',12500000,'house',33,'s4','Газ, вода, баня. Тихий посёлок, 20 минут до центра.'],
+  ['Кроссовки Nike Air Max, 42','clothes',6900,'sneakers',41,'s1','Носил пару раз, не подошёл размер.'],
+  ['Пуховик зимний, размер M','clothes',5500,'jacket',42,'s4','Тёплый, лёгкий, капюшон с мехом.'],
+  ['Диван угловой, серый','home',32000,'sofa',51,'s5','Механизм еврокнижка, ящик для белья. Самовывоз.'],
+  ['Перфоратор Bosch GBH 2-26','home',8900,'drill,tools',52,'s1','В кейсе, с набором буров.'],
+  ['Коляска 2 в 1, графит','kids',18500,'stroller',61,'s6','Люлька и прогулочный блок, дождевик в комплекте.'],
+  ['Конструктор LEGO City, 900 деталей','kids',4200,'lego',62,'s6','Новый, в коробке.'],
+  ['Менеджер по продажам, от 70 000 ₽','jobs',70000,'office',71,'s3','Полный день, оформление по ТК, обучение за счёт компании.'],
+  ['Ремонт квартир под ключ','services',3500,'renovation',81,'s5','Цена за м². Смета бесплатно, гарантия на работы.'],
+  ['Велосипед горный Stels, 27.5','sport',21000,'mountainbike',91,'s1','Рама 18", гидравлические тормоза.'],
+  ['Палатка 4-местная','sport',7800,'tent,camping',92,'s4','Использовалась один сезон, всё целое.'],
+].map((r,i)=>({id:'d'+i,title:r[0],cat:r[1],price:r[2],photos:[img(r[3],r[4]),img(r[3],r[4]+100),img(r[3],r[4]+200)],seller:r[5],desc:r[6],city:CITIES[i%CITIES.length],date:now-((i*7)%30)*D/2-i*3600e3,views:120+((i*37)%900),mine:false}));
+
+const store = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem('avipro.'+k))??d}catch{return d}}, set:(k,v)=>{try{localStorage.setItem('avipro.'+k,JSON.stringify(v))}catch{}} };
+const api = { // заменить на fetch('/api/...') при подключении сервера
+  listings: () => [...store.get('mine',[]), ...SEED],
+  publish: (ad) => { const m=[ad,...store.get('mine',[])]; store.set('mine',m); return ad; },
+  remove: (id) => store.set('mine',store.get('mine',[]).filter(a=>a.id!==id)),
+};
+
+const rub = n => n.toLocaleString('ru-RU')+' ₽';
+const ago = t => { const d=Math.floor((now-t)/D); return d<=0?'Сегодня':d===1?'Вчера':d+' дн. назад'; };
+const go = h => { location.hash = h; window.scrollTo({top:0}); };
+function useHash(){ const [h,s]=useState(location.hash||'#/'); useEffect(()=>{const f=()=>s(location.hash||'#/');addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]); return h; }
+
+/* ---------- Компоненты ---------- */
+function Photo({src,alt,className}){ const [err,setErr]=useState(false);
+  return err||!src ? <div className={"bg-gradient-to-br from-brand-100 to-slate-100 grid place-items-center text-brand-500 "+className}><I n="Image" size={32}/></div>
+  : <img src={src} alt={alt} loading="lazy" onError={()=>setErr(true)} className={"object-cover bg-slate-100 "+className}/>; }
+
+function Card({ad,fav,toggle}){ return (
+  <a href={'#/ad/'+ad.id} onClick={e=>{e.preventDefault();go('#/ad/'+ad.id)}} className="group block fade">
+    <div className="relative overflow-hidden rounded-2xl">
+      <Photo src={ad.photos[0]} alt={ad.title} className="w-full aspect-[4/3] transition duration-500 group-hover:scale-105"/>
+      <button aria-label="В избранное" onClick={e=>{e.preventDefault();e.stopPropagation();toggle(ad.id)}}
+        className={"absolute top-2.5 right-2.5 w-9 h-9 rounded-full grid place-items-center backdrop-blur bg-white/85 transition active:scale-90 "+(fav?'text-rose-500':'text-slate-500 hover:text-slate-900')}>
+        <I n="Heart" size={18} fill={fav?'currentColor':'none'}/></button>
+      {ad.mine && <span className="absolute left-2.5 top-2.5 text-xs font-semibold bg-brand-500 text-white px-2 py-1 rounded-lg">Моё</span>}
+    </div>
+    <div className="pt-2.5">
+      <p className="font-extrabold text-[17px]">{rub(ad.price)}</p>
+      <p className="text-[15px] leading-snug line-clamp-2 mt-0.5 group-hover:text-brand-600">{ad.title}</p>
+      <p className="text-[13px] text-slate-500 mt-1">{ad.city} · {ago(ad.date)}</p>
+    </div>
+  </a>);}
+
+function Grid({items,favs,toggle,empty}){ return items.length
+  ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7">{items.map(a=><Card key={a.id} ad={a} fav={favs.includes(a.id)} toggle={toggle}/>)}</div>
+  : <div className="text-center py-16 text-slate-500"><I n="SearchX" size={36} className="mx-auto mb-3"/>{empty}</div>; }
+
+function Section({title,children,more}){ return <section className="mt-12"><div className="flex items-end justify-between mb-5"><h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>{more}</div>{children}</section>; }
+
+function Header({q,setQ,favCount}){
+  const [v,setV]=useState(q); useEffect(()=>setV(q),[q]);
+  const submit=e=>{e.preventDefault();setQ(v);go('#/search')};
+  return (
+  <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-100">
+    <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3 md:gap-6">
+      <a href="#/" onClick={e=>{e.preventDefault();setQ('');go('#/')}} className="flex items-center gap-2 shrink-0">
+        <span className="w-9 h-9 rounded-xl bg-brand-500 text-white grid place-items-center font-extrabold">A</span>
+        <span className="hidden sm:block font-extrabold text-xl tracking-tight">AVI<span className="text-brand-500">PRO</span></span>
+      </a>
+      <form onSubmit={submit} className="flex-1 flex items-center bg-slate-100 rounded-xl px-3 h-11 focus-within:ring-2 ring-brand-500">
+        <I n="Search" size={18} className="text-slate-400"/>
+        <input value={v} onChange={e=>setV(e.target.value)} placeholder="Поиск по объявлениям" className="flex-1 bg-transparent outline-none px-2 text-[15px] min-w-0"/>
+        <button className="hidden sm:block text-sm font-semibold text-brand-600 px-2">Найти</button>
+      </form>
+      <nav className="hidden md:flex items-center gap-1">
+        <a href="#/profile/favs" className="relative p-2.5 rounded-xl hover:bg-slate-100" aria-label="Избранное"><I n="Heart"/>{favCount>0&&<span className="absolute top-1 right-1 text-[10px] bg-rose-500 text-white rounded-full min-w-4 h-4 px-1 grid place-items-center">{favCount}</span>}</a>
+        <a href="#/chat" className="p-2.5 rounded-xl hover:bg-slate-100" aria-label="Сообщения"><I n="MessageCircle"/></a>
+        <a href="#/profile" className="p-2.5 rounded-xl hover:bg-slate-100" aria-label="Профиль"><I n="UserRound"/></a>
+      </nav>
+      <a href="#/new" className="hidden md:inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold h-11 px-5 rounded-xl transition"><I n="Plus" size={18}/>Разместить объявление</a>
+    </div>
+  </header>);}
+
+function MobileNav({favCount}){ const h=useHash(); const it=[['#/','Главная','House'],['#/search','Поиск','Search'],['#/new','Разместить','PlusCircle'],['#/chat','Чаты','MessageCircle'],['#/profile','Профиль','UserRound']];
+  return <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-100 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+    {it.map(([href,t,n])=>{const a=href==='#/'?h==='#/':h.startsWith(href);return <a key={href} href={href} className={"flex flex-col items-center gap-0.5 py-2 text-[11px] "+(a?'text-brand-600':'text-slate-500')}><I n={n} size={22}/>{t}</a>})}
+  </nav>;}
+
+function Home({ads,favs,toggle,setCat}){
+  const popular=[...ads].sort((a,b)=>b.views-a.views).slice(0,10), fresh=[...ads].sort((a,b)=>b.date-a.date).slice(0,10);
+  const rec = useMemo(()=>{const c=ads.filter(a=>favs.includes(a.id)).map(a=>a.cat);return ads.filter(a=>c.length?c.includes(a.cat)&&!favs.includes(a.id):a.price<20000).slice(0,5)},[ads,favs]);
+  return <main className="max-w-7xl mx-auto px-4 pb-28">
+    <section className="mt-6 rounded-3xl bg-brand-900 text-white p-7 md:p-12 relative overflow-hidden fade">
+      <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-brand-500/40 blur-3xl"></div>
+      <div className="relative max-w-xl">
+        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">Покупай. Продавай. Находи.</h1>
+        <p className="mt-4 text-brand-100 text-lg">Товары, автомобили, недвижимость и услуги рядом с вами.</p>
+        <div className="mt-7 flex flex-wrap gap-3"><a href="#/new" className="bg-white text-brand-900 font-bold h-12 px-6 rounded-xl inline-flex items-center gap-2"><I n="Plus" size={18}/>Разместить объявление</a><a href="#/search" className="bg-white/10 hover:bg-white/20 font-semibold h-12 px-6 rounded-xl inline-flex items-center">Смотреть объявления</a></div>
+      </div>
+    </section>
+    <section className="mt-8 flex md:grid md:grid-cols-9 gap-3 overflow-x-auto noscroll -mx-4 px-4 md:mx-0 md:px-0">
+      {CATS.map(c=><button key={c.id} onClick={()=>{setCat(c.id);go('#/search')}} className="shrink-0 w-28 md:w-auto rounded-2xl bg-slate-50 hover:bg-slate-100 p-3 text-left transition hover:-translate-y-0.5">
+        <span className={"w-10 h-10 rounded-xl grid place-items-center "+c.c}><I n={c.icon}/></span><span className="block mt-3 text-sm font-semibold leading-tight">{c.name}</span></button>)}
+    </section>
+    <Section title="Популярные объявления"><Grid items={popular} favs={favs} toggle={toggle}/></Section>
+    <Section title="Новые объявления"><Grid items={fresh} favs={favs} toggle={toggle}/></Section>
+    <Section title="Рекомендации для вас" more={<span className="text-sm text-slate-500 hidden sm:block">{favs.length?'По вашему избранному':'Добавьте товары в избранное, и подборка станет точнее'}</span>}><Grid items={rec} favs={favs} toggle={toggle}/></Section>
+    <Section title="Популярные магазины">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{SELLERS.filter(s=>s.shop).map(s=><a key={s.id} href={'#/seller/'+s.id} className="rounded-2xl border border-slate-200 p-5 hover:border-brand-500 hover:shadow-lg hover:shadow-brand-500/10 transition">
+        <div className="flex items-center gap-3"><span className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center"><I n={s.icon}/></span><div><p className="font-bold">{s.name}</p><p className="text-sm text-slate-500 flex items-center gap-1"><I n="Star" size={14} className="text-amber-400" fill="currentColor"/>{s.rating} · {ads.filter(a=>a.seller===s.id).length} объявл.</p></div></div>
+        <p className="text-sm text-slate-600 mt-3">{s.about}</p></a>)}</div>
+    </Section>
+  </main>;}
+
+function Search({ads,favs,toggle,q,cat,setCat}){
+  const [min,setMin]=useState(''),[max,setMax]=useState(''),[sort,setSort]=useState('new'),[open,setOpen]=useState(false);
+  let r=ads.filter(a=>(!cat||a.cat===cat)&&(!q||(a.title+' '+a.desc).toLowerCase().includes(q.toLowerCase()))&&(!min||a.price>=+min)&&(!max||a.price<=+max));
+  r=[...r].sort(sort==='cheap'?(a,b)=>a.price-b.price:sort==='exp'?(a,b)=>b.price-a.price:(a,b)=>b.date-a.date);
+  const F=<div className="space-y-6">
+    <div><p className="font-bold mb-2">Категория</p><div className="flex flex-wrap lg:flex-col gap-1.5">
+      {[{id:'',name:'Все категории'},...CATS].map(c=><button key={c.id} onClick={()=>setCat(c.id)} className={"text-left px-3 py-2 rounded-lg text-sm "+(cat===c.id?'bg-brand-50 text-brand-700 font-semibold':'hover:bg-slate-100')}>{c.name}</button>)}</div></div>
+    <div><p className="font-bold mb-2">Цена, ₽</p><div className="flex gap-2">
+      <input inputMode="numeric" value={min} onChange={e=>setMin(e.target.value.replace(/\D/g,''))} placeholder="от" className="w-full h-11 px-3 rounded-lg bg-slate-100 outline-none focus:ring-2 ring-brand-500"/>
+      <input inputMode="numeric" value={max} onChange={e=>setMax(e.target.value.replace(/\D/g,''))} placeholder="до" className="w-full h-11 px-3 rounded-lg bg-slate-100 outline-none focus:ring-2 ring-brand-500"/></div></div>
+    <button onClick={()=>{setMin('');setMax('');setCat('')}} className="text-sm text-brand-600 font-semibold">Сбросить фильтры</button>
+  </div>;
+  return <main className="max-w-7xl mx-auto px-4 pb-28 pt-6 fade">
+    <div className="flex flex-wrap items-center gap-3 mb-6">
+      <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mr-auto">{q?`«${q}»`:cat?CATS.find(c=>c.id===cat).name:'Все объявления'} <span className="text-slate-400 font-semibold text-lg">{r.length}</span></h1>
+      <button onClick={()=>setOpen(!open)} className="lg:hidden h-10 px-4 rounded-lg bg-slate-100 font-semibold text-sm flex items-center gap-2"><I n="SlidersHorizontal" size={16}/>Фильтры</button>
+      <select value={sort} onChange={e=>setSort(e.target.value)} className="h-10 px-3 rounded-lg bg-slate-100 text-sm font-semibold outline-none"><option value="new">Сначала новые</option><option value="cheap">Сначала дешевле</option><option value="exp">Сначала дороже</option></select>
+    </div>
+    <div className="lg:grid lg:grid-cols-[230px_1fr] gap-8">
+      <aside className={(open?'block mb-6':'hidden')+" lg:block"}>{F}</aside>
+      <Grid items={r} favs={favs} toggle={toggle} empty="Ничего не нашли. Попробуйте изменить запрос или фильтры."/>
+    </div></main>;}
+
+function Ad({ad,favs,toggle,ads,toast}){
+  const [i,setI]=useState(0),[phone,setPhone]=useState(false);
+  if(!ad) return <main className="max-w-7xl mx-auto px-4 py-20 text-center"><p className="text-xl font-bold">Объявление не найдено</p><a href="#/" className="text-brand-600 font-semibold">На главную</a></main>;
+  const s=SELLERS.find(x=>x.id===ad.seller)||{name:'Вы',rating:5,since:2026}, fav=favs.includes(ad.id), cat=CATS.find(c=>c.id===ad.cat);
+  return <main className="max-w-7xl mx-auto px-4 pb-28 pt-5 fade">
+    <p className="text-sm text-slate-500 mb-4"><a href="#/" className="hover:text-brand-600">Главная</a> / <a href="#/search" className="hover:text-brand-600">{cat?.name}</a></p>
+    <div className="grid lg:grid-cols-[1fr_380px] gap-8">
+      <div>
+        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight lg:hidden mb-4">{ad.title}</h1>
+        <div className="relative rounded-3xl overflow-hidden bg-slate-100">
+          <Photo src={ad.photos[i]} alt={ad.title} className="w-full aspect-[4/3]"/>
+          {ad.photos.length>1&&<>
+            <button aria-label="Предыдущее фото" onClick={()=>setI((i-1+ad.photos.length)%ad.photos.length)} className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 grid place-items-center"><I n="ChevronLeft"/></button>
+            <button aria-label="Следующее фото" onClick={()=>setI((i+1)%ad.photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 grid place-items-center"><I n="ChevronRight"/></button>
+            <span className="absolute bottom-3 right-3 text-xs font-semibold bg-black/60 text-white px-2 py-1 rounded-lg">{i+1} / {ad.photos.length}</span></>}
+        </div>
+        <div className="flex gap-2 mt-3 overflow-x-auto noscroll">{ad.photos.map((p,k)=><button key={k} onClick={()=>setI(k)} className={"shrink-0 w-24 rounded-xl overflow-hidden ring-2 "+(k===i?'ring-brand-500':'ring-transparent')}><Photo src={p} className="w-24 h-18 aspect-[4/3]"/></button>)}</div>
+        <h2 className="text-xl font-extrabold mt-8 mb-2">Описание</h2><p className="text-[16px] leading-relaxed text-slate-700 whitespace-pre-line max-w-2xl">{ad.desc}</p>
+        <h2 className="text-xl font-extrabold mt-8 mb-2">Местоположение</h2>
+        <div className="rounded-2xl bg-[linear-gradient(45deg,#eef4ff_25%,#f8fafc_25%,#f8fafc_50%,#eef4ff_50%,#eef4ff_75%,#f8fafc_75%)] bg-[length:40px_40px] h-44 grid place-items-center max-w-2xl"><span className="flex items-center gap-2 bg-white rounded-xl px-4 py-2 font-semibold shadow"><I n="MapPin" className="text-brand-500"/>{ad.city}</span></div>
+        <p className="text-sm text-slate-500 mt-6">Опубликовано: {ago(ad.date)} · {ad.views} просмотров</p>
+      </div>
+      <aside className="lg:sticky lg:top-24 self-start space-y-4">
+        <div className="rounded-3xl border border-slate-200 p-6">
+          <h1 className="text-2xl font-extrabold tracking-tight hidden lg:block">{ad.title}</h1>
+          <p className="text-3xl font-extrabold mt-2">{rub(ad.price)}</p>
+          <div className="grid gap-2.5 mt-5">
+            <a href={'#/chat/'+ad.id} className="h-12 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold flex items-center justify-center gap-2"><I n="MessageCircle" size={18}/>Написать продавцу</a>
+            <button onClick={()=>setPhone(true)} className="h-12 rounded-xl bg-brand-50 text-brand-700 font-semibold flex items-center justify-center gap-2"><I n="Phone" size={18}/>{phone?'+7 900 000-00-00 (демо)':'Позвонить'}</button>
+            <button onClick={()=>{toggle(ad.id);toast(fav?'Убрано из избранного':'Добавлено в избранное')}} className="h-12 rounded-xl bg-slate-100 font-semibold flex items-center justify-center gap-2"><I n="Heart" size={18} fill={fav?'currentColor':'none'} className={fav?'text-rose-500':''}/>{fav?'В избранном':'В избранное'}</button>
+          </div>
+        </div>
+        <a href={s.id?'#/seller/'+s.id:'#/profile'} className="flex items-center gap-4 rounded-3xl border border-slate-200 p-5 hover:border-brand-500 transition">
+          <span className="w-14 h-14 rounded-full bg-brand-50 text-brand-700 grid place-items-center font-extrabold text-xl">{s.name[0]}</span>
+          <div><p className="font-bold">{s.name} {s.shop&&<span className="text-xs bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded ml-1">Магазин</span>}</p><p className="text-sm text-slate-500 flex items-center gap-1"><I n="Star" size={14} className="text-amber-400" fill="currentColor"/>{s.rating} · на AVIPRO с {s.since} г.</p></div>
+        </a>
+      </aside>
+    </div>
+    <Section title="Похожие объявления"><Grid items={ads.filter(a=>a.cat===ad.cat&&a.id!==ad.id).slice(0,5)} favs={favs} toggle={toggle}/></Section>
+  </main>;}
+
+function NewAd({onPublish}){
+  const [f,setF]=useState({cat:'',title:'',desc:'',price:'',city:'Москва'}),[photos,setPhotos]=useState([]),[err,setErr]=useState({});
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const add=e=>[...e.target.files].slice(0,6-photos.length).forEach(file=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);setPhotos(p=>[...p,c.toDataURL('image/jpeg',.75)])};im.src=r.result};r.readAsDataURL(file)});
+  const submit=e=>{e.preventDefault();const x={};if(!f.cat)x.cat='Выберите категорию';if(f.title.trim().length<3)x.title='Минимум 3 символа';if(!f.price)x.price='Укажите цену';setErr(x);if(Object.keys(x).length)return;
+    onPublish({id:'u'+Date.now(),title:f.title.trim(),cat:f.cat,price:+f.price,desc:f.desc.trim()||'Без описания',city:f.city,photos,seller:'',date:Date.now(),views:0,mine:true});};
+  const inp="w-full h-12 px-4 rounded-xl bg-slate-100 outline-none focus:ring-2 ring-brand-500 text-[16px]";
+  const E=({k})=>err[k]?<p className="text-sm text-rose-600 mt-1">{err[k]}</p>:null;
+  return <main className="max-w-2xl mx-auto px-4 pb-28 pt-6 fade">
+    <h1 className="text-3xl font-extrabold tracking-tight">Новое объявление</h1>
+    <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
+      <div><p className="font-semibold mb-2">Категория</p><div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{CATS.map(c=><button type="button" key={c.id} onClick={()=>setF({...f,cat:c.id})} className={"flex items-center gap-2 p-3 rounded-xl text-sm font-semibold text-left border-2 transition "+(f.cat===c.id?'border-brand-500 bg-brand-50':'border-transparent bg-slate-50 hover:bg-slate-100')}><I n={c.icon} size={18}/>{c.name}</button>)}</div><E k="cat"/></div>
+      <label className="block"><span className="font-semibold">Название</span><input value={f.title} onChange={upd('title')} maxLength={80} placeholder="Например, iPhone 14, 128 ГБ" className={inp+" mt-2"}/><E k="title"/></label>
+      <label className="block"><span className="font-semibold">Описание</span><textarea value={f.desc} onChange={upd('desc')} rows={5} placeholder="Состояние, комплектация, причина продажи" className={inp+" h-auto py-3 mt-2"}/></label>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <label className="block"><span className="font-semibold">Цена, ₽</span><input inputMode="numeric" value={f.price} onChange={e=>setF({...f,price:e.target.value.replace(/\D/g,'')})} placeholder="0" className={inp+" mt-2"}/><E k="price"/></label>
+        <label className="block"><span className="font-semibold">Город</span><select value={f.city} onChange={upd('city')} className={inp+" mt-2"}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></label>
+      </div>
+      <div><p className="font-semibold mb-2">Фотографии <span className="text-slate-400 font-normal">до 6 штук</span></p>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {photos.map((p,k)=><div key={k} className="relative aspect-square rounded-xl overflow-hidden"><img src={p} className="w-full h-full object-cover"/><button type="button" aria-label="Удалить фото" onClick={()=>setPhotos(photos.filter((_,j)=>j!==k))} className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 text-white grid place-items-center"><I n="X" size={14}/></button></div>)}
+          {photos.length<6&&<label className="aspect-square rounded-xl border-2 border-dashed border-slate-300 hover:border-brand-500 grid place-items-center cursor-pointer text-slate-500"><span className="text-center text-xs"><I n="ImagePlus" className="mx-auto mb-1"/>Добавить</span><input type="file" accept="image/*" multiple onChange={add} className="sr-only"/></label>}
+        </div></div>
+      <button className="w-full h-14 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-lg transition active:scale-[.99]">Опубликовать</button>
+    </form></main>;}
+
+function Profile({tab,ads,favs,toggle,toast,refresh}){
+  const mine=ads.filter(a=>a.mine), fav=ads.filter(a=>favs.includes(a.id));
+  const [name,setName]=useState(store.get('name','Пользователь')),[notif,setNotif]=useState(store.get('notif',true));
+  const tabs=[['','Профиль','UserRound'],['ads','Мои объявления','LayoutGrid'],['favs','Избранное','Heart'],['history','История','History'],['settings','Настройки','Settings']];
+  return <main className="max-w-7xl mx-auto px-4 pb-28 pt-6 fade">
+    <div className="flex items-center gap-4"><span className="w-16 h-16 rounded-full bg-brand-500 text-white grid place-items-center text-2xl font-extrabold">{name[0]||'П'}</span><div><h1 className="text-2xl font-extrabold">{name}</h1><p className="text-slate-500 text-sm">На AVIPRO с 2026 года</p></div></div>
+    <div className="flex gap-2 mt-6 overflow-x-auto noscroll border-b border-slate-100">{tabs.map(([k,t,n])=><a key={k} href={'#/profile'+(k?'/'+k:'')} className={"shrink-0 flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px "+(tab===k?'border-brand-500 text-brand-600':'border-transparent text-slate-500 hover:text-slate-900')}><I n={n} size={16}/>{t}</a>)}</div>
+    <div className="mt-6">
+      {tab===''&&<div className="grid sm:grid-cols-3 gap-4">{[['Объявлений',mine.length,'LayoutGrid'],['В избранном',fav.length,'Heart'],['Рейтинг','5.0','Star']].map(([t,v,n])=><div key={t} className="rounded-2xl bg-slate-50 p-6"><I n={n} className="text-brand-500"/><p className="text-3xl font-extrabold mt-3">{v}</p><p className="text-slate-500">{t}</p></div>)}</div>}
+      {tab==='ads'&&(mine.length?<div className="space-y-3">{mine.map(a=><div key={a.id} className="flex items-center gap-4 rounded-2xl border border-slate-200 p-3"><Photo src={a.photos[0]} className="w-20 h-20 rounded-xl"/><a href={'#/ad/'+a.id} className="flex-1 min-w-0"><p className="font-bold truncate">{a.title}</p><p className="text-sm text-slate-500">{rub(a.price)} · {a.city}</p><p className="text-xs text-emerald-600 font-semibold mt-1">Активно</p></a><button onClick={()=>{api.remove(a.id);refresh();toast('Объявление снято')}} className="text-sm font-semibold text-rose-600 px-3 py-2 rounded-lg hover:bg-rose-50">Снять</button></div>)}</div>
+        :<div className="text-center py-16"><p className="text-slate-500 mb-4">У вас пока нет объявлений</p><a href="#/new" className="bg-brand-500 text-white font-semibold px-6 py-3 rounded-xl">Разместить первое</a></div>)}
+      {tab==='favs'&&<Grid items={fav} favs={favs} toggle={toggle} empty="Нажмите на сердечко у объявления, и оно появится здесь."/>}
+      {tab==='history'&&(store.get('history',[]).length?<ol className="relative border-l-2 border-brand-100 ml-2 space-y-5">{store.get('history',[]).map((h,k)=><li key={k} className="pl-5 relative"><span className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-brand-500"></span><p className="font-semibold">{h.t}</p><p className="text-sm text-slate-500">{new Date(h.d).toLocaleString('ru-RU')}</p></li>)}</ol>:<p className="text-slate-500 py-10 text-center">История появится после первой публикации.</p>)}
+      {tab==='settings'&&<div className="max-w-md space-y-5">
+        <label className="block"><span className="font-semibold">Имя</span><input value={name} onChange={e=>setName(e.target.value)} className="w-full h-12 px-4 rounded-xl bg-slate-100 outline-none focus:ring-2 ring-brand-500 mt-2"/></label>
+        <label className="flex items-center justify-between rounded-xl bg-slate-50 p-4 cursor-pointer"><span className="font-semibold">Уведомления о сообщениях</span><input type="checkbox" checked={notif} onChange={e=>setNotif(e.target.checked)} className="w-5 h-5 accent-blue-600"/></label>
+        <button onClick={()=>{store.set('name',name||'Пользователь');store.set('notif',notif);toast('Настройки сохранены')}} className="h-12 px-6 rounded-xl bg-brand-500 text-white font-semibold">Сохранить</button>
+        <button onClick={()=>{['mine','favs','history','chats','name'].forEach(k=>localStorage.removeItem('avipro.'+k));location.hash='#/';location.reload()}} className="block text-sm text-slate-500 underline">Сбросить демо-данные</button>
+      </div>}
+    </div></main>;}
+
+const REPLIES=['Здравствуйте! Да, ещё актуально.','Можно посмотреть сегодня после 18:00.','Торг небольшой возможен при осмотре.','Отправлю дополнительные фото чуть позже.'];
+function Chat({adId,ads}){
+  const [chats,setChats]=useState(()=>store.get('chats',{}));
+  const ids=[...new Set([adId,...Object.keys(chats)].filter(Boolean))];
+  const [cur,setCur]=useState(adId||ids[0]); const [txt,setTxt]=useState(''); const end=useRef();
+  useEffect(()=>{store.set('chats',chats);end.current?.scrollIntoView({block:'end'})},[chats,cur]);
+  const ad=ads.find(a=>a.id===cur), msgs=chats[cur]||[];
+  const send=e=>{e.preventDefault();if(!txt.trim()||!cur)return;const m=[...msgs,{me:true,t:txt.trim()}];setChats({...chats,[cur]:m});setTxt('');
+    setTimeout(()=>setChats(c=>({...c,[cur]:[...(c[cur]||[]),{me:false,t:REPLIES[(c[cur]||[]).length%REPLIES.length]}]})),900);};
+  return <main className="max-w-5xl mx-auto px-4 pb-24 pt-6 fade">
+    <h1 className="text-2xl font-extrabold mb-4">Сообщения <span className="text-sm font-semibold text-slate-400">демо-чат</span></h1>
+    {!ids.length?<p className="text-slate-500 py-16 text-center">Откройте объявление и нажмите «Написать продавцу».</p>:
+    <div className="grid md:grid-cols-[260px_1fr] rounded-3xl border border-slate-200 overflow-hidden h-[70vh]">
+      <ul className="border-r border-slate-100 overflow-y-auto hidden md:block">{ids.map(id=>{const a=ads.find(x=>x.id===id);return a&&<li key={id}><button onClick={()=>setCur(id)} className={"w-full flex gap-3 p-3 text-left "+(id===cur?'bg-brand-50':'hover:bg-slate-50')}><Photo src={a.photos[0]} className="w-12 h-12 rounded-lg shrink-0"/><span className="min-w-0"><span className="block font-semibold text-sm truncate">{a.title}</span><span className="block text-xs text-slate-500 truncate">{(chats[id]||[]).at(-1)?.t||'Новый диалог'}</span></span></button></li>})}</ul>
+      <div className="flex flex-col min-h-0">
+        {ad&&<a href={'#/ad/'+ad.id} className="flex items-center gap-3 p-3 border-b border-slate-100"><Photo src={ad.photos[0]} className="w-10 h-10 rounded-lg"/><span className="min-w-0"><span className="block font-semibold text-sm truncate">{ad.title}</span><span className="text-sm text-slate-500">{rub(ad.price)}</span></span></a>}
+        <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-slate-50">{!msgs.length&&<p className="text-center text-sm text-slate-400 mt-8">Напишите первое сообщение</p>}{msgs.map((m,k)=><div key={k} className={"max-w-[80%] px-4 py-2.5 rounded-2xl text-[15px] fade "+(m.me?'ml-auto bg-brand-500 text-white rounded-br-md':'bg-white border border-slate-200 rounded-bl-md')}>{m.t}</div>)}<div ref={end}></div></div>
+        <form onSubmit={send} className="flex gap-2 p-3 border-t border-slate-100"><input value={txt} onChange={e=>setTxt(e.target.value)} placeholder="Сообщение" className="flex-1 h-12 px-4 rounded-xl bg-slate-100 outline-none focus:ring-2 ring-brand-500 text-[16px] min-w-0"/><button aria-label="Отправить" className="w-12 h-12 rounded-xl bg-brand-500 text-white grid place-items-center"><I n="Send" size={18}/></button></form>
+      </div></div>}
+  </main>;}
+
+function Seller({id,ads,favs,toggle}){ const s=SELLERS.find(x=>x.id===id); if(!s) return null;
+  return <main className="max-w-7xl mx-auto px-4 pb-28 pt-6 fade"><div className="flex items-center gap-4 mb-2"><span className="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center text-2xl font-extrabold">{s.name[0]}</span><div><h1 className="text-2xl font-extrabold">{s.name}</h1><p className="text-slate-500 text-sm">{s.about||'Частный продавец'} · рейтинг {s.rating}</p></div></div>
+  <Section title="Объявления продавца"><Grid items={ads.filter(a=>a.seller===id)} favs={favs} toggle={toggle}/></Section></main>; }
+
+function App(){
+  const h=useHash(); const [ads,setAds]=useState(api.listings()); const [favs,setFavs]=useState(store.get('favs',[]));
+  const [q,setQ]=useState(''),[cat,setCat]=useState(''),[msg,setMsg]=useState('');
+  const toast=t=>{setMsg(t);clearTimeout(window.__t);window.__t=setTimeout(()=>setMsg(''),2200)};
+  const toggle=id=>setFavs(f=>{const n=f.includes(id)?f.filter(x=>x!==id):[...f,id];store.set('favs',n);return n});
+  const publish=ad=>{api.publish(ad);store.set('history',[{t:'Опубликовано: '+ad.title,d:Date.now()},...store.get('history',[])]);setAds(api.listings());toast('Объявление опубликовано');go('#/');};
+  const [,r,a]=h.split('/'); const P={ads,favs,toggle};
+  const page = r==='ad'?<Ad ad={ads.find(x=>x.id===a)} {...P} toast={toast}/> : r==='search'?<Search {...P} q={q} cat={cat} setCat={setCat}/> : r==='new'?<NewAd onPublish={publish}/>
+    : r==='profile'?<Profile tab={a||''} {...P} toast={toast} refresh={()=>setAds(api.listings())}/> : r==='chat'?<Chat adId={a} ads={ads}/> : r==='seller'?<Seller id={a} {...P}/> : <Home {...P} setCat={setCat}/>;
+  return <>
+    <Header q={q} setQ={setQ} favCount={favs.length}/>
+    <div key={h}>{page}</div>
+    <footer className="border-t border-slate-100 mt-10 pb-24 md:pb-10"><div className="max-w-7xl mx-auto px-4 pt-8 text-sm text-slate-500 flex flex-wrap gap-x-6 gap-y-2 justify-between"><span><b className="text-slate-900">AVIPRO</b> · Покупай. Продавай. Находи.</span><span>Демо-версия: объявления и продавцы вымышлены, фото иллюстративные.</span></div></footer>
+    <MobileNav favCount={favs.length}/>
+    {msg&&<div className="fixed z-40 left-1/2 -translate-x-1/2 bottom-24 md:bottom-8 bg-slate-900 text-white px-5 py-3 rounded-xl font-semibold shadow-xl fade">{msg}</div>}
+  </>;}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
