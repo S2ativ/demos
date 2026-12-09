@@ -20,12 +20,14 @@ body{font-family:Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 <div id="root"><p style="padding:40px;font-family:sans-serif">Загружаем AVIPRO…</p></div>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <script type="text/babel" data-presets="react">
 const {useState,useEffect,useMemo,useRef} = React;
-const L = window.LucideReact || {};
-const I = ({n,...p}) => { const C = L[n]; return C ? <C size={20} strokeWidth={2} {...p}/> : null; };
+const camel = k => k.replace(/-(\w)/g,(_,c)=>c.toUpperCase());
+const I = ({n,size=20,fill='none',className=''}) => { const ic = window.lucide?.icons?.[n]; if(!ic) return null;
+  const kids = (ic[2]||[]).map(([t,a],k)=>React.createElement(t,{key:k,...Object.fromEntries(Object.entries(a).map(([x,y])=>[camel(x),y]))}));
+  return <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">{kids}</svg>; };
 
 /* ---------- Данные. Слой api: сейчас localStorage, позже сервер ---------- */
 const CATS = [
@@ -48,30 +50,30 @@ const SELLERS = [
   {id:'s5',name:'Уютный дом',rating:4.9,since:2020,shop:true,about:'Мебель и товары для дома',icon:'Sofa'},
   {id:'s6',name:'KidsLand',rating:4.8,since:2021,shop:true,about:'Всё для детей от 0 до 12 лет',icon:'Baby'},
 ];
-const img = (k,i) => `https://loremflickr.com/800/600/${k}?lock=${i}`;
+const img = (id,v) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&h=675&q=70`+['','&crop=left','&crop=right'][v];
 const D = 864e5, now = Date.now();
 const SEED = [
-  ['iPhone 15 Pro, 256 ГБ, титан','electronics',89900,'iphone',11,'s2','Состояние нового, аккумулятор 97%. Полный комплект, чек и гарантия магазина.'],
-  ['MacBook Air M2, 13 дюймов','electronics',74500,'macbook',12,'s2','Почти без следов использования, 120 циклов зарядки. Зарядка в комплекте.'],
-  ['Sony PlayStation 5 с дисководом','electronics',47000,'playstation',13,'s1','Два геймпада, три игры. Работает без нареканий.'],
-  ['Наушники AirPods Pro 2','electronics',16900,'headphones',14,'s2','Оригинал, новые, запечатанные.'],
-  ['Toyota Camry 2021, 2.5 AT','auto',2950000,'toyota,car',21,'s3','Один владелец, обслуживание у дилера, пробег 48 000 км.'],
-  ['Kia Rio 2019, 1.6 MT','auto',1150000,'sedan,car',22,'s3','Хорошее состояние, зимняя резина в подарок.'],
-  ['BMW X5 2020, дизель','auto',6100000,'bmw,suv',23,'s3','Полная комплектация, пробег 70 000 км, без ДТП.'],
-  ['2-комн. квартира, 58 м², 7/16 эт.','realty',8700000,'apartment,interior',31,'s4','Свежий ремонт, рядом школа и метро. Документы готовы.'],
-  ['Студия 26 м² в новостройке','realty',4300000,'studio,apartment',32,'s1','Чистовая отделка, сдача дома в этом году.'],
-  ['Дом 140 м² с участком 8 соток','realty',12500000,'house',33,'s4','Газ, вода, баня. Тихий посёлок, 20 минут до центра.'],
-  ['Кроссовки Nike Air Max, 42','clothes',6900,'sneakers',41,'s1','Носил пару раз, не подошёл размер.'],
-  ['Пуховик зимний, размер M','clothes',5500,'jacket',42,'s4','Тёплый, лёгкий, капюшон с мехом.'],
-  ['Диван угловой, серый','home',32000,'sofa',51,'s5','Механизм еврокнижка, ящик для белья. Самовывоз.'],
-  ['Перфоратор Bosch GBH 2-26','home',8900,'drill,tools',52,'s1','В кейсе, с набором буров.'],
-  ['Коляска 2 в 1, графит','kids',18500,'stroller',61,'s6','Люлька и прогулочный блок, дождевик в комплекте.'],
-  ['Конструктор LEGO City, 900 деталей','kids',4200,'lego',62,'s6','Новый, в коробке.'],
-  ['Менеджер по продажам, от 70 000 ₽','jobs',70000,'office',71,'s3','Полный день, оформление по ТК, обучение за счёт компании.'],
-  ['Ремонт квартир под ключ','services',3500,'renovation',81,'s5','Цена за м². Смета бесплатно, гарантия на работы.'],
-  ['Велосипед горный Stels, 27.5','sport',21000,'mountainbike',91,'s1','Рама 18", гидравлические тормоза.'],
-  ['Палатка 4-местная','sport',7800,'tent,camping',92,'s4','Использовалась один сезон, всё целое.'],
-].map((r,i)=>({id:'d'+i,title:r[0],cat:r[1],price:r[2],photos:[img(r[3],r[4]),img(r[3],r[4]+100),img(r[3],r[4]+200)],seller:r[5],desc:r[6],city:CITIES[i%CITIES.length],date:now-((i*7)%30)*D/2-i*3600e3,views:120+((i*37)%900),mine:false}));
+  ['iPhone 15 Pro, 256 ГБ, титан','electronics',89900,'1511707171634-5f897ff02aa9','s2','Состояние нового, аккумулятор 97%. Полный комплект, чек и гарантия магазина.'],
+  ['MacBook Air M2, 13 дюймов','electronics',74500,'1517336714731-489689fd1ca8','s2','Почти без следов использования, 120 циклов зарядки. Зарядка в комплекте.'],
+  ['Sony PlayStation 5 с дисководом','electronics',47000,'1606813907291-d86efa9b94db','s1','Два геймпада, три игры. Работает без нареканий.'],
+  ['Наушники AirPods Pro 2','electronics',16900,'1600294037681-c80b4cb5b434','s2','Оригинал, новые, запечатанные.'],
+  ['Toyota Camry 2021, 2.5 AT','auto',2950000,'1494976388531-d1058494cdd8','s3','Один владелец, обслуживание у дилера, пробег 48 000 км.'],
+  ['Kia Rio 2019, 1.6 MT','auto',1150000,'1549317661-bd32c8ce0db2','s3','Хорошее состояние, зимняя резина в подарок.'],
+  ['BMW X5 2020, дизель','auto',6100000,'1555215695-3004980ad54e','s3','Полная комплектация, пробег 70 000 км, без ДТП.'],
+  ['2-комн. квартира, 58 м², 7/16 эт.','realty',8700000,'1502672260266-1c1ef2d93688','s4','Свежий ремонт, рядом школа и метро. Документы готовы.'],
+  ['Студия 26 м² в новостройке','realty',4300000,'1522708323590-d24dbb6b0267','s1','Чистовая отделка, сдача дома в этом году.'],
+  ['Дом 140 м² с участком 8 соток','realty',12500000,'1568605114967-8130f3a36994','s4','Газ, вода, баня. Тихий посёлок, 20 минут до центра.'],
+  ['Кроссовки Nike Air Max, 42','clothes',6900,'1542291026-7eec264c27ff','s1','Носил пару раз, не подошёл размер.'],
+  ['Пуховик зимний, размер M','clothes',5500,'1591047139829-d91aecb6caea','s4','Тёплый, лёгкий, капюшон с мехом.'],
+  ['Диван угловой, серый','home',32000,'1555041469-a586c61ea9bc','s5','Механизм еврокнижка, ящик для белья. Самовывоз.'],
+  ['Перфоратор Bosch GBH 2-26','home',8900,'1504148455328-c376907d081c','s1','В кейсе, с набором буров.'],
+  ['Коляска 2 в 1, графит','kids',18500,'1591088398332-8a7791972843','s6','Люлька и прогулочный блок, дождевик в комплекте.'],
+  ['Конструктор LEGO City, 900 деталей','kids',4200,'1587654780291-39c9404d746b','s6','Новый, в коробке.'],
+  ['Менеджер по продажам, от 70 000 ₽','jobs',70000,'1497366216548-37526070297c','s3','Полный день, оформление по ТК, обучение за счёт компании.'],
+  ['Ремонт квартир под ключ','services',3500,'1581858726788-75bc0f6a952d','s5','Цена за м². Смета бесплатно, гарантия на работы.'],
+  ['Велосипед горный Stels, 27.5','sport',21000,'1576435728678-68d0fbf94e91','s1','Рама 18", гидравлические тормоза.'],
+  ['Палатка 4-местная','sport',7800,'1504280390367-361c6d9f38f4','s4','Использовалась один сезон, всё целое.'],
+].map((r,i)=>({id:'d'+i,title:r[0],cat:r[1],price:r[2],photos:[img(r[3],0),img(r[3],1),img(r[3],2)],seller:r[4],desc:r[5],city:CITIES[i%CITIES.length],date:now-((i*7)%30)*D/2-i*3600e3,views:120+((i*37)%900),mine:false}));
 
 const store = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem('avipro.'+k))??d}catch{return d}}, set:(k,v)=>{try{localStorage.setItem('avipro.'+k,JSON.stringify(v))}catch{}} };
 const api = { // заменить на fetch('/api/...') при подключении сервера
@@ -206,7 +208,7 @@ function Ad({ad,favs,toggle,ads,toast}){
             <button aria-label="Следующее фото" onClick={()=>setI((i+1)%ad.photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 grid place-items-center"><I n="ChevronRight"/></button>
             <span className="absolute bottom-3 right-3 text-xs font-semibold bg-black/60 text-white px-2 py-1 rounded-lg">{i+1} / {ad.photos.length}</span></>}
         </div>
-        <div className="flex gap-2 mt-3 overflow-x-auto noscroll">{ad.photos.map((p,k)=><button key={k} onClick={()=>setI(k)} className={"shrink-0 w-24 rounded-xl overflow-hidden ring-2 "+(k===i?'ring-brand-500':'ring-transparent')}><Photo src={p} className="w-24 h-18 aspect-[4/3]"/></button>)}</div>
+        <div className="flex gap-2 mt-3 overflow-x-auto noscroll">{ad.photos.map((p,k)=><button key={k} onClick={()=>setI(k)} className={"shrink-0 w-24 rounded-xl overflow-hidden ring-2 "+(k===i?'ring-brand-500':'ring-transparent')}><Photo src={p} className="w-24 aspect-[4/3]"/></button>)}</div>
         <h2 className="text-xl font-extrabold mt-8 mb-2">Описание</h2><p className="text-[16px] leading-relaxed text-slate-700 whitespace-pre-line max-w-2xl">{ad.desc}</p>
         <h2 className="text-xl font-extrabold mt-8 mb-2">Местоположение</h2>
         <div className="rounded-2xl bg-[linear-gradient(45deg,#eef4ff_25%,#f8fafc_25%,#f8fafc_50%,#eef4ff_50%,#eef4ff_75%,#f8fafc_75%)] bg-[length:40px_40px] h-44 grid place-items-center max-w-2xl"><span className="flex items-center gap-2 bg-white rounded-xl px-4 py-2 font-semibold shadow"><I n="MapPin" className="text-brand-500"/>{ad.city}</span></div>
