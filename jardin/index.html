@@ -4,73 +4,188 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f8eee9">
+<meta name="theme-color" content="#120c0d">
 <title>Парфюмерный сад Юлии · распив (демо)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf5f1;--card:#fff;--ink:#43302f;--muted:#8a706b;--rose:#a85468;--rose-soft:#f6e1e2;--line:#eeddd5;--ok:#4f7350}
+:root{--bg:#120c0d;--bg2:#1b1214;--card:#1f1517;--ink:#f6ece6;--muted:#b49e98;--gold:#d9b07a;--rose:#e08a9a;--line:rgba(255,235,225,.1);--ok:#9fd59a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:140px}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px}
-header{background:linear-gradient(160deg,#f6e1e2,#f8eee4);padding:26px 0 16px;text-align:center}
-h1{font:600 28px/1.15 Georgia,"Times New Roman",serif}
-header p{color:var(--muted);margin-top:4px}
-.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
-input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:120px;overflow-x:hidden}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-.top{display:flex;gap:12px;align-items:center}
-.tile{flex:0 0 58px;height:72px;border-radius:29px 29px 12px 12px;display:grid;place-items:center;font:28px Georgia,serif}
-.brand{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-h2{font:600 18px/1.2 Georgia,serif}
-.notes{font-size:13px;color:var(--muted);margin-top:3px}
-.vols{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
-.vols button{border:1px solid var(--line);border-radius:10px;min-height:44px;font-size:14px}
-.vols button[aria-pressed=true]{background:var(--rose-soft);border-color:var(--rose);color:var(--rose);font-weight:700}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#150e10;border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+input::placeholder,textarea::placeholder{color:#7d6a66}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(18,12,13,.72);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font:600 22px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em}
+.logo small{display:block;font:500 10px/1.4 Manrope,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.top a.tg{border:1px solid rgba(217,176,122,.5);color:var(--gold);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;text-decoration:none}
+
+/* hero */
+.hero{position:relative;min-height:min(88vh,760px);display:grid;align-items:center;overflow:hidden;isolation:isolate}
+.glow{position:absolute;inset:-20%;z-index:-2;background:
+ radial-gradient(40% 40% at 72% 45%,rgba(224,138,154,.35),transparent 70%),
+ radial-gradient(35% 35% at 30% 70%,rgba(217,176,122,.22),transparent 70%),
+ radial-gradient(60% 60% at 50% 0%,rgba(90,40,50,.5),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-4%,3%) scale(1.06)}}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;width:100%}
+.eyebrow{color:var(--gold);letter-spacing:.3em;text-transform:uppercase;font-size:12px;font-weight:600}
+.hero h1{font:500 clamp(48px,8.5vw,104px)/.95 "Cormorant Garamond",Georgia,serif;margin:16px 0 18px}
+.hero h1 i{color:var(--rose)}
+.hero p{color:var(--muted);max-width:440px;font-size:17px}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:28px;background:linear-gradient(135deg,#e9c28f,#c48f5a);color:#1a1011;font-weight:700;border-radius:999px;padding:16px 28px;text-decoration:none;box-shadow:0 10px 40px rgba(217,176,122,.25)}
+.stats{display:flex;gap:28px;margin-top:34px}
+.stats b{display:block;font:600 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.stats span{font-size:12px;color:var(--muted)}
+.bottle-big{justify-self:center;width:min(300px,70vw);filter:drop-shadow(0 30px 60px rgba(224,138,154,.35));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(-1.5deg)}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px auto 60px}
+.step{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.step b{font:600 40px/1 "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+.step h3{font-size:16px;margin:8px 0 4px}
+.step p{font-size:14px;color:var(--muted)}
+
+/* promo */
+.promo{border-radius:24px;padding:24px;margin-bottom:46px;background:linear-gradient(120deg,#3a1d24,#2a1a14);border:1px solid rgba(217,176,122,.25);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.promo h3{font:600 28px/1.1 "Cormorant Garamond",Georgia,serif}
+.promo p{color:var(--muted);font-size:14px;margin-top:4px}
+.chipsP{display:flex;gap:8px;flex-wrap:wrap}
+.chipsP span{border:1px solid rgba(217,176,122,.4);color:var(--gold);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+
+/* catalog */
+.cat-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.cat-head h2{font:500 clamp(38px,6vw,60px)/1 "Cormorant Garamond",Georgia,serif}
+.tools{position:sticky;top:60px;z-index:10;background:linear-gradient(var(--bg) 75%,transparent);padding:12px 0 16px}
+.filters{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px;color:var(--muted)}
+.filters button[aria-pressed=true]{background:var(--ink);color:#1a1011;border-color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;overflow:hidden;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);border-color:rgba(217,176,122,.35)}
+.card .vis{height:170px;border-radius:18px;display:grid;place-items:center;margin-bottom:14px;position:relative;overflow:hidden}
+.card .vis svg{height:140px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.4))}
+.card .fam{position:absolute;top:10px;left:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:rgba(18,12,13,.55);border-radius:999px;padding:5px 10px}
+.brand{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.16em;font-weight:600}
+.card h3{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:4px 0}
+.notes{font-size:13px;color:var(--muted);min-height:38px}
+.vols{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.vols button{border:1px solid var(--line);border-radius:12px;min-height:44px;font-size:13px;color:var(--muted)}
+.vols button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(217,176,122,.1);font-weight:700}
 .buy{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.price{font-size:22px;font-weight:700}
-.add,.send{background:var(--rose);color:#fff;border-radius:12px;min-height:46px;padding:0 22px;font-weight:600}
+.price{font:600 28px/1 "Cormorant Garamond",Georgia,serif}
+.add{background:var(--ink);color:#1a1011;border-radius:999px;min-height:46px;padding:0 22px;font-weight:700}
+.add.done{background:var(--ok)}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
-footer b{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin-bottom:6px;font-weight:600}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(80,40,40,.08);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
-.bar>div{max-width:532px;margin:0 auto}
-.hint{font-size:13px;color:var(--muted);margin-bottom:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:50px 14px 20px}
+footer b{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:5px 14px;margin-bottom:8px;color:var(--gold)}
+
+/* bar + cart */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(27,18,20,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar>div{max-width:560px;margin:0 auto}
+.hint{font-size:13px;color:var(--muted);margin-bottom:8px;text-align:center}
 .hint.done{color:var(--ok);font-weight:600}
-.open{width:100%;display:flex;justify-content:space-between;align-items:center}
-dialog{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:0 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
-dialog::backdrop{background:rgba(60,35,35,.4)}
-.head{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0;z-index:1}
-.x{font-size:28px;width:44px;height:44px}
-.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.meter{height:4px;border-radius:4px;background:var(--line);margin-bottom:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .4s}
+.open{width:100%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#e9c28f,#c48f5a);color:#1a1011;border-radius:16px;min-height:52px;padding:0 20px;font-weight:700}
+dialog{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;background:var(--bg2);color:var(--ink);padding:0 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.head{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;align-items:center;padding:14px 0;z-index:1}
+.head h2{font:600 30px/1 "Cormorant Garamond",Georgia,serif}
+.x{font-size:30px;width:44px;height:44px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
 .row .n{flex:1;font-size:14px;min-width:0}
 .row .n small{display:block;color:var(--muted)}
-.q{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:18px}
-.sum{display:flex;justify-content:space-between;font-size:19px;font-weight:700;padding:12px 0}
-label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
-label input,label select,label textarea{margin-top:4px}
-.err{color:#a3333d;font-size:14px;margin-top:10px;min-height:20px}
-.send{width:100%;margin-top:4px;min-height:52px}
-.copy{width:100%;min-height:44px;color:var(--rose);margin-top:6px;text-decoration:underline}
+.q{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;font-size:18px}
+.sum{display:flex;justify-content:space-between;font:600 26px/1 "Cormorant Garamond",Georgia,serif;padding:16px 0}
+label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+label input,label select,label textarea{margin-top:5px}
+.err{color:#ff8f9b;font-size:14px;margin-top:10px;min-height:20px}
+.send{width:100%;margin-top:6px;min-height:54px;border-radius:16px;background:linear-gradient(135deg,#e9c28f,#c48f5a);color:#1a1011;font-weight:700}
+.copy{width:100%;min-height:44px;color:var(--gold);margin-top:6px;text-decoration:underline}
 .small{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+
+@media (max-width:760px){
+ .hero{min-height:auto;padding:30px 0 50px}
+ .hero .wrap{grid-template-columns:1fr;text-align:center}
+ .hero p{margin:0 auto}
+ .stats{justify-content:center}
+ .bottle-big{order:-1;width:170px}
+ .steps{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Парфюмерный сад Юлии</h1>
-  <p>распив оригинальной парфюмерии</p>
+<header class="top"><div class="wrap">
+  <div class="logo">Парфюмерный сад<small>Юлии · распив</small></div>
+  <a class="tg" href="https://t.me/Jardin_des_parfums">Написать</a>
 </div></header>
 
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Оригинальная парфюмерия на распив</div>
+      <h1>Ниша и&nbsp;люкс <i>от&nbsp;1&nbsp;мл</i></h1>
+      <p>Выберите аромат и объём, соберите заказ и отправьте его в Telegram одним нажатием. Подборку и консультацию даёт аромастилист с 15-летним опытом.</p>
+      <a class="cta" href="#catalog">Смотреть ароматы →</a>
+      <div class="stats"><div><b>600+</b><span>ароматов</span></div><div><b>15 лет</b><span>опыта</span></div><div><b>1–10 мл</b><span>любой объём</span></div></div>
+    </div>
+    <svg class="bottle-big" viewBox="0 0 200 280" aria-hidden="true">
+      <defs>
+        <linearGradient id="gl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f6c7cf"/><stop offset=".55" stop-color="#c76a80"/><stop offset="1" stop-color="#5a2433"/></linearGradient>
+        <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#f3d7a6"/><stop offset=".5" stop-color="#c79a5e"/><stop offset="1" stop-color="#7f5a2e"/></linearGradient>
+      </defs>
+      <rect x="78" y="14" width="44" height="46" rx="6" fill="url(#cap)"/>
+      <rect x="88" y="58" width="24" height="18" fill="#b98c55"/>
+      <rect x="30" y="74" width="140" height="190" rx="28" fill="url(#gl)"/>
+      <rect x="44" y="90" width="22" height="150" rx="11" fill="#fff" opacity=".22"/>
+      <rect x="60" y="150" width="80" height="56" rx="6" fill="#1a1011" opacity=".55"/>
+      <text x="100" y="176" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="18" fill="#f3d7a6">Jardin</text>
+      <text x="100" y="194" text-anchor="middle" font-family="Manrope,sans-serif" font-size="7" letter-spacing="2" fill="#f3d7a6">DES PARFUMS</text>
+    </svg>
+  </div>
+</section>
+
 <main class="wrap">
-  <div class="search"><input id="q" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"></div>
-  <div id="list"></div>
+  <div class="steps">
+    <div class="step"><b>01</b><h3>Выберите аромат и объём</h3><p>От 1 до 10 мл, цена пересчитывается сразу.</p></div>
+    <div class="step"><b>02</b><h3>Укажите доставку</h3><p>Почта, ПВЗ Яндекс Маркета, Ozon, 5Post или курьер по СПб.</p></div>
+    <div class="step"><b>03</b><h3>Отправьте в Telegram</h3><p>Заказ уходит готовым сообщением, Юлия подтверждает.</p></div>
+  </div>
+
+  <div class="promo">
+    <div><h3>Бесплатная доставка и атомайзеры</h3><p>Выберите любые ароматы из наличия по одному из условий:</p></div>
+    <div class="chipsP"><span>3 × 10 мл</span><span>5 × 5 мл</span><span>8 × 3 мл</span></div>
+  </div>
+
+  <section id="catalog">
+    <div class="cat-head"><h2>Ароматы <i class="serif" style="color:var(--rose)">сезона</i></h2></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Поиск: бренд или название" aria-label="Поиск по названию">
+      <div class="filters" id="filters" role="group" aria-label="Семейство"></div>
+    </div>
+    <div class="grid" id="list"></div>
+    <p class="empty" id="none" hidden>Ничего не нашлось. Попробуйте другое название.</p>
+  </section>
 </main>
 
 <footer><b>Демо-версия · s2web</b><br>Пример каталога, не официальный сайт продавца</footer>
 
 <div class="bar"><div>
+  <div class="meter"><i id="meter"></i></div>
   <div class="hint" id="hint" aria-live="polite"></div>
-  <button class="add open" id="open"><span id="barCount">Корзина пуста</span><span id="barSum"></span></button>
+  <button class="open" id="open"><span id="barCount">Корзина пуста</span><span id="barSum"></span></button>
 </div></div>
 
 <dialog id="cart" aria-label="Ваш заказ">
@@ -94,132 +209,114 @@ label input,label select,label textarea{margin-top:4px}
 
 <script>
 const VOLS=[1,2,3,5,10];
-// цены в порядке 10/5/3/2/1 мл
+// семейство, бренд, название, ноты, цены 10/5/3/2/1 мл
 const DATA=[
-["Louis Vuitton","Imagination","Цитрон, чёрный чай, амброксан",6590,3300,2100,1450,730],
-["Philly&Phill","Hangover in Heaven","Арбуз, бергамот, лаванда, ладан",2990,1590,990,690,370],
-["Mancera","Intense French Riviera","Цитрусы, морской бриз, уд, мускус",1990,1100,690,460,230],
-["Juliette Has A Gun","Ego Stratis","Мандарин, бергамот, морские ноты, мускус",1490,750,470,320,180],
-["Tom Ford","Mandarino di Amalfi","Мандарин, лимон, базилик, мята",5990,3000,1860,1250,640],
-["Lalique","Blue Rise","Розовый перец, дыня, жасмин, ирис",2490,1250,780,530,270],
-["Haute Fragrance Company","Flamingo Spritz","Горький апельсин, тропические фрукты, мускус",4990,2550,1620,1090,550],
-["Pierre Guillaume","29.1 A L'heure Des Catleyas","Цветочно-цитрусовый, бобы тонка, мускус",2990,1590,990,690,370],
-["Van Cleef & Arpels","Fleur de Nuit","Тубероза, розовый перец, сандал, ваниль",4590,2300,1410,950,500],
-["Initio","Can't Get Enough","Роза, розовый перец, карамель, ваниль",4290,2150,1320,880,460],
-["Atkinsons","The Joss Flower","Розовый перец, персик, гардения, амбра",2290,1150,710,480,250],
-["Byredo","Black Saffron Absolu","Шафран, можжевельник, кожа, малина",3990,2000,1320,870,440],
-["Memo","French Leather","Розовый перец, лайм, роза, замша",2890,1500,910,620,320],
-["Escentric Molecules","Escentric 05","Лимон, бергамот, розмарин, мастика",2990,1500,930,640,350]
-].map(([brand,name,notes,p10,p5,p3,p2,p1],id)=>({id,brand,name,notes,price:{10:p10,5:p5,3:p3,2:p2,1:p1}}));
+["Цитрусовые","Louis Vuitton","Imagination","Цитрон, чёрный чай, амброксан",6590,3300,2100,1450,730],
+["Фруктовые","Philly&Phill","Hangover in Heaven","Арбуз, бергамот, лаванда, ладан",2990,1590,990,690,370],
+["Цитрусовые","Mancera","Intense French Riviera","Цитрусы, морской бриз, уд, мускус",1990,1100,690,460,230],
+["Свежие","Juliette Has A Gun","Ego Stratis","Мандарин, бергамот, морские ноты, мускус",1490,750,470,320,180],
+["Цитрусовые","Tom Ford","Mandarino di Amalfi","Мандарин, лимон, базилик, мята",5990,3000,1860,1250,640],
+["Цветочные","Lalique","Blue Rise","Розовый перец, дыня, жасмин, ирис",2490,1250,780,530,270],
+["Фруктовые","Haute Fragrance Company","Flamingo Spritz","Горький апельсин, тропические фрукты, мускус",4990,2550,1620,1090,550],
+["Цветочные","Pierre Guillaume","29.1 A L'heure Des Catleyas","Орхидея, тиаре, бобы тонка, мускус",2990,1590,990,690,370],
+["Цветочные","Van Cleef & Arpels","Fleur de Nuit","Тубероза, розовый перец, сандал, ваниль",4590,2300,1410,950,500],
+["Гурманские","Initio","Can't Get Enough","Роза, розовый перец, карамель, ваниль",4290,2150,1320,880,460],
+["Цветочные","Atkinsons","The Joss Flower","Дым, белые цветы, сливочные ноты, амбра",2290,1150,710,480,250],
+["Пряные","Byredo","Black Saffron Absolu","Шафран, можжевельник, кожа, малина",3990,2000,1320,870,440],
+["Пряные","Memo","French Leather","Розовый перец, лайм, роза, замша",2890,1500,910,620,320],
+["Свежие","Escentric Molecules","Escentric 05","Лимон, бергамот, кашмеран, мускус",2990,1500,930,640,350]
+].map(([fam,brand,name,notes,p10,p5,p3,p2,p1],id)=>({id,fam,brand,name,notes,price:{10:p10,5:p5,3:p3,2:p2,1:p1}}));
 
-const COLORS=[["#f6dfe0","#9c4a5e"],["#f3e6d8","#8a6440"],["#e9e3ef","#6b5586"],["#e3ebe1","#4f6d52"],["#f8e3d6","#a45a3c"]];
-const cart=new Map(); // "id-vol" -> количество
-const sel={};
+// цвет флакона и фона по семейству
+const FAM={"Цитрусовые":["#f6d27a","#c98a2a","#3a2a12"],"Фруктовые":["#ff9fae","#d4506c","#3d1a22"],"Свежие":["#a9e0e8","#4a9bb0","#132a30"],
+"Цветочные":["#f3c3d8","#b0628a","#351a28"],"Гурманские":["#e8b98a","#a8673a","#33200f"],"Пряные":["#d98a5a","#8e3a22","#2e140c"]};
+const bottle=(p)=>{const [a,b]=FAM[p.fam],g="g"+p.id,s=p.id%3;
+ const body=s===0?'<rect x="20" y="52" width="80" height="104" rx="16"/>':s===1?'<path d="M24 56h72l8 96a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z"/>':'<circle cx="60" cy="108" r="50"/>';
+ return `<svg viewBox="0 0 120 165" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+ <rect x="44" y="10" width="32" height="30" rx="5" fill="#d9b07a"/><rect x="51" y="38" width="18" height="16" fill="#b08550"/>
+ <g fill="url(#${g})">${body}</g><rect x="30" y="66" width="10" height="70" rx="5" fill="#fff" opacity=".25"/>
+ <text x="60" y="${s===2?112:110}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="13" fill="#1a1011" opacity=".75">${p.brand.split(" ")[0]}</text></svg>`};
+
+const cart=new Map(), sel={};
+let fam="Все";
 const $=id=>document.getElementById(id);
 const rub=n=>n.toLocaleString("ru-RU")+" ₽";
 const norm=s=>s.normalize("NFD").toLowerCase().replace(/[̀-ͯ'’]/g,"");
 
-$("list").innerHTML=DATA.map(p=>{
-  const [bg,fg]=COLORS[p.id%COLORS.length];
-  sel[p.id]=5;
-  return `<article class="card" data-id="${p.id}">
-  <div class="top"><div class="tile" style="background:${bg};color:${fg}" aria-hidden="true">${p.brand[0]}</div>
-  <div><div class="brand">${p.brand}</div><h2>${p.name}</h2><div class="notes">${p.notes}</div></div></div>
+$("filters").innerHTML=["Все",...Object.keys(FAM)].map(f=>`<button data-f="${f}" aria-pressed="${f==="Все"}">${f}</button>`).join("");
+$("list").innerHTML=DATA.map(p=>{const [,,dark]=FAM[p.fam];sel[p.id]=5;
+ return `<article class="card" data-id="${p.id}">
+  <div class="vis" style="background:radial-gradient(70% 70% at 50% 40%,${FAM[p.fam][1]}55,${dark})"><span class="fam">${p.fam}</span>${bottle(p)}</div>
+  <div class="brand">${p.brand}</div><h3>${p.name}</h3><div class="notes">${p.notes}</div>
   <div class="vols" role="group" aria-label="Объём">${VOLS.map(v=>`<button data-v="${v}" aria-pressed="${v===5}">${v} мл</button>`).join("")}</div>
   <div class="buy"><span class="price">${rub(p.price[5])}</span><button class="add" data-add>В заказ</button></div>
-</article>`}).join("")+'<p class="empty" id="none" hidden>Ничего не нашлось. Попробуйте другое название.</p>';
+ </article>`}).join("");
+
+function filter(){const q=norm($("q").value.trim());let n=0;
+ document.querySelectorAll(".card").forEach(c=>{const p=DATA[c.dataset.id];
+  const hit=norm(p.brand+" "+p.name+" "+p.notes).includes(q)&&(fam==="Все"||p.fam===fam);c.hidden=!hit;n+=hit});
+ $("none").hidden=n>0}
+$("q").addEventListener("input",filter);
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;fam=b.dataset.f;
+ $("filters").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));filter()});
 
 $("list").addEventListener("click",e=>{
-  const b=e.target.closest("button"); if(!b)return;
-  const card=b.closest(".card"), id=+card.dataset.id;
-  if(b.dataset.v){
-    sel[id]=+b.dataset.v;
-    card.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-    card.querySelector(".price").textContent=rub(DATA[id].price[sel[id]]);
-  }else{
-    const k=id+"-"+sel[id];
-    cart.set(k,(cart.get(k)||0)+1);
-    render();
-    b.textContent="Добавлено ✓"; clearTimeout(b.t); b.t=setTimeout(()=>b.textContent="В заказ",900);
-  }
+ const b=e.target.closest("button");if(!b)return;
+ const card=b.closest(".card"),id=+card.dataset.id;
+ if(b.dataset.v){sel[id]=+b.dataset.v;card.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  card.querySelector(".price").textContent=rub(DATA[id].price[sel[id]])}
+ else{const k=id+"-"+sel[id];cart.set(k,(cart.get(k)||0)+1);render();
+  b.textContent="Добавлено ✓";b.classList.add("done");clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent="В заказ";b.classList.remove("done")},900)}
 });
 
-$("q").addEventListener("input",e=>{
-  const q=norm(e.target.value.trim()); let n=0;
-  document.querySelectorAll(".card").forEach(c=>{
-    const p=DATA[c.dataset.id], hit=norm(p.brand+" "+p.name).includes(q);
-    c.hidden=!hit; n+=hit;
-  });
-  $("none").hidden=n>0;
-});
-
-function lines(){
-  return [...cart].map(([key,qty])=>{
-    const [id,vol]=key.split("-").map(Number);
-    return {key,qty,vol,p:DATA[id],cost:DATA[id].price[vol]*qty};
-  });
-}
+function lines(){return [...cart].map(([key,qty])=>{const [id,vol]=key.split("-").map(Number);return {key,qty,vol,p:DATA[id],cost:DATA[id].price[vol]*qty}})}
 const total=()=>lines().reduce((s,l)=>s+l.cost,0);
-
-// Акция: 3 по 10 мл, или 5 по 5 мл, или 8 по 3 мл
 const PROMO=[[10,3],[5,5],[3,8]];
 function promo(){
-  const left=PROMO.map(([v,need])=>[v,need-lines().filter(l=>l.vol===v).reduce((s,l)=>s+l.qty,0)]);
-  if(left.some(x=>x[1]<=0))return {done:true,text:"Бесплатная доставка и атомайзеры ваши ✓"};
-  const [a,b,c]=left.map(([v,n])=>`${n} по ${v}`), parts=`${a}, ${b} или ${c} мл`;
-  return {done:false,text:(cart.size?"До бесплатной доставки и атомайзеров ещё ":"Доставка и атомайзеры бесплатно от ")+parts};
+ const have=PROMO.map(([v,need])=>[v,need,lines().filter(l=>l.vol===v).reduce((s,l)=>s+l.qty,0)]);
+ const best=Math.max(...have.map(([,need,h])=>Math.min(1,h/need)));
+ if(best>=1)return {done:true,pct:100,text:"Бесплатная доставка и атомайзеры ваши ✓"};
+ const parts=have.map(([v,need,h])=>`${need-h} по ${v}`);
+ return {done:false,pct:best*100,text:(cart.size?"До бесплатной доставки ещё ":"Бесплатная доставка от ")+`${parts[0]}, ${parts[1]} или ${parts[2]} мл`};
 }
-
 function render(){
-  const ls=lines(), count=ls.reduce((s,l)=>s+l.qty,0), pr=promo();
-  $("barCount").textContent=count?`Корзина · ${count} шт`:"Корзина пуста";
-  $("barSum").textContent=count?rub(total()):"";
-  for(const h of [$("hint"),$("hint2")]){h.textContent=pr.text;h.classList.toggle("done",pr.done)}
-  $("total").textContent=rub(total());
-  $("items").innerHTML=ls.length?ls.map(l=>`<div class="row"><div class="n">${l.p.brand} ${l.p.name}<small>${l.vol} мл · ${rub(l.cost)}</small></div>
-    <button class="q" data-k="${l.key}" data-d="-1" aria-label="Убрать одну">−</button><span>${l.qty}</span>
-    <button class="q" data-k="${l.key}" data-d="1" aria-label="Добавить одну">+</button></div>`).join(""):'<p class="empty">Пока пусто. Выберите аромат и объём.</p>';
+ const ls=lines(),count=ls.reduce((s,l)=>s+l.qty,0),pr=promo();
+ $("barCount").textContent=count?`Корзина · ${count} шт`:"Корзина пуста";
+ $("barSum").textContent=count?rub(total()):"";
+ $("meter").style.width=pr.pct+"%";
+ for(const h of [$("hint"),$("hint2")]){h.textContent=pr.text;h.classList.toggle("done",pr.done)}
+ $("total").textContent=rub(total());
+ $("items").innerHTML=ls.length?ls.map(l=>`<div class="row"><div class="n">${l.p.brand} ${l.p.name}<small>${l.vol} мл · ${rub(l.cost)}</small></div>
+  <button class="q" data-k="${l.key}" data-d="-1" aria-label="Убрать одну">−</button><span>${l.qty}</span>
+  <button class="q" data-k="${l.key}" data-d="1" aria-label="Добавить одну">+</button></div>`).join(""):'<p class="empty">Пока пусто. Выберите аромат и объём.</p>';
 }
-
-$("items").addEventListener("click",e=>{
-  const b=e.target.closest("[data-k]"); if(!b)return;
-  const n=cart.get(b.dataset.k)+ +b.dataset.d;
-  n>0?cart.set(b.dataset.k,n):cart.delete(b.dataset.k);
-  render();
-});
-
+$("items").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;
+ const n=cart.get(b.dataset.k)+ +b.dataset.d;n>0?cart.set(b.dataset.k,n):cart.delete(b.dataset.k);render()});
 $("form").addEventListener("input",()=>$("err").textContent="");
 $("open").onclick=()=>{$("err").textContent="";$("cart").showModal()};
 $("close").onclick=()=>$("cart").close();
 $("cart").addEventListener("click",e=>{if(e.target===$("cart"))$("cart").close()});
 
 function orderText(){
-  const f=$("form").elements, v=n=>f[n].value.trim();
-  const fail=(msg,el)=>{$("err").textContent=msg;el&&el.focus();return null};
-  if(!cart.size)return fail("Сначала добавьте аромат в заказ");
-  if(!v("fio"))return fail("Напишите ФИО",f.fio);
-  if(v("phone").replace(/\D/g,"").length<10)return fail("Проверьте телефон: нужно не меньше 10 цифр",f.phone);
-  if(!v("addr"))return fail("Напишите адрес",f.addr);
-  $("err").textContent="";
-  return ["Здравствуйте. Хочу сделать заказ:","",
-    ...lines().map((l,i)=>`${i+1}. ${l.p.brand} ${l.p.name}, ${l.vol} мл × ${l.qty} = ${rub(l.cost)}`),
-    "",`Итого: ${rub(total())} (без доставки)`,
-    ...(promo().done?["По акции: бесплатная доставка и атомайзеры"]:[]),
-    "",`ФИО: ${v("fio")}`,`Телефон: ${v("phone")}`,`Доставка: ${v("way")}`,`Адрес: ${v("addr")}`
-  ].join("\n").replace(/ | /g," ");
+ const f=$("form").elements,v=n=>f[n].value.trim();
+ const fail=(msg,el)=>{$("err").textContent=msg;el&&el.focus();return null};
+ if(!cart.size)return fail("Сначала добавьте аромат в заказ");
+ if(!v("fio"))return fail("Напишите ФИО",f.fio);
+ if(v("phone").replace(/\D/g,"").length<10)return fail("Проверьте телефон: нужно не меньше 10 цифр",f.phone);
+ if(!v("addr"))return fail("Напишите адрес",f.addr);
+ return ["Здравствуйте. Хочу сделать заказ:","",
+  ...lines().map((l,i)=>`${i+1}. ${l.p.brand} ${l.p.name}, ${l.vol} мл × ${l.qty} = ${rub(l.cost)}`),
+  "",`Итого: ${rub(total())} (без доставки)`,
+  ...(promo().done?["По акции: бесплатная доставка и атомайзеры"]:[]),
+  "",`ФИО: ${v("fio")}`,`Телефон: ${v("phone")}`,`Доставка: ${v("way")}`,`Адрес: ${v("addr")}`
+ ].join("\n").replace(/[  ]/g," ");
 }
-
-$("form").addEventListener("submit",e=>{
-  e.preventDefault();
-  const t=orderText();
-  if(t)location.href="https://t.me/Jardin_des_parfums?text="+encodeURIComponent(t);
-});
-$("copy").onclick=async e=>{
-  const t=orderText(); if(!t)return;
-  try{await navigator.clipboard.writeText(t);e.target.textContent="Скопировано ✓"}
-  catch{$("err").textContent="Не получилось скопировать. Нажмите «Отправить заказ в Telegram»"}
-  setTimeout(()=>$("copy").textContent="Скопировать текст заказа",1500);
-};
+$("form").addEventListener("submit",e=>{e.preventDefault();const t=orderText();
+ if(t)location.href="https://t.me/Jardin_des_parfums?text="+encodeURIComponent(t)});
+$("copy").onclick=async e=>{const t=orderText();if(!t)return;
+ try{await navigator.clipboard.writeText(t);e.target.textContent="Скопировано ✓"}
+ catch{$("err").textContent="Не получилось скопировать. Нажмите «Отправить заказ в Telegram»"}
+ setTimeout(()=>$("copy").textContent="Скопировать текст заказа",1500)};
 render();
 </script>
 </body>
