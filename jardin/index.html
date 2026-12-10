@@ -144,7 +144,7 @@ label input,label select,label textarea{margin-top:6px;letter-spacing:0;text-tra
     <div class="links"><a href="#catalog">Смотреть ароматы</a><a href="https://t.me/Jardin_des_parfums">Подобрать аромат</a></div>
     <div class="facts"><div><b>1–10 мл</b>любой объём</div><div><b>5</b>способов доставки</div><div><b>1 минута</b>на заказ</div></div>
   </div>
-  <div class="pic"><img src="img/hero.jpg" alt="Van Cleef &amp; Arpels Fleur de Nuit и его ноты"></div>
+  <div class="pic"><img src="img/hero.jpg?v=6" alt="Van Cleef &amp; Arpels Fleur de Nuit и его ноты"></div>
 </section>
 
 <section class="wrap sec" id="picks">
@@ -229,14 +229,14 @@ const norm=s=>s.normalize("NFD").toLowerCase().replace(/[̀-ͯ'’]/g,"");
 const tg=t=>"https://t.me/Jardin_des_parfums?text="+encodeURIComponent(t);
 
 $("picks-grid").innerHTML=PICKS.map(([f,b,n,id])=>{const p=id!=null?DATA[id]:null;
- return `<a class="pick" href="${p?"#p"+id:tg("Здравствуйте. Подскажите цену на "+b+" "+n)}"><div class="im"><img src="img/${f}.jpg" alt="${b} ${n}" loading="lazy"></div>
+ return `<a class="pick" href="${p?"#p"+id:tg("Здравствуйте. Подскажите цену на "+b+" "+n)}"><div class="im"><img src="img/${f}.jpg?v=6" alt="${b} ${n}" loading="lazy"></div>
  <span class="b">${b}</span><span class="n">${n}</span><span class="act">${p?"от "+rub(p.price[1]):"Узнать цену"}</span></a>`}).join("");
 
 const FAMS=["Все",...new Set(DATA.map(p=>p.fam))];
 $("filters").innerHTML=FAMS.map(f=>`<button data-f="${f}" aria-pressed="${f==="Все"}">${f}</button>`).join("");
 $("list").innerHTML=DATA.map(p=>{sel[p.id]=5;
  return `<article class="item" id="p${p.id}" data-id="${p.id}">
-  <div class="th">${p.img?`<img src="img/${p.img}.jpg" alt="" loading="lazy">`:`<i>${p.brand[0]}</i>`}</div>
+  <div class="th">${p.img?`<img src="img/${p.img}.jpg?v=6" alt="" loading="lazy">`:`<i>${p.brand[0]}</i>`}</div>
   <div><div class="b">${p.brand} · ${p.fam}</div><h3>${p.name}</h3><div class="notes">${p.notes}</div>
   <div class="vols" role="group" aria-label="Объём">${VOLS.map(v=>`<button data-v="${v}" aria-pressed="${v===5}">${v} мл</button>`).join("")}</div>
   <div class="buy"><span class="price">${rub(p.price[5])}</span><button class="add" data-add>Добавить в заказ</button></div></div>
