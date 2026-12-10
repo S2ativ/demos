@@ -29,12 +29,13 @@ input::placeholder,textarea::placeholder{color:#7d6a66}
 
 /* hero */
 .hero{position:relative;min-height:min(88vh,760px);display:grid;align-items:center;overflow:hidden;isolation:isolate}
-.glow{position:absolute;inset:-20%;z-index:-2;background:
+.photo{position:absolute;inset:0;z-index:-3;background:url(img/hero.jpg) center/cover;filter:saturate(.9)}
+.glow{position:absolute;inset:-20%;z-index:-2;background:linear-gradient(90deg,rgba(18,12,13,.96) 0%,rgba(18,12,13,.82) 45%,rgba(18,12,13,.35) 100%),
  radial-gradient(40% 40% at 72% 45%,rgba(224,138,154,.35),transparent 70%),
  radial-gradient(35% 35% at 30% 70%,rgba(217,176,122,.22),transparent 70%),
  radial-gradient(60% 60% at 50% 0%,rgba(90,40,50,.5),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(-4%,3%) scale(1.06)}}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;width:100%}
+.hero .wrap{display:grid;grid-template-columns:1fr;gap:30px;align-items:center;width:100%}
 .eyebrow{color:var(--gold);letter-spacing:.3em;text-transform:uppercase;font-size:12px;font-weight:600}
 .hero h1{font:500 clamp(48px,8.5vw,104px)/.95 "Cormorant Garamond",Georgia,serif;margin:16px 0 18px}
 .hero h1 i{color:var(--rose)}
@@ -72,7 +73,13 @@ input::placeholder,textarea::placeholder{color:#7d6a66}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;overflow:hidden;transition:transform .25s,border-color .25s}
 .card:hover{transform:translateY(-3px);border-color:rgba(217,176,122,.35)}
 .card .vis{height:170px;border-radius:18px;display:grid;place-items:center;margin-bottom:14px;position:relative;overflow:hidden}
-.card .vis svg{height:140px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.4))}
+.card .vis img{height:150px;width:auto;object-fit:contain;mix-blend-mode:multiply}
+.vis.ph{background:#f4ece6!important}.vis.ph .fam{color:#f6ece6}
+.vis .ini{font:500 92px/1 'Cormorant Garamond',Georgia,serif;color:rgba(255,240,230,.85)}
+.more{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.more a{flex:0 0 150px;background:#f4ece6;border-radius:18px;padding:12px;text-align:center;color:#2a1a1c;text-decoration:none}
+.more img{height:130px;width:auto;mix-blend-mode:multiply;display:block;margin:0 auto 8px}
+.more b{display:block;font:600 16px/1.1 'Cormorant Garamond',Georgia,serif}.more span{font-size:12px;color:#8a706b}
 .card .fam{position:absolute;top:10px;left:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:rgba(18,12,13,.55);border-radius:999px;padding:5px 10px}
 .brand{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.16em;font-weight:600}
 .card h3{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:4px 0}
@@ -132,29 +139,16 @@ label input,label select,label textarea{margin-top:5px}
 </div></header>
 
 <section class="hero">
-  <div class="glow" aria-hidden="true"></div>
+  <div class="photo" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
   <div class="wrap">
     <div>
       <div class="eyebrow">Оригинальная парфюмерия на распив</div>
-      <h1>Ниша и&nbsp;люкс <i>от&nbsp;1&nbsp;мл</i></h1>
+      <h1>Любимые ароматы <i>от&nbsp;1&nbsp;мл</i></h1>
       <p>Выберите аромат и объём, соберите заказ и отправьте его в Telegram одним нажатием. Подборку и консультацию даёт аромастилист с 15-летним опытом.</p>
       <a class="cta" href="#catalog">Смотреть ароматы →</a>
       <div class="stats"><div><b>600+</b><span>ароматов</span></div><div><b>15 лет</b><span>опыта</span></div><div><b>1–10 мл</b><span>любой объём</span></div></div>
     </div>
-    <svg class="bottle-big" viewBox="0 0 200 280" aria-hidden="true">
-      <defs>
-        <linearGradient id="gl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f6c7cf"/><stop offset=".55" stop-color="#c76a80"/><stop offset="1" stop-color="#5a2433"/></linearGradient>
-        <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#f3d7a6"/><stop offset=".5" stop-color="#c79a5e"/><stop offset="1" stop-color="#7f5a2e"/></linearGradient>
-      </defs>
-      <rect x="78" y="14" width="44" height="46" rx="6" fill="url(#cap)"/>
-      <rect x="88" y="58" width="24" height="18" fill="#b98c55"/>
-      <rect x="30" y="74" width="140" height="190" rx="28" fill="url(#gl)"/>
-      <rect x="44" y="90" width="22" height="150" rx="11" fill="#fff" opacity=".22"/>
-      <rect x="60" y="150" width="80" height="56" rx="6" fill="#1a1011" opacity=".55"/>
-      <text x="100" y="176" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="18" fill="#f3d7a6">Jardin</text>
-      <text x="100" y="194" text-anchor="middle" font-family="Manrope,sans-serif" font-size="7" letter-spacing="2" fill="#f3d7a6">DES PARFUMS</text>
-    </svg>
-  </div>
+    </div>
 </section>
 
 <main class="wrap">
@@ -178,6 +172,8 @@ label input,label select,label textarea{margin-top:5px}
     <div class="grid" id="list"></div>
     <p class="empty" id="none" hidden>Ничего не нашлось. Попробуйте другое название.</p>
   </section>
+  <section style="margin-top:50px"><div class="cat-head"><h2>Ещё <i class="serif" style="color:var(--rose)">в наличии</i></h2><p style="color:var(--muted);font-size:14px">Всего на распив более 600 ароматов, спросите любой</p></div>
+  <div class="more"><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Maison%20Margiela%20Chasing%20Sunsets"><img src="img/sunsets.jpg" alt="Maison Margiela Chasing Sunsets" loading="lazy"><b>Chasing Sunsets</b><span>Maison Margiela · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Chloé%20Nomade"><img src="img/nomade.jpg" alt="Chloé Nomade" loading="lazy"><b>Nomade</b><span>Chloé · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Vilhelm%20Parfumerie%20Sun%20Cities"><img src="img/suncities.jpg" alt="Vilhelm Parfumerie Sun Cities" loading="lazy"><b>Sun Cities</b><span>Vilhelm Parfumerie · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Affinessence%20Santal-Basmati"><img src="img/santal.jpg" alt="Affinessence Santal-Basmati" loading="lazy"><b>Santal-Basmati</b><span>Affinessence · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Marc-Antoine%20Barrois%20Aldebaran"><img src="img/aldebaran.jpg" alt="Marc-Antoine Barrois Aldebaran" loading="lazy"><b>Aldebaran</b><span>Marc-Antoine Barrois · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20SIU%20Hygge"><img src="img/hygge.jpg" alt="SIU Hygge" loading="lazy"><b>Hygge</b><span>SIU · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Penhaligon's%20Lord%20George"><img src="img/lordgeorge.jpg" alt="Penhaligon's Lord George" loading="lazy"><b>Lord George</b><span>Penhaligon's · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Casamorati%20Gran%20Ballo"><img src="img/granballo.jpg" alt="Casamorati Gran Ballo" loading="lazy"><b>Gran Ballo</b><span>Casamorati · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Tom%20Ford%20Ombré%20Leather"><img src="img/ombre.jpg" alt="Tom Ford Ombré Leather" loading="lazy"><b>Ombré Leather</b><span>Tom Ford · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20La%20Sultane%20de%20Saba%20Voyage%20Épices"><img src="img/epices.jpg" alt="La Sultane de Saba Voyage Épices" loading="lazy"><b>Voyage Épices</b><span>La Sultane de Saba · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Attar%20Collection%20Musk%20Kashmir"><img src="img/musk.jpg" alt="Attar Collection Musk Kashmir" loading="lazy"><b>Musk Kashmir</b><span>Attar Collection · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Narciso%20Rodriguez%20Musc%20Nude"><img src="img/muscnude.jpg" alt="Narciso Rodriguez Musc Nude" loading="lazy"><b>Musc Nude</b><span>Narciso Rodriguez · узнать цену</span></a><a href="https://t.me/Jardin_des_parfums?text=Здравствуйте!%20Подскажите%20цену%20на%20Versace%20Bright%20Crystal"><img src="img/crystal.jpg" alt="Versace Bright Crystal" loading="lazy"><b>Bright Crystal</b><span>Versace · узнать цену</span></a></div></section>
 </main>
 
 <footer><b>Демо-версия · s2web</b><br>Пример каталога, не официальный сайт продавца</footer>
@@ -225,7 +221,10 @@ const DATA=[
 ["Пряные","Byredo","Black Saffron Absolu","Шафран, можжевельник, кожа, малина",3990,2000,1320,870,440],
 ["Пряные","Memo","French Leather","Розовый перец, лайм, роза, замша",2890,1500,910,620,320],
 ["Свежие","Escentric Molecules","Escentric 05","Лимон, бергамот, кашмеран, мускус",2990,1500,930,640,350]
+,
+["Пряные","Anomalia","Sahara 4800","Шампанское, розовый перец, шафран, кожа, кедр",5990,3000,1920,1300,650]
 ].map(([fam,brand,name,notes,p10,p5,p3,p2,p1],id)=>({id,fam,brand,name,notes,price:{10:p10,5:p5,3:p3,2:p2,1:p1}}));
+const PH={1:"hangover",8:"fleurdenuit",14:"sahara"};
 
 // цвет флакона и фона по семейству
 const FAM={"Цитрусовые":["#f6d27a","#c98a2a","#3a2a12"],"Фруктовые":["#ff9fae","#d4506c","#3d1a22"],"Свежие":["#a9e0e8","#4a9bb0","#132a30"],
@@ -246,7 +245,7 @@ const norm=s=>s.normalize("NFD").toLowerCase().replace(/[̀-ͯ'’]/g,"");
 $("filters").innerHTML=["Все",...Object.keys(FAM)].map(f=>`<button data-f="${f}" aria-pressed="${f==="Все"}">${f}</button>`).join("");
 $("list").innerHTML=DATA.map(p=>{const [,,dark]=FAM[p.fam];sel[p.id]=5;
  return `<article class="card" data-id="${p.id}">
-  <div class="vis" style="background:radial-gradient(70% 70% at 50% 40%,${FAM[p.fam][1]}55,${dark})"><span class="fam">${p.fam}</span>${bottle(p)}</div>
+  <div class="vis${PH[p.id]?" ph":""}" style="background:radial-gradient(70% 70% at 50% 40%,${FAM[p.fam][1]}66,${dark})"><span class="fam">${p.fam}</span>${PH[p.id]?`<img src="img/${PH[p.id]}.jpg" alt="${p.brand} ${p.name}" loading="lazy">`:`<span class="ini">${p.brand[0]}</span>`}</div>
   <div class="brand">${p.brand}</div><h3>${p.name}</h3><div class="notes">${p.notes}</div>
   <div class="vols" role="group" aria-label="Объём">${VOLS.map(v=>`<button data-v="${v}" aria-pressed="${v===5}">${v} мл</button>`).join("")}</div>
   <div class="buy"><span class="price">${rub(p.price[5])}</span><button class="add" data-add>В заказ</button></div>
