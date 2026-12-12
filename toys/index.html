@@ -4,178 +4,414 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#fbf8f4">
-<title>Все для детей · Нальчик (демо)</title>
+<meta name="theme-color" content="#ffffff">
+<title>Все для детей - детская одежда в Нальчике (демо)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf8f4;--card:#fff;--ink:#22201d;--muted:#8b847c;--line:#ebe5dd;--acc:#d9462b;--ok:#2f7a4a}
+:root{
+  --page:#f3f4f7;--white:#fff;--ink:#1c1e26;--soft:#5b6070;--muted:#9aa0ae;--line:#e6e8ee;
+  --acc:#e5285b;--acc-d:#c81b4a;--blush:#ffe3ea;--wa:#1faf5a;--sun:#ffd23f;
+  --r-lg:22px;--r:14px;--r-sm:10px
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:88px;-webkit-font-smoothing:antialiased}
-a{color:inherit}
+body{background:var(--page);color:var(--ink);font:15px/1.5 "Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:90px}
+a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;-webkit-appearance:none}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo img{width:38px;height:38px;border-radius:50%;object-fit:cover}
-.logo b{display:block;font-size:16px;line-height:1.1}
-.logo span{font-size:12px;color:var(--muted)}
-.wa{font-size:14px;text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:8px 16px;white-space:nowrap}
-.top{padding:40px 0 22px}
-.top h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:700;max-width:640px}
-.top p{color:#5d5750;margin-top:12px;max-width:520px;font-size:16px}
-.info{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--muted)}
-.info b{color:var(--ink);font-weight:600}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0 18px;scrollbar-width:none}
-.cats::-webkit-scrollbar{display:none}
-.cats button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px}
-.cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.cats button:disabled{color:#b8b1a8;cursor:default}
-.note{font-size:13px;color:var(--muted);margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
-.ph{aspect-ratio:3/4;background:#eee6dc;position:relative}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.tag{position:absolute;top:12px;left:12px;background:#fff;border-radius:999px;font-size:12px;padding:4px 10px}
-.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.body h3{font-size:16px;font-weight:600}
-.body .d{font-size:13px;color:var(--muted)}
-.sz{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.sz button{min-width:44px;height:34px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
-.sz button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
-.buy{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
-.price{font-size:19px;font-weight:700}
-.add{background:var(--acc);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600}
-.add.done{background:var(--ok)}
-.add.need{animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:56px 0 0;padding-top:28px;border-top:1px solid var(--line)}
-.steps b{display:block;margin-bottom:4px}
-.steps div{font-size:14px;color:#5d5750}
-footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0;font-size:12px;color:var(--muted)}
+img{display:block;max-width:100%}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--page);border:1.5px solid transparent;border-radius:var(--r-sm);padding:12px 14px;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* demo strip */
+.demo{background:var(--ink);color:#c9ccd6;font-size:12.5px;text-align:center;padding:7px 12px}
+.demo b{color:#fff;font-weight:600}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:18px;height:70px}
+.logo{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.mark{width:44px;height:44px;border-radius:50%;background:conic-gradient(from 200deg,#ff5c8a,#ffd23f,#5ad1a6,#53a7ff,#b57bff,#ff5c8a);display:grid;place-items:center}
+.mark span{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.02em;color:var(--acc)}
+.logo b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.logo small{font-size:12.5px;color:var(--muted)}
+.search{flex:1;position:relative;max-width:560px;margin-left:auto}
+.search input{padding-left:44px;height:46px;border-radius:999px}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.hd-act{display:flex;gap:6px;margin-left:auto}
+.icon-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--soft);padding:6px 10px;border-radius:12px}
+.icon-btn:hover{background:var(--page)}
+.icon-btn svg{color:var(--ink)}
+.badge{position:absolute;top:0;right:6px;min-width:19px;height:19px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center;padding:0 5px;border:2px solid #fff}
+.badge.on{display:grid}
+
+/* hero */
+.hero{background:#fff;border-radius:0 0 34px 34px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:30px;padding-top:44px;padding-bottom:50px}
+.hero h1{font-size:clamp(36px,5.4vw,66px);line-height:.98;letter-spacing:-.045em;font-weight:800;max-width:9.5em}
+.hero p{font-size:17px;color:var(--soft);margin-top:18px;max-width:30em}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font-weight:600;font-size:15.5px}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-acc:hover{background:var(--acc-d)}
+.btn-ghost{background:var(--page)}
+.btn-ghost:hover{background:#e9ebf0}
+.addr{display:flex;align-items:center;gap:8px;margin-top:26px;font-size:14px;color:var(--soft)}
+.addr i{width:8px;height:8px;border-radius:50%;background:var(--wa);box-shadow:0 0 0 4px #d8f3e3;flex-shrink:0}
+.fan{position:relative;height:440px}
+.fan figure{position:absolute;top:50%;left:50%;width:190px;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:var(--page);box-shadow:0 18px 40px -18px rgba(28,30,38,.45);border:4px solid #fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.fan figure img{width:100%;height:100%;object-fit:cover}
+.fan figure:nth-of-type(1){transform:translate(-50%,-50%) translateX(-210px) rotate(-11deg) scale(.86)}
+.fan figure:nth-of-type(2){transform:translate(-50%,-50%) translateX(-108px) rotate(-5deg) scale(.94)}
+.fan figure:nth-of-type(3){transform:translate(-50%,-50%) scale(1.04);z-index:3}
+.fan figure:nth-of-type(4){transform:translate(-50%,-50%) translateX(108px) rotate(5deg) scale(.94);z-index:2}
+.fan figure:nth-of-type(5){transform:translate(-50%,-50%) translateX(210px) rotate(11deg) scale(.86);z-index:1}
+
+.fan figure:nth-of-type(1){z-index:1}.fan figure:nth-of-type(2){z-index:2}
+.ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--blush) 0 58%,transparent 59%)}
+.sticker{position:absolute;z-index:5;right:6%;top:8%;background:var(--sun);color:var(--ink);font-weight:800;font-size:14px;line-height:1.1;text-align:center;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;transform:rotate(12deg);padding:10px}
+
+/* perks */
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 0}
+.perk{display:flex;gap:12px;align-items:center;background:#fff;border-radius:var(--r);padding:14px 16px}
+.perk svg{flex-shrink:0;color:var(--acc)}
+.perk b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.perk span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block}
+
+/* catalog */
+.cat-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:44px 0 16px}
+.cat-head h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.03em;font-weight:800;line-height:1.05}
+.cat-head h2 sup{font-size:15px;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:6px;vertical-align:top;position:relative;top:4px}
+.sort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.sort select{width:auto;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231c1e26' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;padding:10px 38px 10px 14px;font-size:14px;border-radius:999px;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 20px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:500;flex-shrink:0}
+.chips button span{color:var(--muted);margin-left:5px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips button[aria-pressed=true] span{color:#a3a7b3}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px}
+.card{display:flex;flex-direction:column;cursor:pointer;border-radius:var(--r);outline-offset:4px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:#e9ebf0}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:center 38%;transition:transform .5s ease}
+.card:hover .ph img{transform:scale(1.035)}
+.lab{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.lab span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:8px;background:#fff;color:var(--ink)}
+.lab .sale{background:var(--acc);color:#fff}
+.lab .new{background:var(--sun)}
+.fav{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;color:var(--ink)}
+.fav[aria-pressed=true]{color:var(--acc)}
+.fav[aria-pressed=true] path{fill:currentColor}
+.info{padding:10px 2px 0;display:flex;flex-direction:column;flex:1}
+.prices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.price.red{color:var(--acc)}
+.old{font-size:13.5px;color:var(--muted);text-decoration:line-through}
+.name{font-size:14.5px;line-height:1.3;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sizes{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.to-cart{margin-top:auto;height:42px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.to-cart:hover{background:var(--acc-d)}
+.to-cart.in{background:var(--blush);color:var(--acc-d)}
+.empty-grid{grid-column:1/-1;background:#fff;border-radius:var(--r);padding:40px 20px;text-align:center;color:var(--soft)}
+.empty-grid button{margin-top:12px;color:var(--acc);font-weight:600}
+
+/* how + footer */
+.visit{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:56px}
+.visit>div{background:#fff;border-radius:var(--r-lg);padding:28px}
+.visit h3{font-size:24px;letter-spacing:-.025em;font-weight:800;line-height:1.1}
+.visit p{color:var(--soft);margin-top:10px;max-width:34em}
+.visit .dark{background:var(--ink);color:#fff}
+.visit .dark p{color:#b9bdc9}
+.visit .btn{margin-top:20px}
+.btn-wa{background:var(--wa);color:#fff}
+footer{margin-top:40px;padding:26px 0 10px;font-size:13px;color:var(--muted)}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:translateY(140%);transition:transform .3s}
+footer a{text-decoration:underline;text-underline-offset:3px}
+
+/* mobile cart bar */
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 20px;box-shadow:0 14px 30px -10px rgba(28,30,38,.5);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .bar.show{transform:none}
-.bar button{background:#fff;color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px}
-dialog{margin:auto 0 0 auto;height:100%;max-height:100dvh;width:100%;max-width:430px;border:0;background:var(--bg);color:var(--ink);padding:0 20px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}
-dialog::backdrop{background:rgba(0,0,0,.35)}
-.head{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);z-index:1}
-.head b{font-size:18px}
-.x{font-size:14px;color:var(--muted)}
-.row{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
-.row img{width:48px;height:64px;object-fit:cover;border-radius:8px}
-.row .n{flex:1;font-size:14px;min-width:0}
-.row .n small{display:block;color:var(--muted)}
-.q{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.sum{display:flex;justify-content:space-between;font-size:18px;font-weight:700;padding:16px 0 4px}
-label{display:block;font-size:13px;color:var(--muted);margin-top:14px}
-label input,label select,label textarea{margin-top:6px}
-.err{color:#b3261e;font-size:13px;margin-top:10px;min-height:18px}
-.send{width:100%;margin-top:6px;min-height:52px;background:#25a244;color:#fff;border-radius:12px;font-weight:600;font-size:16px}
-.small{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
-.empty{color:var(--muted);padding:24px 0;text-align:center}
-@media (max-width:900px){.grid{grid-template-columns:1fr 1fr;gap:12px}.body{padding:12px}.add{padding:9px 12px}.steps{grid-template-columns:1fr}}
-@media (max-width:600px){.buy{flex-direction:column;align-items:stretch;gap:8px}.add{width:100%}.body h3{font-size:15px}.price{font-size:17px}.logo span{white-space:nowrap}}
-@media (max-width:380px){.sz button{min-width:38px}}
+.bar small{display:block;color:#a3a7b3;font-size:12px}
+.bar b{font-size:17px}
+.bar button{background:var(--acc);color:#fff;border-radius:12px;padding:13px 20px;font-weight:600}
+
+/* dialogs */
+dialog{border:0;color:var(--ink);background:#fff;padding:0;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(20,22,30,.5)}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:var(--page);display:grid;place-items:center;z-index:3}
+#product{margin:auto;width:min(920px,calc(100% - 40px));border-radius:var(--r-lg);overflow:hidden}
+#product[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.pd{display:grid;grid-template-columns:1fr 1fr}
+.pd-img{background:var(--page);aspect-ratio:9/12;position:relative}
+.pd-img img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.pd-body{padding:34px 30px 28px;display:flex;flex-direction:column}
+.pd-body h3{font-size:26px;line-height:1.1;letter-spacing:-.03em;font-weight:800;padding-right:40px}
+.pd-body .d{color:var(--soft);margin-top:8px}
+.pd-body .prices{margin-top:16px}
+.pd-body .price{font-size:30px}
+.pd-lbl{display:flex;justify-content:space-between;align-items:baseline;margin-top:24px;font-weight:600;font-size:14.5px}
+.pd-lbl span{font-weight:400;font-size:13px;color:var(--muted)}
+.sz{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sz button{min-width:58px;height:46px;border-radius:12px;background:var(--page);font-weight:500;font-size:15px;padding:0 10px;line-height:1.05}
+.sz button small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+.sz button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sz button[aria-pressed=true] small{color:#a3a7b3}
+.hint{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+.hint.warn{color:var(--acc)}
+.pd-add{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.pd-add .btn{width:100%}
+.pd-note{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--soft);background:var(--page);border-radius:12px;padding:10px 12px;margin-top:16px}
+
+#cart{margin:0 0 0 auto;height:100%;max-height:100dvh;width:100%;max-width:440px;padding:0 22px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}
+#cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.c-head{position:sticky;top:0;background:#fff;padding:22px 0 16px;z-index:2;border-bottom:1px solid var(--line)}
+.c-head h3{font-size:24px;font-weight:800;letter-spacing:-.03em}
+#cart .x{top:16px;right:0}
+.row{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:14px 0}
+.row img{width:60px;height:80px;object-fit:cover;border-radius:10px}
+.row .n{flex:1;font-size:14px;line-height:1.3;min-width:0}
+.row .n small{display:block;color:var(--muted);margin-top:3px}
+.row .n b{display:block;margin-top:4px;font-size:15px}
+.qty{display:flex;align-items:center;gap:2px;background:var(--page);border-radius:10px}
+.qty button{width:32px;height:34px;font-size:18px;line-height:1}
+.qty span{min-width:18px;text-align:center;font-weight:600;font-size:14px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;padding:18px 0 4px;color:var(--soft)}
+.sum b{font-size:24px;color:var(--ink);letter-spacing:-.02em}
+.form-t{font-weight:700;font-size:17px;margin-top:20px}
+label{display:block;font-size:13px;color:var(--soft);margin-top:12px}
+label input,label select,label textarea{margin-top:5px}
+.err{color:var(--acc);font-size:13.5px;margin-top:10px;min-height:20px}
+.send{width:100%;margin-top:6px;min-height:54px;background:var(--wa);color:#fff;border-radius:14px;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.small{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
+.c-empty{text-align:center;padding:50px 0;color:var(--soft)}
+.c-empty .btn{margin-top:16px}
+
+@media (max-width:1060px){.grid{grid-template-columns:repeat(3,1fr)}.perks{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:28px;padding-bottom:30px;gap:10px}
+  .fan{height:330px;order:-1;margin:0 -20px}
+  .fan figure{width:150px}
+  .fan figure:nth-of-type(1){transform:translate(-50%,-50%) translateX(-150px) rotate(-11deg) scale(.86)}
+  .fan figure:nth-of-type(2){transform:translate(-50%,-50%) translateX(-78px) rotate(-5deg) scale(.94)}
+  .fan figure:nth-of-type(4){transform:translate(-50%,-50%) translateX(78px) rotate(5deg) scale(.94)}
+  .fan figure:nth-of-type(5){transform:translate(-50%,-50%) translateX(150px) rotate(11deg) scale(.86)}
+  .ring{width:260px;height:260px}
+  .sticker{width:80px;height:80px;font-size:12px;right:4%;top:4%}
+  .pd{grid-template-columns:1fr}
+  .pd-img{aspect-ratio:1/0.92}
+  #product{margin:auto 0 0;width:100%;border-radius:24px 24px 0 0;max-height:94dvh;overflow-y:auto}
+  #product[open]{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}}
+  .pd-body{padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+  .visit{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .hd{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px 12px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .search input{height:42px}
+  .icon-btn span.t{display:none}
+  .grid{grid-template-columns:1fr 1fr;gap:18px 10px}
+  .price{font-size:17px}
+  .name{font-size:13.5px}
+  .to-cart{height:38px;font-size:13.5px}
+  .perks{gap:8px}
+  .perk{padding:12px;gap:10px}
+  .perk svg{width:22px;height:22px}
+  .cat-head{margin-top:32px}
+  .sort span{display:none}
+  .hero p{font-size:15.5px}
+  .btn{height:50px;padding:0 22px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="logo" href="#top"><div><b>Все для детей</b><span>Детская одежда · Нальчик</span></div></a>
-  <a class="wa" href="https://wa.me/79094889762">WhatsApp</a>
+<div class="demo"><b>Демо-версия</b> сайта для бутика «Все для детей». Цены и размеры условные</div>
+
+<header><div class="wrap hd">
+  <a class="logo" href="#top" aria-label="Все для детей, на главную"><div class="mark"><span>TOYS</span></div><div><b>Все для детей</b><small>Бутик в Нальчике</small></div></a>
+  <label class="search"><span class="sr">Поиск</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Найти куртку: красная, с мехом, шубка" autocomplete="off"></label>
+  <div class="hd-act">
+    <a class="icon-btn" href="https://www.instagram.com/toys_nalchik_/" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span class="t">Инстаграм</span></a>
+    <button class="icon-btn" id="openCart" aria-label="Корзина"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg><span class="t">Корзина</span><i class="badge" id="badge"></i></button>
+  </div>
 </div></header>
 
-<main class="wrap" id="top">
-  <section class="top">
-    <h1>Тёплые куртки для детей на зиму</h1>
-    <p>Выберите куртку и размер, а заказ придёт в WhatsApp. Подтвердим наличие и договоримся о доставке.</p>
-    <div class="info"><span><b>ул. Толстого, 90</b> угол Горького</span><span><b>Отправка</b> по всей России</span></div>
+<section class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Теплые куртки детям на зиму</h1>
+    <p>Пуховики, шубки и демисезон из нашего бутика. Выберите модель и размер - заказ придет нам в WhatsApp, мы подтвердим наличие и договоримся о доставке.</p>
+    <div class="hero-cta"><a class="btn btn-acc" href="#catalog">Смотреть куртки</a><a class="btn btn-ghost" href="https://wa.me/79094889762" target="_blank" rel="noopener">Спросить в WhatsApp</a></div>
+    <div class="addr"><i></i>ул. Толстого, 90, угол Горького</div>
+  </div>
+  <div class="fan" aria-hidden="true">
+    <div class="ring"></div>
+    <figure><img src="img/beige-fur.jpg" alt=""></figure>
+    <figure><img src="img/taupe.jpg" alt=""></figure>
+    <figure><img src="img/raspberry.jpg" alt=""></figure>
+    <figure><img src="img/red.jpg" alt=""></figure>
+    <figure><img src="img/mocha.jpg" alt=""></figure>
+    <div class="sticker">Новая коллекция</div>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <div class="perks">
+    <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l-5 4 3 3 2-1.5V21h8V8.5l2 1.5 3-3-5-4c0 1.7-1.8 3-4 3S8 4.7 8 3z"/></svg><div><b>Примерка в бутике</b><span>Приходите с ребенком</span></div></div>
+    <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><b>Доставка по Нальчику</b><span>Привезем домой</span></div></div>
+    <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><div><b>Отправка по России</b><span>Почтой или СДЭК</span></div></div>
+    <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg><div><b>Заказ в WhatsApp</b><span>Без регистрации</span></div></div>
+  </div>
+
+  <section id="catalog">
+    <div class="cat-head"><h2>Куртки<sup id="count"></sup></h2>
+      <label class="sort"><span>Сортировка</span><select id="sort"><option value="pop">Популярные</option><option value="cheap">Сначала дешевле</option><option value="exp">Сначала дороже</option><option value="new">Новинки</option></select></label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Разделы"></div>
+    <div class="grid" id="grid"></div>
   </section>
 
-  <div class="cats" role="group" aria-label="Разделы">
-    <button aria-pressed="true">Куртки</button><button disabled>Зима</button><button disabled>Шапки</button><button disabled>Мальчики</button><button disabled>Весна</button><button disabled>Купальники</button><button disabled>Игрушки</button>
-  </div>
-  <p class="note">Это пример. Цены и размеры условные, разделы добавляются так же.</p>
-
-  <div class="grid" id="grid"></div>
-
-  <section class="steps">
-    <div><b>1. Выберите</b>Куртку и размер, можно сразу несколько.</div>
-    <div><b>2. Оформите</b>Имя, телефон и способ получения.</div>
-    <div><b>3. Получите</b>Заказ приходит в WhatsApp магазина, вам ответят и подтвердят.</div>
+  <section class="visit">
+    <div><h3>Не уверены в размере?</h3><p>Напишите рост ребенка в WhatsApp, подскажем подходящий размер и пришлем живые фото модели.</p><a class="btn btn-wa" href="https://wa.me/79094889762" target="_blank" rel="noopener">Написать в WhatsApp</a></div>
+    <div class="dark"><h3>Бутик на Толстого, 90</h3><p>Угол Горького, Нальчик. Можно забрать заказ самому и сразу примерить.</p><a class="btn btn-acc" href="https://yandex.ru/maps/?text=%D0%9D%D0%B0%D0%BB%D1%8C%D1%87%D0%B8%D0%BA%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%A2%D0%BE%D0%BB%D1%81%D1%82%D0%BE%D0%B3%D0%BE%2C%2090" target="_blank" rel="noopener">Открыть на карте</a></div>
   </section>
 </main>
 
-<footer><div class="wrap"><span>Все для детей · Нальчик</span><span>Демо-версия · s2web · пример, не официальный сайт магазина</span></div></footer>
+<footer><div class="wrap"><span>Все для детей, Нальчик · <a href="https://www.instagram.com/toys_nalchik_/" target="_blank" rel="noopener">@toys_nalchik_</a></span><span>Демо-версия от s2web. Пример, не официальный сайт магазина</span></div></footer>
 
-<div class="bar" id="bar"><span id="barTxt"></span><button id="open">Оформить</button></div>
+<div class="bar" id="bar"><div><small id="barN"></small><b id="barSum"></b></div><button id="barOpen">Оформить заказ</button></div>
 
-<dialog id="cart" aria-label="Корзина">
-  <div class="head"><b>Ваш заказ</b><button class="x" id="close">Закрыть</button></div>
-  <div id="items"></div>
-  <div class="sum"><span>Итого</span><span id="total"></span></div>
-  <form id="form" novalidate>
-    <label>Имя<input name="name" autocomplete="name"></label>
-    <label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7"></label>
-    <label>Как получить<select name="way"><option>Заберу в бутике на Толстого, 90</option><option>Доставка по Нальчику</option><option>Отправка по России</option></select></label>
-    <label>Адрес (если доставка)<textarea name="addr" rows="2"></textarea></label>
-    <div class="err" id="err" role="alert"></div>
-    <button class="send">Отправить заказ в WhatsApp</button>
-    <p class="small">Откроется WhatsApp с готовым текстом заказа.</p>
-  </form>
+<dialog id="product" aria-labelledby="pdName">
+  <button class="x" data-close aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <div class="pd">
+    <div class="pd-img"><img id="pdImg" alt=""><div class="lab" id="pdLab"></div></div>
+    <div class="pd-body">
+      <h3 id="pdName"></h3>
+      <p class="d" id="pdDesc"></p>
+      <div class="prices" id="pdPrice"></div>
+      <div class="pd-lbl">Размер<span>по росту ребенка, см</span></div>
+      <div class="sz" id="pdSizes" role="group" aria-label="Размер"></div>
+      <p class="hint" id="pdHint">Размер 116 подойдет на рост 110-116 см</p>
+      <div class="pd-add"><button class="btn btn-acc" id="pdAdd">Добавить в корзину</button></div>
+      <div class="pd-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1faf5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Наличие подтвердим в WhatsApp перед оплатой</div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="cart" aria-labelledby="cTitle">
+  <div class="c-head"><h3 id="cTitle">Корзина</h3><button class="x" data-close aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div id="cBody"></div>
 </dialog>
 
 <script>
+const WA="79094889762";
+const CATS=[["all","Все"],["puh","Пуховики"],["fur","С мехом"],["shub","Шубки"],["leather","Под кожу"],["demi","Демисезон"]];
+// img, название, описание, цена, старая цена, размеры, разделы, метка
 const ITEMS=[
- ["red","Красный пуховик с капюшоном","Короткий, на кнопках и молнии",6900,[98,104,110,116,122,128],"Хит"],
- ["navy","Пуховик с меховой опушкой","Тёмно-синий, капюшон с мехом",7900,[110,116,122,128,134,140]],
- ["long","Длинный пуховик с поясом","Шоколадный, мех на капюшоне",8900,[116,122,128,134,140],"Мало размеров"],
- ["black","Чёрный пуховик","Капюшон, карманы на молнии",6500,[92,98,104,110,116]],
- ["graphite","Графитовый пуховик","Объёмный, стёганый",6900,[98,104,110,116,122]],
- ["cocoa","Куртка с мехом внутри","Цвет какао, мех по всей подкладке",7500,[104,110,116,122,128],"Новинка"],
- ["suede","Замшевая куртка с воротником","Коричневая, на молнии",5900,[104,110,116,122,128]],
- ["fur","Шубка из искусственного меха","Чёрная, мягкая",5400,[98,104,110,116,122]],
- ["wine","Демисезонная куртка","Бордовая, с капюшоном",4200,[98,104,110,116,122,128]]
-].map(([img,name,d,price,sizes,tag],id)=>({id,img,name,d,price,sizes,tag}));
-const cart=new Map(),sel={};
+ ["raspberry","Малиновый пуховик с меховым капюшоном","Удлиненный, объемный, мех на капюшоне",11900,13900,[110,116,122,128,134,140],["puh","fur"],"Хит"],
+ ["taupe","Пуховик с контрастным капюшоном","Серо-коричневый, светлый капюшон и карманы",7500,0,[98,104,110,116,122],["puh"],"Новинка"],
+ ["mocha","Удлиненный пуховик с поясом","Шоколадный, рыжий мех на капюшоне",10900,0,[116,122,128,134,140,146],["puh","fur"],"Мало размеров"],
+ ["red","Красный пуховик с капюшоном","Короткий, на кнопках и молнии",7900,8900,[98,104,110,116,122,128],["puh"]],
+ ["beige-fur","Бежевая шубка с капюшоном","Мягкая, пушистая, на застежке",6900,0,[98,104,110,116,122],["shub"],"Новинка"],
+ ["navy","Темно-синий пуховик с мехом","Стеганый, мех на капюшоне",8900,0,[110,116,122,128,134,140],["puh","fur"]],
+ ["grey-parka","Серая парка с мехом","Удлиненная, большие карманы",10500,0,[116,122,128,134,140,146],["puh","fur"]],
+ ["red-set","Красный пуховик на кнопках","Короткий, объемный, с капюшоном",7200,0,[98,104,110,116,122],["puh"],"Новинка"],
+ ["grey-fur","Серая шубка с капюшоном","Мягкая, капюшон с ушками",6900,7900,[98,104,110,116,122],["shub"]],
+ ["black","Черный пуховик","Капюшон, нашивка на груди",6500,0,[92,98,104,110,116],["puh"]],
+ ["leather-black","Черная куртка под кожу","Бомбер на молнии, трикотажный капюшон",5400,0,[104,110,116,122,128,134],["leather","demi"]],
+ ["graphite","Графитовый пуховик оверсайз","Крупная стежка, капюшон",6900,0,[98,104,110,116,122,128],["puh"]],
+ ["leather-red","Бордовая куртка под кожу","На кнопках, светлый вязаный капюшон",5400,6200,[98,104,110,116,122,128],["leather","demi"]],
+ ["glossy","Черный глянцевый пуховик","Короткий, планка на кнопках",6900,0,[104,110,116,122,128],["puh"]],
+ ["fur","Черная шубка","Мягкая, короткая, на молнии",5900,0,[98,104,110,116,122],["shub"]],
+ ["suede","Замшевая куртка с воротником","Коричневая, пушистый воротник",5900,0,[104,110,116,122,128],["demi"]],
+ ["wine","Демисезонная куртка","Бордовая, с капюшоном и карманами",4200,0,[98,104,110,116,122,128],["demi"]]
+].map(([img,name,d,price,old,sizes,cats,tag],id)=>({id,img,name,d,price,old,sizes,cats,tag}));
+
 const $=id=>document.getElementById(id);
-const rub=n=>n.toLocaleString("ru-RU")+" ₽";
-$("grid").innerHTML=ITEMS.map(p=>`<article class="card" data-id="${p.id}">
- <div class="ph"><img src="img/${p.img}.jpg" alt="${p.name}" loading="lazy">${p.tag?`<span class="tag">${p.tag}</span>`:""}</div>
- <div class="body"><h3>${p.name}</h3><div class="d">${p.d}</div>
- <div class="sz" role="group" aria-label="Размер">${p.sizes.map(s=>`<button data-s="${s}" aria-pressed="false">${s}</button>`).join("")}</div>
- <div class="buy"><span class="price">${rub(p.price)}</span><button class="add" data-add>В корзину</button></div></div></article>`).join("");
-$("grid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- const card=b.closest(".card"),id=+card.dataset.id;
- if(b.dataset.s){sel[id]=+b.dataset.s;card.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  const a=card.querySelector(".add");a.textContent="В корзину";a.classList.remove("need");return}
- if(!sel[id]){b.textContent="Выберите размер";b.classList.remove("need");void b.offsetWidth;b.classList.add("need");return}
- const k=id+"-"+sel[id];cart.set(k,(cart.get(k)||0)+1);render();
- b.textContent="Добавлено";b.classList.add("done");clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent="В корзину";b.classList.remove("done")},1000)});
-const lines=()=>[...cart].map(([key,qty])=>{const [id,size]=key.split("-").map(Number);return {key,qty,size,p:ITEMS[id],cost:ITEMS[id].price*qty}});
-const total=()=>lines().reduce((s,l)=>s+l.cost,0);
-function render(){const ls=lines(),n=ls.reduce((s,l)=>s+l.qty,0);
- $("bar").classList.toggle("show",n>0);$("barTxt").textContent=`${n} шт · ${rub(total())}`;$("total").textContent=rub(total());
- $("items").innerHTML=ls.length?ls.map(l=>`<div class="row"><img src="img/${l.p.img}.jpg" alt=""><div class="n">${l.p.name}<small>Размер ${l.size} · ${rub(l.cost)}</small></div>
- <button class="q" data-k="${l.key}" data-d="-1" aria-label="Меньше">−</button><span>${l.qty}</span><button class="q" data-k="${l.key}" data-d="1" aria-label="Больше">+</button></div>`).join(""):'<p class="empty">Пока пусто</p>'}
-$("items").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;
- const n=cart.get(b.dataset.k)+ +b.dataset.d;n>0?cart.set(b.dataset.k,n):cart.delete(b.dataset.k);render();if(!cart.size)$("cart").close()});
-$("open").onclick=()=>{$("err").textContent="";$("cart").showModal()};
-$("close").onclick=()=>$("cart").close();
-$("cart").addEventListener("click",e=>{if(e.target===$("cart"))$("cart").close()});
-$("form").addEventListener("input",()=>$("err").textContent="");
-function orderText(){const f=$("form").elements,v=n=>f[n].value.trim();
- const fail=(m,el)=>{$("err").textContent=m;el&&el.focus();return null};
- if(!cart.size)return fail("Корзина пуста");
- if(!v("name"))return fail("Напишите имя",f.name);
- if(v("phone").replace(/\D/g,"").length<10)return fail("Проверьте телефон",f.phone);
- if(!v("way").startsWith("Заберу")&&!v("addr"))return fail("Напишите адрес",f.addr);
- return ["Здравствуйте. Хочу заказать:","",...lines().map((l,i)=>`${i+1}. ${l.p.name}, размер ${l.size} × ${l.qty} = ${rub(l.cost)}`),
-  "",`Итого: ${rub(total())}`,"",`Имя: ${v("name")}`,`Телефон: ${v("phone")}`,`Получение: ${v("way")}`,...(v("addr")?[`Адрес: ${v("addr")}`]:[])].join("\n").replace(/[  ]/g," ")}
-$("form").addEventListener("submit",e=>{e.preventDefault();const t=orderText();if(t)location.href="https://wa.me/79094889762?text="+encodeURIComponent(t)});
-render();
+const rub=n=>n.toLocaleString("ru-RU").replace(/ /g," ")+" ₽";
+const cart=new Map(),fav=new Set();let cat="all",cur=null,size=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const off=p=>p.old?Math.round((1-p.price/p.old)*100):0;
+const labels=p=>(p.old?`<span class="sale">-${off(p)}%</span>`:"")+(p.tag?`<span class="${p.tag==="Новинка"?"new":""}">${p.tag}</span>`:"");
+const priceHtml=p=>`<span class="price${p.old?" red":""}">${rub(p.price)}</span>${p.old?`<span class="old">${rub(p.old)}</span>`:""}`;
+const inCart=id=>[...cart.keys()].some(k=>k.startsWith(id+"-"));
+const heart='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+
+$("chips").innerHTML=CATS.map(([k,t])=>`<button data-c="${k}" aria-pressed="${k==="all"}">${t}<span>${k==="all"?ITEMS.length:ITEMS.filter(p=>p.cats.includes(k)).length}</span></button>`).join("");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;$("chips").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
+$("sort").onchange=draw;$("q").oninput=()=>{draw();if($("q").value&&window.scrollY<$("catalog").offsetTop-120)$("catalog").scrollIntoView({behavior:"smooth"})};
+
+function list(){const q=$("q").value.trim().toLowerCase();let l=ITEMS.filter(p=>(cat==="all"||p.cats.includes(cat))&&(!q||(p.name+" "+p.d).toLowerCase().includes(q)));
+ const s=$("sort").value;if(s==="cheap")l=[...l].sort((a,b)=>a.price-b.price);if(s==="exp")l=[...l].sort((a,b)=>b.price-a.price);if(s==="new")l=[...l].sort((a,b)=>(b.tag==="Новинка")-(a.tag==="Новинка"));return l}
+function draw(){const l=list();$("count").textContent=l.length;
+ $("grid").innerHTML=l.length?l.map(p=>`<article class="card" data-id="${p.id}" tabindex="0" aria-label="${esc(p.name)}">
+  <div class="ph"><img src="img/${p.img}.jpg" alt="${esc(p.name)}" loading="lazy"><div class="lab">${labels(p)}</div>
+  <button class="fav" data-fav aria-label="В избранное" aria-pressed="${fav.has(p.id)}">${heart}</button></div>
+  <div class="info"><div class="prices">${priceHtml(p)}</div><div class="name">${esc(p.name)}</div><div class="sizes">Размеры ${p.sizes[0]}-${p.sizes.at(-1)}</div>
+  <button class="to-cart${inCart(p.id)?" in":""}" data-buy>${inCart(p.id)?"В корзине":"В корзину"}</button></div></article>`).join("")
+  :`<div class="empty-grid">Ничего не нашли по этому запросу.<br><button id="reset">Показать все куртки</button></div>`;
+ const r=$("reset");if(r)r.onclick=()=>{$("q").value="";cat="all";$("chips").querySelectorAll("button").forEach((x,i)=>x.setAttribute("aria-pressed",i===0));draw()}}
+$("grid").addEventListener("click",e=>{const card=e.target.closest(".card");if(!card)return;const p=ITEMS[+card.dataset.id];
+ const f=e.target.closest("[data-fav]");if(f){fav.has(p.id)?fav.delete(p.id):fav.add(p.id);f.setAttribute("aria-pressed",fav.has(p.id));return}
+ if(e.target.closest("[data-buy]")&&inCart(p.id)){openCart();return}
+ openProduct(p)});
+$("grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("card"))openProduct(ITEMS[+e.target.dataset.id])});
+
+const ages={92:"1-2 г",98:"2-3 г",104:"3-4 г",110:"4-5 л",116:"5-6 л",122:"6-7 л",128:"7-8 л",134:"8-9 л",140:"9-10 л",146:"10-11 л"};
+function openProduct(p){cur=p;size=null;$("pdImg").src=`img/${p.img}.jpg`;$("pdImg").alt=p.name;$("pdLab").innerHTML=labels(p);
+ $("pdName").textContent=p.name;$("pdDesc").textContent=p.d;$("pdPrice").innerHTML=priceHtml(p);
+ $("pdSizes").innerHTML=p.sizes.map(s=>`<button data-s="${s}" aria-pressed="false">${s}<small>${ages[s]||""}</small></button>`).join("");
+ $("pdHint").textContent="Размер 116 подойдет на рост 110-116 см";$("pdHint").classList.remove("warn");
+ $("pdAdd").textContent="Добавить в корзину";$("pdAdd").dataset.go="";$("product").showModal()}
+$("pdSizes").onclick=e=>{const b=e.target.closest("button");if(!b)return;size=+b.dataset.s;$("pdSizes").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $("pdHint").textContent=`Размер ${size}: рост до ${size} см`;$("pdHint").classList.remove("warn");$("pdAdd").textContent="Добавить в корзину";$("pdAdd").dataset.go=""};
+$("pdAdd").onclick=()=>{if($("pdAdd").dataset.go){$("product").close();openCart();return}
+ if(!size){$("pdHint").textContent="Выберите размер";$("pdHint").classList.add("warn");return}
+ const k=cur.id+"-"+size;cart.set(k,(cart.get(k)||0)+1);render();draw();
+ $("pdAdd").textContent="Добавлено - перейти в корзину";$("pdAdd").dataset.go="1"};
+
+const lines=()=>[...cart].map(([key,qty])=>{const [id,s]=key.split("-").map(Number);return{key,qty,size:s,p:ITEMS[id],cost:ITEMS[id].price*qty}});
+const total=()=>lines().reduce((a,l)=>a+l.cost,0);
+const count=()=>lines().reduce((a,l)=>a+l.qty,0);
+const word=n=>{const m=n%10,h=n%100;return m===1&&h!==11?"товар":m>=2&&m<=4&&(h<12||h>14)?"товара":"товаров"};
+let form={name:"",phone:"",way:"Заберу в бутике на Толстого, 90",addr:""};
+function render(){const n=count();$("badge").textContent=n;$("badge").classList.toggle("on",n>0);
+ $("bar").classList.toggle("show",n>0&&!$("cart").open);$("barN").textContent=`${n} ${word(n)}`;$("barSum").textContent=rub(total());
+ if($("cart").open)cartBody()}
+function cartBody(){const ls=lines();
+ if(!ls.length){$("cBody").innerHTML=`<div class="c-empty">В корзине пока пусто<br><button class="btn btn-acc" data-close>Выбрать куртку</button></div>`;return}
+ $("cBody").innerHTML=ls.map(l=>`<div class="row"><img src="img/${l.p.img}.jpg" alt=""><div class="n">${esc(l.p.name)}<small>Размер ${l.size}</small><b>${rub(l.cost)}</b></div>
+  <div class="qty"><button data-k="${l.key}" data-d="-1" aria-label="Меньше">−</button><span>${l.qty}</span><button data-k="${l.key}" data-d="1" aria-label="Больше">+</button></div></div>`).join("")+
+ `<div class="sum"><span>${count()} ${word(count())}</span><b>${rub(total())}</b></div>
+ <form id="form" novalidate><p class="form-t">Куда отправить заказ</p>
+  <label>Ваше имя<input name="name" autocomplete="name" value="${esc(form.name)}"></label>
+  <label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7" value="${esc(form.phone)}"></label>
+  <label>Как получить<select name="way">${["Заберу в бутике на Толстого, 90","Доставка по Нальчику","Отправка по России"].map(o=>`<option${o===form.way?" selected":""}>${o}</option>`).join("")}</select></label>
+  <label id="addrL"${form.way.startsWith("Заберу")?" hidden":""}>Адрес доставки<textarea name="addr" rows="2">${esc(form.addr)}</textarea></label>
+  <div class="err" id="err" role="alert"></div>
+  <button class="send"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Отправить заказ в WhatsApp</button>
+  <p class="small">Откроется WhatsApp с готовым текстом заказа. Оплата после подтверждения наличия.</p></form>`}
+$("cBody").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const v=cart.get(b.dataset.k)+ +b.dataset.d;v>0?cart.set(b.dataset.k,v):cart.delete(b.dataset.k);render();draw()});
+$("cBody").addEventListener("input",e=>{const f=e.target;if(f.name)form[f.name]=f.value;if(f.name==="way")$("addrL").hidden=f.value.startsWith("Заберу");$("err").textContent=""});
+$("cBody").addEventListener("submit",e=>{e.preventDefault();const t=orderText();if(t)location.href=`https://wa.me/${WA}?text=`+encodeURIComponent(t)});
+function orderText(){const fail=(m,n)=>{$("err").textContent=m;n&&$("form").elements[n].focus();return null};
+ if(!form.name.trim())return fail("Напишите имя","name");
+ if(form.phone.replace(/\D/g,"").length<10)return fail("Проверьте номер телефона","phone");
+ if(!form.way.startsWith("Заберу")&&!form.addr.trim())return fail("Напишите адрес доставки","addr");
+ return["Здравствуйте. Хочу заказать с сайта:","",...lines().map((l,i)=>`${i+1}. ${l.p.name}, размер ${l.size}, ${l.qty} шт - ${rub(l.cost)}`),"",`Итого: ${rub(total())}`,"",`Имя: ${form.name.trim()}`,`Телефон: ${form.phone.trim()}`,`Получение: ${form.way}`,...(form.addr.trim()&&!form.way.startsWith("Заберу")?[`Адрес: ${form.addr.trim()}`]:[])].join("\n")}
+function openCart(){cartBody();$("cart").showModal();$("bar").classList.remove("show")}
+$("openCart").onclick=openCart;$("barOpen").onclick=openCart;
+document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()});d.addEventListener("close",render)});
+draw();render();
 </script>
 </body>
 </html>
