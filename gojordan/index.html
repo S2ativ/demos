@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GO JORDAN. Travel & Events. Демо-версия</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14110d;--sand:#f3ebdd;--sand2:#e8dcc6;--gold:#c99a3b;--gold2:#e2b75a;--mut:#6f6455;--d:Prata,Georgia,serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth}
+body{font:400 17px/1.55 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--sand);overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--d);font-weight:400;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,64px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:999px;background:var(--gold);color:#1b1408;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px;transition:background .2s,transform .15s}
+.btn:hover{background:var(--gold2)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(6px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ph{background:linear-gradient(135deg,#c99a3b,#7a4a1e);object-fit:cover;width:100%;height:100%}
+
+/* шапка */
+.top{position:absolute;z-index:5;inset:0 0 auto;padding:22px 0}
+.top .wrap{display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.logo b{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0cf86,#b9852c);color:#3a2608;display:grid;place-items:center;font:700 22px var(--d)}
+.logo span{font:600 15px/1.2 Manrope;letter-spacing:.04em}
+.logo small{display:block;font-weight:400;opacity:.75;letter-spacing:0}
+.top nav{margin-left:auto;display:flex;gap:26px}
+.top nav a{color:#fff;text-decoration:none;opacity:.85}
+.top nav a:hover{opacity:1}
+@media(max-width:860px){.top nav{display:none}.top .btn{margin-left:auto}}
+
+/* первый экран */
+.hero{position:relative;min-height:100svh;color:#fff;display:flex;align-items:flex-end;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 14s ease-out both}
+@keyframes zoom{from{transform:scale(1.12)}to{transform:none}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,10,6,.92),rgba(14,10,6,.25) 55%,rgba(14,10,6,.45))}
+.hero .wrap{position:relative;z-index:1;padding-bottom:clamp(40px,8vh,90px);width:100%}
+.hero h1{font-size:clamp(40px,7.4vw,104px);max-width:12em}
+.hero p{max-width:34em;margin:22px 0 30px;font-size:19px;opacity:.9}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.22);font-size:15px;opacity:.9}
+
+/* направления */
+section{padding:clamp(70px,9vw,130px) 0}
+.lead{max-width:36em;color:var(--mut);margin-top:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:36px 0 28px}
+.tabs button{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--sand2);background:transparent;font:600 15px Manrope;cursor:pointer;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{position:relative;border-radius:22px;overflow:hidden;background:#000;color:#fff;min-height:440px;display:flex;align-items:flex-end;text-decoration:none;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.card img{position:absolute;inset:0;transition:transform .7s}
+.card:hover img{transform:scale(1.05)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 60%)}
+.card div{position:relative;z-index:1;padding:24px}
+.card h3{font-size:28px}
+.card p{opacity:.85;margin:8px 0 14px;font-size:15px}
+.card .k{display:inline-block;font-size:13px;font-weight:600;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;margin-bottom:12px}
+.card u{text-decoration:none;font-weight:700;color:var(--gold2)}
+.card.big{grid-column:span 2}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.card.big{grid-column:1/-1}}
+@media(max-width:580px){.grid{grid-template-columns:1fr}.card{min-height:380px}}
+
+/* спорт */
+.sport{background:var(--ink);color:var(--sand)}
+.sport .lead{color:#b7aa95}
+.event{display:grid;grid-template-columns:1.1fr 1fr;gap:0;border-radius:26px;overflow:hidden;background:#211c15;margin-top:44px}
+.event .pic{min-height:420px;position:relative}
+.event .pic img{position:absolute;inset:0}
+.event .txt{padding:clamp(26px,4vw,52px);display:flex;flex-direction:column;gap:16px}
+.event h3{font-size:clamp(30px,3.6vw,48px)}
+.event dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:16px}
+.event dt{color:#b7aa95}
+.event .btn{align-self:flex-start;margin-top:auto}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.chip{border-radius:22px;background:#211c15;padding:26px;display:flex;flex-direction:column;gap:10px}
+.chip h3{font-size:26px}.chip p{color:#b7aa95;font-size:15px}
+.chip a{color:var(--gold2);font-weight:700;text-decoration:none;margin-top:auto;padding-top:8px}
+@media(max-width:860px){.event{grid-template-columns:1fr}.event .pic{min-height:280px}.chips{grid-template-columns:1fr}}
+
+/* как это работает */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:44px;counter-reset:s;list-style:none;padding:0}
+.steps li{border-top:2px solid var(--ink);padding-top:18px}
+.steps li::before{counter-increment:s;content:counter(s);font:40px var(--d);color:var(--gold);display:block;margin-bottom:10px}
+.steps h3{font-size:22px;margin-bottom:8px}.steps p{color:var(--mut);font-size:15px}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+
+/* заявка */
+.form{background:var(--sand2)}
+.fbox{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,70px);align-items:start}
+form{background:#fff;border-radius:26px;padding:clamp(22px,3vw,38px);display:grid;gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px Manrope;padding:14px 16px;border-radius:14px;border:1px solid #ddd2bf;background:#fbf8f2;color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:14px;color:var(--mut)}
+.contacts{display:grid;gap:14px;margin-top:30px}
+.contacts a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 22px;border-radius:18px;background:#fff;text-decoration:none;font-weight:700}
+.contacts a span{color:var(--mut);font-weight:500;font-size:15px}
+@media(max-width:860px){.fbox{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:#b7aa95;padding:36px 0 90px;font-size:14px}
+footer p+p{margin-top:6px}
+.wa{position:fixed;right:18px;bottom:18px;z-index:9;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.demo{position:fixed;left:14px;bottom:14px;z-index:9;background:rgba(20,17,13,.85);color:#e8dcc6;font-size:13px;padding:6px 11px;border-radius:8px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><b>G</b><span>GO JORDAN<small>Travel & Events</small></span></a>
+  <nav><a href="#tours">Направления</a><a href="#sport">Спорт</a><a href="#how">Как едем</a><a href="#form">Заявка</a></nav>
+  <a class="btn" href="#form">Подобрать тур</a>
+</div></header>
+
+<section class="hero" style="padding:0">
+  <img src="https://images.unsplash.com/photo-1579606032821-4e6161c81bd3?auto=format&fit=crop&w=2000&q=70" alt="Петра, Иордания" onerror="this.className='ph'">
+  <div class="wrap">
+    <h1>Иордания и весь мир вместе с&nbsp;теми, кто там свой</h1>
+    <p>Авторские туры, редкие маршруты и поездки на спортивные события мирового уровня. Поехали с нами.</p>
+    <div class="row"><a class="btn" href="#form">Подобрать тур</a><a class="btn ghost" href="#sport">Спортивные события</a></div>
+    <div class="facts"><span>Эксперты по Иордании</span><span>Туры по всему миру</span><span>Футбол, Formula 1, теннис</span></div>
+  </div>
+</section>
+
+<section id="tours"><div class="wrap">
+  <h2>Куда поедем</h2>
+  <p class="lead">Выберите направление. Нажмите на карточку, и мы откроем заявку с уже вписанным маршрутом.</p>
+  <div class="tabs" role="group" aria-label="Фильтр направлений">
+    <button data-f="all" aria-pressed="true">Все</button><button data-f="jo" aria-pressed="false">Иордания</button><button data-f="world" aria-pressed="false">По миру</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="sport" id="sport"><div class="wrap">
+  <h2>Спортивные события</h2>
+  <p class="lead">Билеты, перелёт, отель и программа вокруг матча в одной поездке.</p>
+  <article class="event">
+    <div class="pic"><img class="ph" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1400&q=70" alt="Дубай вечером" onerror="this.className='ph';this.removeAttribute('src')"></div>
+    <div class="txt">
+      <h3>Dubai Sports Experience</h3>
+      <p>Большой теннис и путешествие по ОАЭ: Дубай и Абу-Даби в одной поездке.</p>
+      <dl><dt>Даты</dt><dd>13-18 февраля 2027</dd><dt>Длительность</dt><dd>6 дней, 5 ночей</dd><dt>Стоимость</dt><dd>по запросу</dd></dl>
+      <a class="btn" href="#form" data-pick="Dubai Sports Experience, 13-18 февраля 2027">Забронировать место</a>
+    </div>
+  </article>
+  <div class="chips">
+    <div class="chip"><h3>Футбол</h3><p>Поездки на матчи с группой, как в Катаре. Сопровождение на месте.</p><a href="#form" data-pick="Поездка на футбол">Узнать ближайшие матчи</a></div>
+    <div class="chip"><h3>Formula 1</h3><p>Гран-при с проживанием и трансфером до трассы.</p><a href="#form" data-pick="Formula 1">Узнать о Гран-при</a></div>
+    <div class="chip"><h3>Ваше событие</h3><p>Хотите на конкретный матч или турнир? Напишите, и соберём поездку.</p><a href="#form" data-pick="Спортивное событие на мой выбор">Предложить событие</a></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>Как мы едем</h2>
+  <ol class="steps">
+    <li><h3>Заявка</h3><p>Пишете в WhatsApp или оставляете заявку на сайте.</p></li>
+    <li><h3>Маршрут</h3><p>Подбираем программу под ваши даты, бюджет и интересы.</p></li>
+    <li><h3>Бронирование</h3><p>Берём на себя отели, трансферы и билеты на события.</p></li>
+    <li><h3>Поездка</h3><p>Остаёмся на связи всё путешествие.</p></li>
+  </ol>
+</div></section>
+
+<section class="form" id="form"><div class="wrap fbox">
+  <div>
+    <h2>Подберём поездку</h2>
+    <p class="lead">Заполните форму, и WhatsApp откроется с готовым сообщением. Ничего не сохраняется на сайте.</p>
+    <div class="contacts">
+      <a href="https://wa.me/79630158080" target="_blank" rel="noopener">WhatsApp <span>+7 963 015-80-80</span></a>
+      <a href="https://www.instagram.com/go__jordan/" target="_blank" rel="noopener">Instagram* <span>@go__jordan</span></a>
+    </div>
+  </div>
+  <form id="f">
+    <label>Куда хотите<select id="dest"></select></label>
+    <div class="two"><label>Когда<input id="when" placeholder="например, март"></label><label>Сколько человек<input id="ppl" type="number" min="1" value="2" inputmode="numeric"></label></div>
+    <label>Имя<input id="name" placeholder="Как к вам обращаться" autocomplete="given-name"></label>
+    <label>Пожелания<textarea id="wish" rows="3" placeholder="Бюджет, отели, что точно хотите увидеть"></textarea></label>
+    <button class="btn" type="submit">Отправить в WhatsApp</button>
+    <p class="note" id="prev"></p>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <p><b style="color:#e8dcc6">Демо-версия.</b> Концепт сайта для GO JORDAN, не официальный сайт. Фотографии иллюстративные, с Unsplash. Цены и программы уточняются у агентства.</p>
+  <p>* Instagram принадлежит компании Meta, признанной в России экстремистской организацией и запрещённой.</p>
+</div></footer>
+
+<a class="wa" href="https://wa.me/79630158080" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.8-2.9-1.2-4.7-4.1-4.8-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
+<p class="demo">Демо-версия сайта</p>
+
+<script>
+{
+const U=id=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1100&q=70`;
+const T=[
+ ['jo','Петра','Розовый город в скалах. Сокровищница, Монастырь и вечерняя Петра при свечах.','Иордания','1579606032821-4e6161c81bd3',1],
+ ['jo','Вади Рам','Марсианская пустыня: джипы, закат на дюнах и ночь в лагере бедуинов.','Иордания','1548786811-dd6e453ccca7'],
+ ['jo','Мёртвое море','Лежать на воде, грязевые процедуры и отдых на курорте.','Иордания','1544551763-46a013bb70d5'],
+ ['jo','Акаба','Красное море, коралловые рифы и снорклинг.','Иордания','1544551763-77ef2d0cfc6c'],
+ ['world','Катар','Доха, пустыня и матчи на стадионах мирового уровня.','По миру','1559564484-e48b3e040ff4'],
+ ['world','ОАЭ','Дубай и Абу-Даби: небоскрёбы, пустыня и события.','По миру','1512453979798-5ea266f8880c',1],
+ ['world','Авторский маршрут','Расскажите, о какой стране мечтаете, и мы соберём поездку.','По миру','1488646953014-85cb44e25828'],
+];
+const g=document.getElementById('grid'),dest=document.getElementById('dest');
+const draw=f=>{g.innerHTML=T.filter(t=>f==='all'||t[0]===f).map(t=>`<a class="card${t[5]?' big':''}" href="#form" data-pick="${t[1]}"><img class="ph" src="${U(t[4])}" alt="${t[1]}" loading="lazy" onerror="this.removeAttribute('src')"><div><span class="k">${t[3]}</span><h3>${t[1]}</h3><p>${t[2]}</p><u>Хочу сюда</u></div></a>`).join('')};
+draw('all');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.f)});
+[...T.map(t=>t[1]),'Dubai Sports Experience, 13-18 февраля 2027','Поездка на футбол','Formula 1','Спортивное событие на мой выбор','Пока не знаю, нужен совет'].forEach(n=>dest.add(new Option(n,n)));
+const f=document.getElementById('f'),$=id=>document.getElementById(id).value.trim();
+const msg=()=>{let m=`Здравствуйте! Хочу поездку: ${$('dest')}.`;if($('when'))m+=` Когда: ${$('when')}.`;m+=` Человек: ${$('ppl')||1}.`;if($('wish'))m+=` Пожелания: ${$('wish')}.`;if($('name'))m+=` Меня зовут ${$('name')}.`;return m};
+const upd=()=>document.getElementById('prev').textContent='Сообщение: '+msg();
+f.oninput=upd;upd();
+f.onsubmit=e=>{e.preventDefault();window.open('https://wa.me/79630158080?text='+encodeURIComponent(msg()),'_blank','noopener')};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if(a){dest.value=a.dataset.pick;upd()}});
+}
+</script>
+</body>
+</html>
