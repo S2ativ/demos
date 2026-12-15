@@ -207,7 +207,7 @@ const T=[
  ['world','Авторский маршрут','Расскажите, о какой стране мечтаете, и мы соберём поездку.','По миру','1488646953014-85cb44e25828'],
 ];
 const g=document.getElementById('grid'),dest=document.getElementById('dest');
-const draw=f=>{g.innerHTML=T.filter(t=>f==='all'||t[0]===f).map(t=>`<a class="card${t[5]?' big':''}" href="#form" data-pick="${t[1]}"><img class="ph" ${t[4]?`src="${U(t[4])}"`:''} alt="${t[1]}" loading="lazy" onerror="this.removeAttribute('src')"><div><span class="k">${t[3]}</span><h3>${t[1]}</h3><p>${t[2]}</p><u>Хочу сюда</u></div></a>`).join('')};
+const draw=f=>{g.innerHTML=T.filter(t=>f==='all'||t[0]===f).map(t=>`<a class="card${t[5]?' big':''}" href="#form" data-pick="${t[1]}">${t[4]?`<img class="ph" src="${U(t[4])}" alt="${t[1]}" loading="lazy">`:'<span class="ph" style="position:absolute;inset:0"></span>'}<div><span class="k">${t[3]}</span><h3>${t[1]}</h3><p>${t[2]}</p><u>Хочу сюда</u></div></a>`).join('')};
 draw('all');
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.f)});
 [...T.map(t=>t[1]),'Dubai Sports Experience, 13-18 февраля 2027','Поездка на футбол','Formula 1','Спортивное событие на мой выбор','Пока не знаю, нужен совет'].forEach(n=>dest.add(new Option(n,n)));
