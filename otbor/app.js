@@ -17,7 +17,7 @@ const wa = t => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
 function badges() { $('#cc').textContent = count() || ''; $('#fc').textContent = favs.length || ''; }
 
 function home() {
-  const hits = products.filter(p => p.hit).slice(0, 7), fresh = products.filter(p => p.fresh).slice(0, 8);
+  const hits = products.filter(p => p.hit).slice(0, 5), fresh = products.filter(p => p.fresh).slice(0, 8);
   const heroP = { photo: '1619603364904-c0498317e145' }, big = `https://images.unsplash.com/photo-${heroP.photo}?auto=format&q=80&w=`;
   return `<section class="hero"><img src="${big}1400" srcset="${big}900 900w,${big}1400 1400w,${big}2200 2200w" sizes="(max-width:800px) 100vw, 60vw" alt="Мужчина в пальто цвета кэмел и водолазке" fetchpriority="high">
   <div class="htext"><h1>СТИЛЬ.<br>КОТОРЫЙ<br>ГОВОРИТ<br>ЗА ТЕБЯ</h1><p>Личный отбор. Без компромиссов в качестве.</p><a class="btn" href="#/catalog">Смотреть коллекцию</a></div></section>
