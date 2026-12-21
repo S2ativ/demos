@@ -11,3 +11,4 @@
 
 Новая демка: создать папку, положить в неё `index.html`. Ссылка будет `https://s2ativ.github.io/demos/имя-папки/`. GitHub Pages уже включены.
 | Сивун Яц, сушёное мясо | https://s2ativ.github.io/demos/sivun/ |
+| ОТБОР, мужская одежда | https://s2ativ.github.io/demos/otbor/ |
