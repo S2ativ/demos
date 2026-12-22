@@ -1,4 +1,4 @@
-.cat{padding-top:40px;scroll-margin-top:32px;outline:0}.cat h2{padding:0 var(--g)}#catFor{color:var(--soft,#747b81)}
+.cat{padding-top:40px;scroll-margin-top:32px;outline:0}.cat h2{padding:0 var(--g) .16em}#catFor{color:var(--soft,#747b81)}
 .tools{display:flex;gap:8px;padding:16px var(--g) 8px;position:sticky;top:var(--top);z-index:9;background:var(--bg);transition:transform .28s var(--ease)}.down.stuck .tools:not(:focus-within){transform:translateY(calc(-100% - var(--top)))}
 .find{flex:1;display:flex;align-items:center;gap:10px;height:50px;padding-left:12px;background:var(--pale);border-radius:var(--rb);min-width:0}.find input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0}.find:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
 input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='m15 15 14 14M29 15 15 29' stroke='%23777' stroke-width='2.4'/%3E%3C/svg%3E")}
@@ -13,7 +13,7 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 .card .shot img{aspect-ratio:var(--ratio);object-fit:var(--fit);max-height:calc(100vh - 190px);transition:transform .7s var(--ease)}
 .shot em{position:absolute;left:0;bottom:0;z-index:1;background:var(--bg);color:var(--ink);padding:6px 12px 3px 10px;font:var(--wd) var(--t3)/1.1 D,R}.shot em.no{background:var(--ink);color:var(--bg);padding-bottom:6px}.gone .shot img{filter:grayscale(1) contrast(.85);opacity:.7}
 .cap{display:grid;gap:7px;padding:11px 12px 0}.nm{line-height:1.22;text-wrap:pretty;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
-.card .fav{position:absolute;right:2px;top:2px;color:#fff}.card .fav svg{fill:rgb(19 20 22/.32)}
+.card .fav{position:absolute;right:2px;top:2px;color:#fff}.card .fav svg{fill:none;filter:drop-shadow(0 0 1.5px rgb(0 0 0/.75))}
 /* tag: цена ярлыком на фото */
 .card-tag .cap{padding:10px 0 0}.card-tag .shot{overflow:visible;background:none}.card-tag .shot img,.card-tag .nop{border-radius:var(--r)}.card-tag .nm{font:var(--wd) var(--t3)/1.12 D,R}.card-tag .shot em{top:10px;bottom:auto;border-radius:0 var(--rb) var(--rb) 0}
 /* row: фото сбоку, текст рядом */
@@ -28,7 +28,7 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 @media (min-width:700px) and (max-width:899px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.big .shot img,.big .nop{height:calc(46vh - 112px)}.shelf .card{width:27vw}.grid:has(.card-row){grid-template-columns:1fr 1fr}}
 @media (min-width:900px){
 .cat{padding-top:72px}.tools{padding-top:24px}.find{max-width:460px}.tool{margin-left:auto}.res{padding-bottom:22px}.none,.void{padding-top:30px}.shelf{padding-top:36px}.shelf+.shelf{padding-top:72px}
-.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cap{padding:13px 14px 0}.shelf .card{width:clamp(220px,22.4vw,380px)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cap{padding:13px 14px 0}.shelf .card{width:calc((100% - 3*var(--gap))/4)}
 
 .grid:has(.card-row){grid-template-columns:repeat(2,minmax(0,1fr));padding:0 var(--g)}
 }
@@ -49,5 +49,12 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 @media (min-width:900px){.fill{padding:32px;gap:16px}.fill h3{font-size:var(--t5)}}
 @media (min-width:900px) and (max-width:1199px){.fill{grid-column:span var(--m)}.fill.z-m{display:none}}
 @media (min-width:1200px){.fill{grid-column:span var(--l)}.fill.z-l{display:none}}
-@media (max-height:500px) and (orientation:landscape){.grid-wall .fill{grid-column:span var(--w);display:grid}.grid-wall .fill.z-w{display:none}}
+@media (max-height:500px) and (orientation:landscape){.grid.grid-wall:not(.grid-columns) .fill{grid-column:span var(--w);display:grid}.grid.grid-wall:not(.grid-columns) .fill.z-w{display:none}}
 .shelf .fill{display:none}@media (min-width:900px){.shelf .fill{display:grid;flex:1 1 200px;min-width:0;align-self:stretch}}
+/* в узкой плитке слова не рвутся */
+@media (max-width:699px){.fill{padding:16px 12px}.fill h3{font-size:var(--t3)}.fill .btn{padding:8px 12px}}
+.legend{padding:0 var(--g) 16px;color:var(--mute);display:flex;align-items:center;gap:10px}.legend i{flex:none;width:44px;height:4px;background:linear-gradient(90deg,var(--rule) 25%,var(--ink) 25% 75%,var(--rule) 75%)}
+/* цены соседей на одной высоте, даже если название в одну строку */
+@media (max-width:599px){.card:not(.big,.card-row) .nm{min-height:2.44em}}
+@media (max-width:359px){.fill{padding:12px 8px}.fill h3,.fill .btn{font-size:var(--t2)}.fill .btn{padding:8px 4px;min-width:0;width:100%}}
+@media (max-width:599px){.card-row .nm{font-size:var(--t2)}.card-row .cap{padding-right:44px;padding-left:12px}}

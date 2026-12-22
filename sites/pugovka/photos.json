@@ -3,166 +3,138 @@
   "red": {
    "src": "toys/img/red.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.06,
+    0,
     1,
-    0.75
+    0.8438
    ]
   },
   "raspberry": {
    "src": "toys/img/raspberry.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.1,
-    0.86,
-    0.79
+    0.04,
+    1,
+    0.8838
    ]
   },
   "grey-parka": {
    "src": "toys/img/grey-parka.jpg",
    "mode": "shelf",
-   "obj": [
-    0.07,
-    0.14,
-    0.8,
-    0.79
+   "crop": [
+    0,
+    0.08,
+    1,
+    0.9238
    ]
   },
   "mocha": {
    "src": "toys/img/mocha.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.1,
-    0.8,
-    0.9
+    0.05,
+    1,
+    0.8938
    ]
   },
   "taupe": {
    "src": "toys/img/taupe.jpg",
    "mode": "shelf",
-   "obj": [
-    0.03,
-    0.12,
-    1,
-    0.67
-   ]
-  },
-  "navy": {
-   "src": "toys/img/navy.jpg",
-   "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.11,
+    0.06,
     1,
-    0.88
+    0.9038
    ]
   },
   "graphite": {
    "src": "toys/img/graphite.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.1,
+    0.03,
     1,
-    0.71
+    0.8738
    ]
   },
   "glossy": {
    "src": "toys/img/glossy.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.1,
-    0.98,
-    0.73
+    0.03,
+    1,
+    0.8738
    ]
   },
   "black": {
    "src": "toys/img/black.jpg",
    "mode": "shelf",
-   "obj": [
-    0,
-    0.13,
-    0.95,
-    0.67
+   "crop": [
+    0.035,
+    0.04,
+    0.935,
+    0.7994
    ]
   },
   "leather-black": {
    "src": "toys/img/leather-black.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.0,
+    0,
     1,
-    0.87
+    0.8438
    ]
   },
   "leather-red": {
    "src": "toys/img/leather-red.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.18,
-    0.96,
-    0.69
+    0.12,
+    1,
+    0.9638
    ]
   },
   "wine": {
    "src": "toys/img/wine.jpg",
    "mode": "shelf",
-   "obj": [
+   "crop": [
     0,
-    0.2,
-    0.96,
-    0.71
+    0.14,
+    1,
+    0.9838
    ]
   },
   "l-suede": {
    "src": "toys/img/suede.jpg",
    "mode": "shelf",
-   "ratio": "4:5",
+   "ratio": "2:3",
    "focus": [
     0.5,
-    0.45
-   ]
-  },
-  "l-fur": {
-   "src": "toys/img/fur.jpg",
-   "mode": "shelf",
-   "ratio": "4:5",
-   "focus": [
-    0.5,
-    0.45
+    0.56
    ]
   },
   "l-grey-fur": {
    "src": "toys/img/grey-fur.jpg",
    "mode": "shelf",
-   "ratio": "4:5",
+   "ratio": "2:3",
    "focus": [
     0.5,
-    0.45
+    0.56
    ]
   },
   "l-beige-fur": {
    "src": "toys/img/beige-fur.jpg",
    "mode": "shelf",
-   "ratio": "4:5",
+   "ratio": "2:3",
    "focus": [
     0.5,
-    0.45
-   ]
-  },
-  "l-red-set": {
-   "src": "toys/img/red-set.jpg",
-   "mode": "shelf",
-   "ratio": "4:5",
-   "focus": [
-    0.5,
-    0.45
+    0.56
    ]
   },
   "top-red": {

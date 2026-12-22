@@ -1,7 +1,9 @@
 @font-face{font-family:D;src:url(fonts/display.woff2) format("woff2");font-weight:500 800;font-display:swap}
 @font-face{font-family:T;src:url(fonts/text.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{--ink:#1b1a38;--bg:#eaf1fb;--pale:#d8e4f5;--mute:#50547a;--soft:#6a6f96;--rule:#c3d1e8;--edge:#8f9cc0;--accent:#ffc936;--accent-text:#b8102f;--btn:#ffc936;--btn-ink:#1b1a38;--btn-hover:#ffd862;--band:#1b1a38;--band-ink:#eaf1fb;--foot:#ffc936;
---wd:700;--lh:1.02;--ls:-.035em;--r:18px;--rb:16px;--gap:10px;--cw:.75;--t3:18px;--t4:20px;--t5:26px;--t6:clamp(28px,8.4vw,40px);--t7:clamp(28px,8.4vw,40px);--t8:clamp(46px,14vw,84px)}
+--wd:700;--lh:1.02;--ls:-.035em;--r:18px;--rb:16px;--gap:10px;--cw:.75;--ratio:2/3;--pr:2/3;--t3:18px;--t4:20px;--t5:26px;--t6:clamp(28px,8.4vw,40px);--t7:clamp(28px,8.4vw,40px);--t8:clamp(46px,14vw,84px)}
 @media (min-width:900px){:root{--gap:18px;--t4:22px;--t5:30px;--t6:46px;--t7:60px;--t8:104px}}
 .price{letter-spacing:-.04em;font-weight:700}.price.sale{color:var(--accent-text)}.nm{font-weight:650}.cap{padding:11px 4px 0}.shot em{left:10px;bottom:10px;border-radius:10px;background:var(--accent)}
 .hero .sign,.top .sign{color:var(--accent)}.gr>*,.x{border-radius:0}.wordmark{letter-spacing:-.06em}
+/* снимки 526 px: на широком экране не растягиваем */
+@media (min-width:1700px){.picks .rail{justify-content:space-between}.picks li{flex:0 1 526px}}

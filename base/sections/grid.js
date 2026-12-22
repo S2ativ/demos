@@ -42,7 +42,7 @@ export function view(ctx, o) {
   const { cfg, T } = ctx;
   return `<section class="cat" id="catalog" tabindex="-1" aria-labelledby="catT"><h2 id="catT"><span id="catN">${ctx.n(ctx.items.length)}</span> <span id="catFor">${esc(T.inShop)}</span></h2>
 <div class="tools" id="tools"><label class="find">${I.search}<span class="sr">${esc(T.searchLabel)}</span><input id="q" type="search" placeholder="${raw(T.search)}" autocomplete="off" enterkeyhint="search"></label><button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>${esc(T.filters)}</span><span class="dot" id="filN" hidden></span></button></div>
-<div class="chips" id="chips"></div><p class="res" id="res"></p>
+<div class="chips" id="chips"></div><p class="res" id="res"></p>${o.legend ? `<p class="legend"><i aria-hidden="true"></i>${esc(o.legend)}</p>` : ''}
 <div id="list">${list(ctx.items, ctx, o)}</div>${cfg.note ? `<p class="note">${esc(cfg.note)}</p>` : ''}</section>`;
 }
 

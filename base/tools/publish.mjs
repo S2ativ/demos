@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Публикация: node base/tools/publish.mjs <сайт> "что нового"
- * Прогоняет проверку, и только если она прошла, переносит в main базу, сайт, CLAUDE.md и README.md. Черновики и чужие папки не переносит.
+ * Прогоняет проверку, и только если она прошла, переносит в main базу, сайт, команду /demo, CLAUDE.md и README.md. Черновики и чужие папки не переносит.
  * В конце ждет, пока GitHub Pages обновится, и проверяет живой адрес.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -15,7 +15,7 @@ if ((await import(join(root, 'sites', site, 'site.js'))).config.live) { console.
 if (git(['status', '--porcelain'])) { console.error('Сначала закоммить изменения'); process.exit(1); }
 const node = a => spawnSync(process.execPath, a, { cwd: root, stdio: 'inherit' }).status;
 if (node(['base/tools/check.mjs', site])) { console.error('Проверка не прошла, в main не вливаю'); process.exit(1); }
-const paths = ['base', `sites/${site}`, site, 'CLAUDE.md', 'README.md', '.gitignore'], wt = join(root, 'base/.cache/main');
+const paths = ['base', `sites/${site}`, site, '.claude/skills/demo', 'CLAUDE.md', 'README.md', '.gitignore'], wt = join(root, 'base/.cache/main');
 git(['fetch', '-q', 'origin', 'main']); rmSync(wt, { recursive: true, force: true }); git(['worktree', 'prune']); git(['worktree', 'add', '-q', '--detach', wt, 'origin/main']);
 try {
   const head = git(['rev-parse', 'HEAD']); for (const p of paths) git(['rm', '-rq', '--ignore-unmatch', p], wt); git(['checkout', head, '--', ...paths], wt); git(['add', '-A'], wt);

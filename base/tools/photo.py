@@ -298,7 +298,10 @@ def extend(a, l, r, how, m=None):
         hole = cv2.dilate(cv2.resize(m, s, interpolation=cv2.INTER_AREA), np.ones((15, 15), 'uint8')); hole = (hole > 20).astype('uint8') * 255
         b = cv2.GaussianBlur(cv2.inpaint(cv2.resize(a, s, interpolation=cv2.INTER_AREA), hole, 7, cv2.INPAINT_TELEA), (0, 0), 3)
         L, R = round(l * k) + 1, round(r * k) + 1; n = min(359, max(L, R)); b = cv2.copyMakeBorder(b, 0, 0, L, R, cv2.BORDER_REFLECT_101)
-        b1, b2 = cv2.GaussianBlur(b, (0, 0), 7), cv2.GaussianBlur(b, (0, 0), 26)
+        # цвет каждой строки берем по медиане широкой части снимка: окна, кусты и столбы у края не размазываются пятнами под заголовком
+        W2 = b.shape[1]; pr = lambda z: cv2.GaussianBlur(np.median(z.astype(np.float32), axis=1)[:, None, :], (1, 0), sigmaX=1, sigmaY=4); q = 180
+        pl, prr = pr(b[:, L:L + q]), pr(b[:, W2 - R - q:W2 - R]); mixx = np.clip((np.arange(W2) - L) / 360, 0, 1)[None, :, None]
+        b2 = pl * (1 - mixx) + prr * mixx; b1 = b2 * .8 + cv2.GaussianBlur(b, (0, 0), 14) * .2
         up = lambda z: cv2.resize(z[:, 1:-1] if min(L, R) > 1 else z, (w + l + r, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
         x = np.arange(w + l + r, dtype=np.float32); far = np.maximum(l - x, x - l - w).clip(0) / max(l, r, 1); far = np.clip(far * 1.6, 0, 1)[None, :, None]
         o = up(b1) * (1 - far) + up(b2) * far + np.random.default_rng(4).normal(0, 1.6, (h, w + l + r, 1))
@@ -472,7 +475,7 @@ def main():
             raw = im
             if mode == 'shelf' and p.get('light'):
                 im = light(im, p)
-            up = 1000 / (b[2] - b[0]) if mode == 'shelf' and b[2] - b[0] < 1000 else 0
+            up = 0  # мелкий снимок не увеличиваем и не точим: показываем его в родном размере
 
             def frame(x):  # мелкий снимок увеличиваем сами: плавнее, чем браузер
                 x = x.crop(b)

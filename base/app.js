@@ -56,7 +56,7 @@ export async function boot({ sections, addons }) {
   // Фото не загрузилось (ссылка из таблицы устарела) - карточка с названием вместо дыры
   document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.shot')) { const b = document.createElement('span'); b.className = 'nop'; b.innerHTML = '<b aria-hidden="true"></b>'; b.firstChild.textContent = i.alt; i.replaceWith(b); } }, true);
   // Вниз - шапка тоньше, поиск и фильтры спрятаны. Вверх - все вернулось.
-  let y0 = 0; const html = document.documentElement, onScroll = () => { const y = Math.max(0, scrollY); html.classList.toggle('past', y > 6); html.classList.toggle('stuck', ($('#list')?.getBoundingClientRect().top ?? 999) < 130); if (Math.abs(y - y0) > 8 || y < 80) { html.classList.toggle('down', y > y0 && y > 80); y0 = y; } };
+  let y0 = 0; const html = document.documentElement, onScroll = () => { const y = Math.max(0, scrollY); html.classList.toggle('past', y > 6); html.classList.toggle('stuck', ($('#list')?.getBoundingClientRect().top ?? 999) < 190); if (Math.abs(y - y0) > 8 || y < 80) { html.classList.toggle('down', y > y0 && y > 80); y0 = y; } };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   mods.forEach(m => m.init?.(app)); addons.forEach(a => (!paged || !a.view) && a.init?.(app));

@@ -12,13 +12,17 @@ import { show, specs } from '../core/fields.js';
  */
 export const dialogs = ctx => (ctx.page ? '' : dialog('item', 'item', 'Карточка')) + dialog('view', 'view', ctx.T.viewer);
 
+/** Кнопки выбора ровными рядами, чтобы одна не висела отдельно: до трех коротких слов - в ряд, семь и больше размеров - в два ряда */
+const grid = v => { const max = Math.max(...v.map(x => x.length)), n = v.length > 3 && v.length < 5 ? 0 : max <= 3 && v.length > 5 ? Math.ceil(v.length / 2) : v.length > 1 && v.length <= 3 && max <= 8 ? v.length : 0; return n ? ` class="even" style="--n:${n}"` : ''; };
 export function render(it, ctx, { sel, r, inCart, like, fits }) {
   const { cfg, T, photos } = ctx, ph = it.photos?.length ? it.photos : [], opts = options(it, cfg.fields, sel), low = s => s.charAt(0).toLowerCase() + s.slice(1), ok = inStock(it);
+  /* цены вариантов разные - пишем их сразу на кнопках */
+  const mine = k => v => Object.entries(sel).every(([q, x]) => q === k || v[q] == null || String(v[q]) === String(x)), cost = (o, val) => { const l = (it.variants || []).filter(v => v.price != null && v.stock !== 0 && mine(o.key)(v)); return new Set(l.map(v => v.price)).size > 1 && opts.length === 1 ? `<small>${money(l.find(v => String(v[o.key]) === String(val))?.price ?? it.price)}</small>` : ''; };
   const main = r.out ? ['notify', T.notify] : r.price == null ? ['askPrice', T.askPrice] : cfg.goal === 'inquiry' ? ['inquire', T.inquire] : cfg.goal === 'booking' ? ['book', T.book] : inCart ? ['cart', T.inCart] : ['add', T.add], H = ctx.page ? 'h1' : 'h2', extra = ctx.add('item', it);
   return `${ctx.page ? `<a class="lnk back" href="#catalog" data-act="toCatalog">${I.left}${esc(T.toCatalog)}</a>` : ''}<div class="iw"><div class="gal n${Math.min(ph.length, 5)}"><div class="gr" id="gal" aria-label="Фото, ${ph.length}">${ph.length ? ph.map((p, i) => `<button class="shot" data-act="view" data-i="${i}" aria-label="${ctx.t('openPhoto', { n: i + 1 })}" style="--w:${photos[p]?.w || 1200}px;--r:${photos[p] ? (photos[p].w / photos[p].h).toFixed(4) : .75}">${picture(photos, p, { alt: `${it.name}, ${ctx.t('photo', { n: i + 1 })}`, sizes: '(min-width:900px) 34vw, 100vw', eager: i === 0 })}</button>`).join('') : `<div class="shot none1" style="--r:.75">${shot(ctx, '', it.name)}</div>`}</div>${ph.length > 1 ? `<span class="cnt" id="galN">1/${ph.length}</span>` : ''}</div>
 <div class="ib"><${H}${ctx.page ? '' : ' tabindex="-1" autofocus'} class="ttl${it.name.length > 40 || it.name.split(/[\s-]+/).some(w => w.length > 13) ? ' lh' : ''}">${esc(it.name)}</${H}><p class="ip">${r.from ? T.from + ' ' : ''}<span class="price${r.old ? ' sale' : ''}">${r.price == null ? esc(T.noPrice) : money(r.price)}</span>${r.old ? ` <s>${money(r.old)}</s>` : ''}</p>
 ${extra ? `<div class="ex">${extra}</div>` : ''}${it.text ? `<p class="tx">${esc(it.text)}</p>` : ''}
-${opts.map(o => o.values.length === 1 ? `<p class="one">${esc(o.field.label)}: ${esc(o.values[0].value)}</p>` : `<fieldset class="opt" id="opt-${o.key}"><legend>${esc(o.field.label)}</legend><div>${o.values.map(v => `<button data-act="pick" data-k="${o.key}" data-v="${raw(v.value)}" aria-pressed="${v.on}" class="${v.out ? 'out' : ''}">${esc(show({ ...o.field, kind: 'one' }, v.value))}${v.out ? `<span class="sr">, ${low(T.noStock)}</span>` : ''}</button>`).join('')}</div></fieldset>`).join('')}
+${opts.map(o => o.values.length === 1 ? `<p class="one">${esc(o.field.label)}: ${esc(o.values[0].value)}</p>` : `<fieldset class="opt" id="opt-${o.key}"><legend>${esc(o.field.label)}</legend><div${grid(o.values.map(v => String(v.value)))}>${o.values.map(v => `<button data-act="pick" data-k="${o.key}" data-v="${raw(v.value)}" aria-pressed="${v.on}" class="${v.out ? 'out' : ''}">${esc(show({ ...o.field, kind: 'one' }, v.value))}${v.out ? `<span class="sr">, ${low(T.noStock)}</span>` : cost(o, v.value)}</button>`).join('')}</div></fieldset>`).join('')}
 <p class="hint" id="hint" role="status">${esc(!ok ? T.allOut : r.out && !r.missing.length ? T.chosenOut : r.left === 1 ? T.lastOne : opts.some(o => o.values.length > 1) ? cfg.optionHint || '' : '')}</p>
 <div class="buy"><button class="btn${main[0] === 'cart' ? ' done' : ''}" data-act="${main[0]}">${esc(main[1])}</button>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</div>
 <ul class="near">${(cfg.near || []).map(x => `<li>${I.check}<span>${esc(x)}</span></li>`).join('')}<li><button class="lnk" data-act="askItem">${esc(T.askItem)}</button></li>${cfg.compare ? `<li><button class="lnk" data-act="cmp" data-id="${raw(it.id)}">${esc(T.compare)}</button></li>` : ''}</ul>
@@ -73,7 +77,7 @@ export function acts(app) {
     add: async () => {
       if (!ready()) return; if (!app.cart.add(cur.id, sel)) return toast(T.noMore);
       draw(true); const g = $$('#gal img'), b = $('#item .buy .btn'), img = g[ix] || g[0];
-      b.focus({ preventScroll: true }); await fly(innerWidth < 900 ? img : g[0], b); toast(T.added);
+      b.focus({ preventScroll: true }); await fly(innerWidth < 900 ? img : g[0], b);
     },
     inquire: () => ready() && app.openInquiry?.(cur, chosen()), book: () => app.addService?.(cur),
     notify: () => app.ask(ctx.t('helloNotify', { name: chosen() })), askPrice: () => app.ask(ctx.t('helloPrice', { name: chosen() })), askItem: () => app.ask(ctx.t('helloItem', { name: chosen() })),

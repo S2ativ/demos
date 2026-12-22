@@ -9,7 +9,7 @@ import { I } from './icons.js';
  * Дополнение (base/addons/* или своя идея сайта idea.js) - объект с любыми из функций:
  *   card(it, ctx) - строка в карточке каталога;  item(it, ctx) - блок в карточке товара;  note(it, ctx) - подпись в избранном;
  *   hero(o, ctx) - первый экран на своей идее { s: 'hero', kind: 'idea' };
- *   view(ctx, o) - секция на странице { s: 'idea' };  acts(app) - действия по нажатию;  init(app) - запуск в браузере.
+ *   view(ctx, o) - секция на странице { s: 'idea' };  acts(app) - действия по нажатию;  init(app) - запуск в браузере, в том числе на отдельной странице товара, где первого экрана нет.
  */
 export { I, raw, money, names, inStock };
 export const esc = s => tidy(raw(s));
@@ -45,7 +45,7 @@ export const empty = (title, text, ctx) => `<div class="void"><h3>${esc(title)}<
 let hushed = false; const hush = c => hushed ? c : '';
 export const field = (n, label, { rule, attrs = '', pre = 'f', area } = {}) => { const id = `${pre}-${n}`, a = `id="${id}"${hush(' class="ym-disable-keys ym-hide-content"')} name="${n}" ${rule ? `data-rule="${rule}" aria-describedby="${id}-err"` : ''} ${attrs}`; return `<p class="fl"><label for="${id}">${esc(label)}</label>${area ? `<textarea ${a} rows="3"></textarea>` : `<input ${a}>`}<span class="er" id="${id}-err" role="alert"></span></p>`; };
 export const person = (ctx, pre) => field('name', ctx.T.name, { rule: 'name', attrs: 'autocomplete="name"', pre }) + field('phone', ctx.T.phone, { rule: 'phone', attrs: 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"', pre });
-export const sendRow = ctx => `<div class="send">${ctx.cfg.channels.map((c, i) => `<button class="btn${i ? ' line' : ''}" type="submit" value="${c}">${i ? names[c] : ctx.t('send', { to: names[c] })}</button>`).join('')}</div><p class="small">${esc(ctx.T.consent).replace('{link}', `<button type="button" data-act="privacy">${esc(ctx.T.consentLink)}</button>`)}</p>`;
+export const sendRow = ctx => `<div class="send">${ctx.cfg.channels.map((c, i) => `<button class="btn${i ? ' line' : ''}" type="submit" value="${c}">${i ? ctx.t('sendAlso', { to: names[c] }) : ctx.t('send', { to: names[c] })}</button>`).join('')}</div><p class="small">${esc(ctx.T.consent).replace(/\{link\}(\.?)/, (_, d) => `<span class="nw"><button type="button" data-act="privacy">${esc(ctx.T.consentLink)}</button>${d}</span>`)}</p>`;
 /** После отправки видно, что именно получит магазин */
 export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t('sentText', { to: names[c] }))}</p><div class="bub${hush(' ym-hide-content')}">${esc(text).replace(/\n/g, '<br>')}</div>
 <button class="btn" data-act="again" data-c="${c}">${ctx.t('again', { to: names[c] })}</button><button class="btn line" data-act="copy">${I.copy}<span>${esc(ctx.T.copy)}</span></button><p class="small">${esc(ctx.T.sentNote)}</p><button class="lnk" data-act="finish">${esc(finish || ctx.T.done)}</button></div>`;

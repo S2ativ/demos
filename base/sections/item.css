@@ -7,7 +7,7 @@
 .buy{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 58px;background:var(--bg);padding:8px 0 max(10px,env(safe-area-inset-bottom))}.buy .fav{width:58px;height:56px}
 .near{display:grid;gap:4px}.near li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;line-height:1.35;padding:3px 0}.near svg{width:20px;height:20px;margin-top:2px;color:var(--accent-text)}.near li:has(.lnk){display:block;padding:0}
 .sp div{display:grid;grid-template-columns:7em 1fr;gap:12px;padding:12px 0;border-top:1.5px solid var(--rule)}.sp dt{color:var(--mute)}
-.like{padding:40px 0 30px}.like h3{font-size:var(--t5);padding:0 var(--g) 16px}.like ul{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.like li{flex:0 0 44%;scroll-snap-align:start}.like a{display:grid;gap:6px;text-decoration:none;line-height:1.2}.like img{aspect-ratio:var(--ratio);object-fit:cover}.like .shot~*{padding-left:12px}
+.like{padding:40px 0 30px}.like h3{font-size:var(--t5);padding:0 var(--g) 16px}.like ul{display:flex;gap:var(--gap);padding:0 var(--g);scroll-padding:0 var(--g);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.like li{flex:0 0 44%;scroll-snap-align:start}.like a{display:grid;gap:6px;text-decoration:none;line-height:1.2}.like img{aspect-ratio:var(--ratio);object-fit:cover}.like .shot{border-radius:var(--r)}
 @media (min-width:900px){
 .iw{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,34vw);align-items:start}.gr{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);overflow:visible;align-items:start}.gr>:first-child:nth-last-child(odd){grid-column:1/-1}.gr>:first-child:nth-last-child(odd) img{width:min(100%,var(--w),calc((100vh - 24px)*var(--r)))}.cnt{display:none}
 .ib{position:sticky;top:0;padding:80px 36px 30px;gap:18px;min-height:100vh;align-content:start}.buy{position:static}.x{right:18px;top:16px}
@@ -21,3 +21,10 @@
 /* отдельная страница товара */
 .back{padding:0 var(--g)}.back svg{width:20px;height:20px}.paged .top{position:relative;height:var(--top)!important;margin:0!important;background:none;box-shadow:none}.paged .logo{transform:none!important}.paged .top-center .logo{transform:translateX(-50%)!important}
 @media (min-width:900px){.paged .ib{padding-top:8px;min-height:0}}
+/* выбор ровными рядами, цена варианта на кнопке */
+.opt .even{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.opt .even button{min-width:0;padding:6px 4px;font-size:var(--t3)}.opt button small{display:block;font:500 var(--t1)/1.2 T,R;margin-top:3px}
+/* крестик закреплен в углу: строкам под ним оставлен отступ, чтобы он не закрывал слова */
+.ib>.tx,.ib>.near,.ib>.sp,.ib>.ex,.ib>.hint{padding-right:44px}@media (min-width:900px){.ib>.tx,.ib>.near,.ib>.sp,.ib>.ex,.ib>.hint{padding-right:32px}}
+/* одно и два фото: крупно, друг под другом, на спокойном поле без пустых углов */
+@media (min-width:900px){.gal{background:var(--pale);min-height:100vh}.n1 .gr,.n2 .gr{grid-template-columns:1fr;justify-items:center}.n1 .gr{min-height:100vh;align-content:center}.n1 .gr>*,.n2 .gr>*{grid-column:auto!important;width:100%}.n1 .gr img,.n2 .gr img{width:min(100%,var(--w),calc(100vh*var(--r)))!important}.paged .gal,.paged .n1 .gr{min-height:0}}
+@media (max-width:374px){.opt .even{gap:4px}.opt .even button{font-size:var(--t2);padding:6px 2px;letter-spacing:0}}
