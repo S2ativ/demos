@@ -66,7 +66,7 @@ test('корзина: остаток, акции, доставка, текст',
   const t = cart.totals('c');
   assert.deepEqual([t.goods, t.discount, t.delivery, t.total, cart.count()], [37000, 1500, 0, 35500, 2]);
   const text = orderText({ lines: cart.lines(), totals: t, data: { name: 'Анна', phone: '+7 900 000-00-00' } });
-  assert.match(text, /1\. Пальто «Мост», размер 44, цвет Черный - 22 000 ₽/); assert.match(text, /Скидка: 1 500 ₽/); assert.match(text, /Курьер: бесплатно/); assert.match(text, /Имя: Анна/);
+  assert.match(text, /1\. Пальто «Мост», размер 44, цвет черный - 22 000 ₽/); assert.match(text, /Скидка: 1 500 ₽/); assert.match(text, /Курьер: бесплатно/); assert.match(text, /Имя: Анна/);
   cart.setQty(cart.lines()[0].key, 0); assert.equal(cart.count(), 1);
   store.set({ cart: [{ id: 'gone', sel: {}, qty: 1 }] }); assert.equal(cart.count(), 0);
 });

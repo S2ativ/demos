@@ -8,11 +8,13 @@ import { $, $$, layers, morph } from '../core/ui.js';
  * Показывает по o.step штук (24), остальное по кнопке. Подходящее к выбору с первого экрана стоит первым, спрятать остальное можно только нажатием.
  */
 const STEP = 24, opt = ctx => ctx.cfg.page.find(o => o.s === 'grid') || {};
+/** Какие размеры есть, одной строкой под ценой: { s: 'grid', range: 'size' } */
+const range = (it, ctx, o) => { const f = o.range && ctx.cfg.fields[o.range], v = f ? [...new Set((it.variants || []).filter(x => x.stock !== 0).map(x => String(x[o.range])))].sort((a, b) => f.order.indexOf(a) - f.order.indexOf(b)) : []; return v.length ? `<small class="rng">${esc(f.label)} ${esc(v.length > 1 ? `${v[0]}-${v.at(-1)}` : v[0])}</small>` : ''; };
 export function card(it, ctx, o, big) {
   const kind = o.card || 'plain', ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
   return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}">
 <span class="shot">${shot(ctx, it.photos?.[0], it.name, { sizes })}${ok ? it.badge ? `<em>${esc(it.badge)}</em>` : '' : `<em class="no">${esc(ctx.T.noStock)}</em>`}</span>
-<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${ctx.add('card', it)}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
+<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${range(it, ctx, o)}${ctx.add('card', it)}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
 }
 /** Какие карточки крупные на телефоне: в наличии, с начала ряда, не чаще одной на 8. Лишнюю убираем, чтобы последний ряд был полным. */
 export function bigs(items, o) {
@@ -26,14 +28,14 @@ function fill(n, big, ctx, o) {
   const row = o.card === 'row', cols = row ? 2 : o.kind === 'columns' ? 3 : o.cols || 4, left = (cells, c) => (c - cells % c) % c, f = { s: row ? 0 : left(n + big, 2), t: left(row ? n : n + big * 2, row ? 2 : 3), m: left(n, row ? 2 : 3), l: left(n, cols), w: left(n, 4) };
   return Object.values(f).some(Boolean) ? tile(ctx, f) : '';
 }
-function tile(ctx, f) { const c = ctx.cfg.channels[0];
-  return `<li class="fill ${Object.entries(f).filter(([, v]) => !v).map(([k]) => 'z-' + k).join(' ')}" style="${Object.entries(f).map(([k, v]) => `--${k}:${v || 1}`).join(';')}"><h3>${esc(ctx.T.fillTitle)}</h3><p>${esc(ctx.T.fillText)}</p><button class="btn" data-act="ask" data-c="${c}">${esc(ctx.T.fillGo)}</button></li>`;
+function tile(ctx, f, x) { const c = ctx.cfg.channels[0], T = { ...ctx.T, ...x };
+  return `<li class="fill ${Object.entries(f).filter(([, v]) => !v).map(([k]) => 'z-' + k).join(' ')}" style="${Object.entries(f).map(([k, v]) => `--${k}:${v || 1}`).join(';')}"><h3>${esc(T.fillTitle)}</h3><p>${esc(T.fillText)}</p><button class="btn" data-act="ask" data-c="${c}">${esc(T.fillGo)}</button></li>`;
 }
 const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p><button class="btn" data-act="reset">${ctx.t('showAll', { n: ctx.items.length })}</button></div>`;
 /** plain: обычная сетка вместо полок, когда ищут или фильтруют */
 export function list(items, ctx, o, shown = STEP, plain) {
   if (!items.length) return nothing(ctx);
-  if (o.kind === 'shelves' && !plain) return ctx.cfg.sections.map(s => [s, items.filter(i => [].concat(i.section || []).includes(s.id))]).filter(([, l]) => l.length).map(([s, l]) => `<section class="shelf" aria-labelledby="sh-${s.id}"><div class="shh"><h3 id="sh-${s.id}">${esc(s.label)}</h3>${l.length > 4 ? `<button class="lnk" data-act="shelf" data-s="${s.id}">${ctx.t('shelfAll', { n: l.length })}</button>` : ''}</div><ul class="rail" tabindex="-1">${l.slice(0, 12).map((it, i) => card(it, ctx, o)).join('')}${l.length < 4 ? tile(ctx, {}) : ''}</ul></section>`).join('');
+  let k = 0; if (o.kind === 'shelves' && !plain) return ctx.cfg.sections.map(s => [s, items.filter(i => [].concat(i.section || []).includes(s.id))]).filter(([, l]) => l.length).map(([s, l]) => `<section class="shelf" aria-labelledby="sh-${s.id}"><div class="shh"><h3 id="sh-${s.id}">${esc(s.label)}</h3>${l.length > 4 ? `<button class="lnk" data-act="shelf" data-s="${s.id}">${ctx.t('shelfAll', { n: l.length })}</button>` : ''}</div><ul class="rail" tabindex="-1">${l.slice(0, 12).map((it, i) => card(it, ctx, o)).join('')}${l.length < 4 ? tile(ctx, {}, o.fills?.[k++]) : ''}</ul></section>`).join('');
   const rest = items.length - shown, kind = o.kind === 'shelves' ? 'wall' : o.kind || 'wall', p = { ...o, kind }, l = items.slice(0, shown), b = bigs(l, p);
   return `<ul class="grid grid-${kind}" style="--cols:${o.cols || 4}">${l.map((it, i) => card(it, ctx, p, b.has(i))).join('')}${rest > 0 ? '' : fill(l.length, b.size, ctx, p)}</ul>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
 }
@@ -42,7 +44,7 @@ export function view(ctx, o) {
   const { cfg, T } = ctx;
   return `<section class="cat" id="catalog" tabindex="-1" aria-labelledby="catT"><h2 id="catT"><span id="catN">${ctx.n(ctx.items.length)}</span> <span id="catFor">${esc(T.inShop)}</span></h2>
 <div class="tools" id="tools"><label class="find">${I.search}<span class="sr">${esc(T.searchLabel)}</span><input id="q" type="search" placeholder="${raw(T.search)}" autocomplete="off" enterkeyhint="search"></label><button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>${esc(T.filters)}</span><span class="dot" id="filN" hidden></span></button></div>
-<div class="chips" id="chips"></div><p class="res" id="res"></p>${o.legend ? `<p class="legend"><i aria-hidden="true"></i>${esc(o.legend)}</p>` : ''}
+<div class="chips" id="chips"></div><p class="res" id="res"></p>${o.legend ? `<p class="legend">${o.sign ? '<i aria-hidden="true"></i>' : ''}${esc(o.legend)}</p>` : ''}
 <div id="list">${list(ctx.items, ctx, o)}</div>${cfg.note ? `<p class="note">${esc(cfg.note)}</p>` : ''}</section>`;
 }
 

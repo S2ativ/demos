@@ -18,7 +18,8 @@ export async function walk({ page, shot, ok, opened, mobile, name }) {
     const read = () => page.evaluate(() => document.querySelector('#edge').getBoundingClientRect().left + 1.5); let at; for (let i = 0; i < 12; i++) { await pause(250); at = await read(); if (Math.abs(at - x(.6)) < 1.6) break; } ok(Math.abs(at - x(.6)) < 1.6, `линия не под пальцем: ${Math.round(at)} вместо ${Math.round(x(.6))}`); await shot('линия'); await page.mouse.move(x(.25), y, { steps: 4 }); await page.mouse.up(); if (!line) ok(await on(Math.min(2, S.length - 1)), 'палец на фото не меняет кадр'); await pause(900);
   }
   ok(await count() === total, `каталог спрятал товары: ${await count()} из ${total}`);
-  const idea = await $('#hero').getAttribute('data-ctl') === 'idea', said = +(await say('#heroGo')).replace(/\D/g, '');
+  const idea = await $('#hero').getAttribute('data-ctl') === 'idea'; if (idea) for (let was = '', k = 0; k < 14; k++) { await pause(350); const t = await say('#heroGo') + await $('#hero').innerText(); if (t === was && k > 3) break; was = t; }   // первый экран сам показывает прием, ждем конца
+  const said = +(await say('#heroGo')).replace(/\D/g, '');
   await $('#heroGo').click(); await pause(1000); ok(await page.evaluate(() => { const r = document.querySelector('#catT').getBoundingClientRect(), t = document.querySelector('#top').getBoundingClientRect(); return r.top >= t.bottom - 6 && r.top < innerHeight / 2; }), 'кнопка первого экрана не показала каталог или шапка накрыла заголовок');
   if (idea && said) { ok(await count() === said, `кнопка обещала ${said}, показано ${await count()}`); await shot('подобрано'); const r = $('#res [data-act="reset"]'); if (await r.count()) { await r.click(); await pause(400); } }   // кнопка идеи сама говорит, сколько покажет
   ok(await count() === total, 'кнопка первого экрана спрятала товары'); await shot('каталог');

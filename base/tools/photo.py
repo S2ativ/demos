@@ -11,10 +11,11 @@
   hero   кадры первого экрана без ручной работы: достаточно {"mode": "hero", "src": ...}. Скрипт сам находит вещь,
          кадрирует ее для компьютера (<имя>-d), телефона (<имя>-m) и миниатюры (<имя>-t), продлевает фон и пишет карты.
          "dim": 0.3 для слабых снимков: фон уходит в тень. Компьютер, телефон и миниатюра всегда из одного снимка. "at": где вещь по ширине (0..1).
+         "wall": [[x0,y0,x1,y1]] убирает предмет перед ровной стеной. "phone": 0.7 - вещь мельче в кадре телефона. "center": 0.5 - какая точка снимка стоит в середине экрана split, если у вещи мало фона с одной стороны.
          "square": 0.8 для первого экрана split: вещь не шире 0.8 высоты кадра, иначе квадратное фото на компьютере ее обрежет.
   scene  то же, но кадр задан руками. Рядом с фото пишет карту <имя>-map.webp:
          R: 0 фон, половина - лицо, волосы и кожа (свет на них не попадает), полная - сама вещь. G глубина, B складки. По ней сцена двигает свет, снег и планы. Цвет вещи не меняется.
-         "crop" кадр, "pad": [слева, справа] продлить фон ("fill": edge ровная стена, mirror лес, dark темнота),
+         "crop" кадр, "pad": [слева, справа] продлить фон ("fill": edge ровная стена, soft расфокус, mist светлая дымка, mirror лес, dark темнота),
          "clean": [[x0,y0,x1,y1]] убрать мелочь с ровного фона (работает и для photo), "dim": 0.3 увести слабый фон в тень.
   lift   вещь на ровном фоне. Только если она целиком в кадре и вырезалась чисто: сверить с исходником глазами.
 "unbrand": [[x0,y0,x1,y1,"dark"]] убирает надписи внутри рамок: чужое название на ленте, бирке, визитке. dark - буквы темные, light - светлые, шестым числом толщина крупных букв. Сама вещь не меняется.
@@ -273,6 +274,17 @@ def stage(cut, p):
     return bg
 
 
+def lift_down(a, boxes):
+    """Убирает мелкий предмет перед стеной: внутри рамки стена продолжается сверху вниз своим же цветом, край стола под рамкой остается настоящим."""
+    h, w = a.shape[:2]
+    for x0, y0, x1, y1 in boxes:
+        X0, X1, Y0, Y1 = int(x0 * w), min(w, int(x1 * w)), int(y0 * h), int(y1 * h); n = max(6, h // 160)
+        line = cv2.GaussianBlur(a[Y0 - n:Y0, X0:X1].astype(np.float32).mean(axis=0)[None], (0, 0), sigmaX=max(4, w / 120), sigmaY=1)
+        f = np.repeat(line, Y1 - Y0, axis=0) + np.random.default_rng(3).normal(0, 1.6, (Y1 - Y0, X1 - X0, 1)); e = max(4, w // 150); t = np.clip(np.arange(X1 - X0) / e, 0, 1)[None, :, None]
+        a[Y0:Y1, X0:X1] = np.clip(a[Y0:Y1, X0:X1] * (1 - t) + f * t, 0, 255)
+    return a
+
+
 def smooth_fill(a, boxes):
     """Убирает мелочь с ровного фона (воздушный змей, логотип на зонте): закраска соседним цветом и зерно."""
     h, w = a.shape[:2]
@@ -293,19 +305,21 @@ def extend(a, l, r, how, m=None):
     """Продлевает фон в стороны, чтобы человеку хватило воздуха на широком экране."""
     if how == 'mirror':
         return cv2.copyMakeBorder(a, 0, 0, l, r, cv2.BORDER_REFLECT_101)
-    if how == 'soft':  # сложный фон: дальше от снимка он уходит в расфокус. Человека перед этим убираем, чтобы не отразился
+    if how in ('soft', 'mist'):  # сложный фон: дальше от снимка он уходит в расфокус. Человека перед этим убираем, чтобы не отразился
         h, w = a.shape[:2]; k = 360 / w; s = (360, max(1, round(h * k)))
         hole = cv2.dilate(cv2.resize(m, s, interpolation=cv2.INTER_AREA), np.ones((15, 15), 'uint8')); hole = (hole > 20).astype('uint8') * 255
         b = cv2.GaussianBlur(cv2.inpaint(cv2.resize(a, s, interpolation=cv2.INTER_AREA), hole, 7, cv2.INPAINT_TELEA), (0, 0), 3)
         L, R = round(l * k) + 1, round(r * k) + 1; n = min(359, max(L, R)); b = cv2.copyMakeBorder(b, 0, 0, L, R, cv2.BORDER_REFLECT_101)
         # цвет каждой строки берем по медиане широкой части снимка: окна, кусты и столбы у края не размазываются пятнами под заголовком
-        W2 = b.shape[1]; pr = lambda z: cv2.GaussianBlur(np.median(z.astype(np.float32), axis=1)[:, None, :], (1, 0), sigmaX=1, sigmaY=4); q = 180
-        pl, prr = pr(b[:, L:L + q]), pr(b[:, W2 - R - q:W2 - R]); mixx = np.clip((np.arange(W2) - L) / 360, 0, 1)[None, :, None]
+        W2 = b.shape[1]; pr = lambda z: cv2.GaussianBlur(np.percentile(z.astype(np.float32), 68, axis=1)[:, None, :], (1, 0), sigmaX=1, sigmaY=20); q = 180
+        pl, prr = pr(b[:, L:L + q]), pr(b[:, W2 - R - q:W2 - R])
+        if how == 'mist': pl, prr = (z * .3 + np.percentile(z, 72, axis=0, keepdims=True) * .7 for z in (pl, prr))  # темный лес по краям тонет в светлой дымке
+        mixx = np.clip((np.arange(W2) - L) / 360, 0, 1)[None, :, None]
         b2 = pl * (1 - mixx) + prr * mixx; b1 = b2 * .8 + cv2.GaussianBlur(b, (0, 0), 14) * .2
         up = lambda z: cv2.resize(z[:, 1:-1] if min(L, R) > 1 else z, (w + l + r, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
         x = np.arange(w + l + r, dtype=np.float32); far = np.maximum(l - x, x - l - w).clip(0) / max(l, r, 1); far = np.clip(far * 1.6, 0, 1)[None, :, None]
         o = up(b1) * (1 - far) + up(b2) * far + np.random.default_rng(4).normal(0, 1.6, (h, w + l + r, 1))
-        e = w * .16; t = np.minimum(np.where(l, (x - l) / e, 1), np.where(r, (l + w - x) / e, 1)).clip(0, 1); t = (t * t * (3 - 2 * t))[None, :, None]
+        e = w * .28; t = np.minimum(np.where(l, (x - l) / e, 1), np.where(r, (l + w - x) / e, 1)).clip(0, 1); t = (t * t * (3 - 2 * t))[None, :, None]
         base = np.zeros_like(o); base[:, l:l + w] = a; keep = np.zeros((h, w + l + r, 1), np.float32); keep[:, l:l + w, 0] = m / 255.
         t = np.maximum(t, keep); return np.clip(base * t + o * (1 - t), 0, 255).astype('uint8')
     if how == 'dark':
@@ -338,7 +352,7 @@ def solid(m):
 
 def scene(im, path, p):
     """Кадр и карта глубины для живой сцены."""
-    a = smooth_fill(np.asarray(im).copy(), p.get('clean', []))
+    a = smooth_fill(lift_down(np.asarray(im).copy(), p.get('wall', [])), p.get('clean', []))
     al = alpha_of(im, path, p); m = (al * 255).astype('uint8')
     sk = np.zeros_like(m) if p.get('people') is False else (skin(im, path, al) * 255).astype('uint8')
     if p.get('mask', 'both') == 'none': m[:] = 0
@@ -407,7 +421,7 @@ def frames(im, path, p):
         l, r = max(0, -x), max(0, x + w - W); c = [max(0, x) / W, y / H, min(W, x + w) / W, b / H]; cw = (c[2] - c[0]) * W
         return {'crop': c, 'pad': [l / cw, r / cw], 'up': up / (b - y), 'fill': fill}
     out['d'] = crop(1.72, p.get('big', 1.02 if tall and not cut else .86), .12, p.get('at', .62))
-    out['m'] = crop(.74, .82, .14, .5)
+    out['m'] = crop(.74, p.get('phone', .82), .14, .5)
     out['t'] = {'crop': [max(0, ((x0 + x1) / 2 - fw * .52) / W), max(0, (y0 - fh * .03) / H), min(1, ((x0 + x1) / 2 + fw * .52) / W), min(1, (y0 + fw * 1.04) / H)]}
     return p, out
 
@@ -447,6 +461,7 @@ def main():
             else:
                 pic, mp = scene(im, path, conf2)
                 r = np.asarray(mp)[..., 0] > 60; yy, xx = np.where(r); at = [round(float((xx.min() + xx.max()) / 2 / r.shape[1]), 3), round(float((yy.min() + yy.max()) / 2 / r.shape[0]), 3)] if len(xx) else [.5, .5]
+                if p.get('center'): c = f['crop']; l, r2 = f['pad']; at[0] = round((l + (p['center'] - c[0]) / (c[2] - c[0])) / (1 + l + r2), 3)
                 e = {'w': pic.width, 'h': pic.height, 'sizes': save(pic, out, n, [1000, 1900] if k == 'd' else [800, 1300], p.get('quality', 72)), 'map': 1, 'at': at}
                 mp.save(os.path.join(out, f'{n}-map.webp'), quality=82, method=4)
             c = pic.resize((1, 1), Image.BOX).getpixel((0, 0)); e['color'] = '#%02x%02x%02x' % c; man[n] = e; print(n, e, flush=True)

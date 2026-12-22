@@ -1,4 +1,4 @@
 .picks{padding-top:var(--sec)}.picks h2{padding:0 var(--g) 18px}.picks li{width:68vw;max-width:340px}.picks li button:not(.lnk){display:block;width:100%;text-align:left}.picks .shot img{aspect-ratio:var(--pr,4/5);object-fit:cover}.wt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 4px 0}.wt strong{font:var(--wd) var(--t4)/1.05 D,R}.wt .go{flex:none;padding-right:10px}.wt .go svg{align-self:center}
-.picks-looks .wt{display:grid;gap:0;justify-items:start}
+.picks-looks .wt{display:grid;gap:4px;justify-items:start}.picks-looks .wt span{font:var(--wd) var(--t3)/1.2 D,R}@media (min-width:900px){.picks-looks .wt strong{min-height:2.1em}}
 @media (min-width:900px){.picks h2{padding-bottom:30px}.picks li{flex:1 1 0;width:auto;max-width:none;min-width:300px}.picks .shot img{max-height:calc(100vh - 210px);transition:transform .8s var(--ease)}.wt strong{font-size:var(--t5)}}
 @media (min-width:900px) and (hover:hover){.picks button:hover img{transform:scale(1.03)}}

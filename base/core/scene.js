@@ -18,7 +18,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float flakes(vec2 u,float s,float v,float r,float k,float amt){
   u*=s;u.y-=t*v;u.x+=sin(t*.35+k*2.+u.y*.55)*.35+t*.12*v;vec2 c=floor(u),f=fract(u)-.5;float a=h(c+k*17.);if(a>amt)return 0.;
   vec2 o=vec2(h(c+k*31.),h(c+k*57.))-.5;f-=o*.6;float q=r*(.5+a/amt*.6);return smoothstep(q,q*.25,length(f))*(.45+.55*h(c+k));}
-float drops(vec2 u,float s,float v,float k,float amt){u=vec2(u.x*s+u.y*s*.09,u.y*s*.12-t*v);vec2 c=floor(u),f=fract(u);float a=h(c+k*13.);if(a>amt)return 0.;float o=.15+.7*h(c+k*7.);return smoothstep(.055,.0,abs(f.x-o))*smoothstep(0.,.25,f.y)*smoothstep(.8,.3,f.y);}
+float drops(vec2 u,float s,float v,float k,float amt){u=vec2(u.x*s+u.y*s*.09,u.y*s*.12-t*v);u.y+=h(vec2(floor(u.x),k*3.+1.))*9.;vec2 c=floor(u),f=fract(u);float a=h(c+k*13.);if(a>amt)return 0.;float o=.15+.7*h(c+k*7.);return smoothstep(.055,.0,abs(f.x-o))*smoothstep(0.,.25,f.y)*smoothstep(.8,.3,f.y);}
 vec3 lit(vec3 o,vec3 g){float m=max(o.r,max(o.g,o.b));return o*(1.+(g-1.)*mix(vec3(1.),vec3(smoothstep(.98,.5,m)),step(vec3(1.),g)));}
 vec3 scene(sampler2D p,sampler2D m,vec2 u,vec4 c,vec4 w,vec2 vs){
   float asp=R.x/R.y;vec2 q=u*c.xy+c.zw;float d=texture2D(m,q).g;q-=P*(d-.3)*c.xy;

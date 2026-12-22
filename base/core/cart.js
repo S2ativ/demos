@@ -5,12 +5,14 @@ import { list, money } from './util.js';
 const keyOf = (id, sel) => id + (Object.keys(sel).length ? '|' + Object.keys(sel).sort().map(k => `${k}=${sel[k]}`).join('|') : '');
 
 /** Корзина хранит только id, выбор и количество. Цены всегда берутся из каталога заново. */
+/** «размер малый», но «XL» и «42» как есть */
+const low = s => /^[А-ЯЁ][а-яё]+$/.test(s) ? s.toLowerCase() : s;
 export function createCart({ store, catalog, fields, promos = [], delivery = [] }) {
   const rows = () => store.get().cart || [];
   const lines = () => rows().map(r => {
     const item = catalog().get(r.id); if (!item) return null;                 // позицию сняли с продажи
     const v = resolve(item, fields, r.sel); if (v.out || v.missing.length || v.price == null) return null;
-    const label = optionKeys(item, fields).map(k => r.sel[k] != null && `${fields[k].short || fields[k].label.toLowerCase()} ${show({ ...fields[k], kind: 'one' }, r.sel[k])}`).filter(Boolean).join(', ');
+    const label = optionKeys(item, fields).map(k => r.sel[k] != null && `${fields[k].short || fields[k].label.toLowerCase()} ${low(show({ ...fields[k], kind: 'one' }, r.sel[k]))}`).filter(Boolean).join(', ');
     const qty = v.left != null ? Math.min(r.qty, v.left) : r.qty;
     return { key: keyOf(r.id, r.sel), item, sel: r.sel, variant: v.variant, qty, max: v.left ?? 99, price: v.price, old: v.old, cost: v.price * qty, label };
   }).filter(Boolean);

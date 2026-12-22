@@ -55,6 +55,7 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 @media (max-width:699px){.fill{padding:16px 12px}.fill h3{font-size:var(--t3)}.fill .btn{padding:8px 12px}}
 .legend{padding:0 var(--g) 16px;color:var(--mute);display:flex;align-items:center;gap:10px}.legend i{flex:none;width:44px;height:4px;background:linear-gradient(90deg,var(--rule) 25%,var(--ink) 25% 75%,var(--rule) 75%)}
 /* цены соседей на одной высоте, даже если название в одну строку */
-@media (max-width:599px){.card:not(.big,.card-row) .nm{min-height:2.44em}}
+@media (max-width:599px){.grid-wall .card:not(.big,.card-row) .nm,.shelf .card .nm{min-height:2.44em}}
 @media (max-width:359px){.fill{padding:12px 8px}.fill h3,.fill .btn{font-size:var(--t2)}.fill .btn{padding:8px 4px;min-width:0;width:100%}}
-@media (max-width:599px){.card-row .nm{font-size:var(--t2)}.card-row .cap{padding-right:44px;padding-left:12px}}
+@media (max-width:599px){.card-row .nm{font-size:var(--t2)}.card-row .cap{padding:44px 12px 14px}.card-row>a{grid-template-columns:40% 1fr}}
+.rng{color:var(--mute);font-size:var(--t1);line-height:1.3}
