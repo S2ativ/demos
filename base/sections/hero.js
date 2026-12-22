@@ -17,7 +17,7 @@ export function view(ctx, o) {
   return `<section class="hero hero-${kind}${cfg.dark ? ' dark' : ''}" id="hero" data-kind="${kind}" data-ctl="${ctl}" aria-label="${raw(cfg.h1)}">
 <div class="stage" id="stage"><picture><source media="${WIDE[kind]}" srcset="${src(f + '-d')}" sizes="100vw"><img class="poster" src="img/${f}-m-${photos[f + '-m'].sizes[0]}.webp" srcset="${src(f + '-m')}" sizes="100vw" alt="${raw(cfg.alt)}" fetchpriority="high" width="${big.w}" height="${big.h}" style="object-position:${at(f + '-m')}"></picture>
 <div class="flat" aria-hidden="true"></div><canvas aria-hidden="true"></canvas><div class="edge" id="edge" aria-hidden="true"><i>${I.drag}</i></div></div>
-<div class="desk"><h1>${esc(cfg.h1)}</h1>${o.text ? `<p class="lead">${esc(o.text)}</p>` : ''}
+<div class="desk"><h1 style="--lw:${Math.max(...esc(cfg.h1).replace(/&nbsp;/g, '\u00a0').split(' ').map(w => w.length))}">${esc(cfg.h1)}</h1>${o.text ? `<p class="lead">${esc(o.text)}</p>` : ''}
 <div class="act">${ctrl}<a class="btn" href="#catalog" data-act="heroGo" id="heroGo">${esc(S[cur].go || ctx.T.toCatalog)}</a></div>
 ${cfg.facts.length ? `<p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : ''}<p class="sr" role="status" id="heroSay"></p></div></section>`;
 }

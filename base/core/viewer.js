@@ -36,7 +36,7 @@ export function openViewer(d, { srcs, at = 0, icons = {}, onMove, label = 'Фо�
       const v = off / Math.max(1, performance.now() - g.t); if (Math.abs(drop) > 110) return layers.close();
       return go(Math.abs(off) > W() * .22 || Math.abs(v) > .45 ? i - Math.sign(off) : i);
     }
-    if (e.type === 'pointercancel') return; const now = performance.now(), touch = e.pointerType !== 'mouse';
+    if (e.type === 'pointercancel') return; const now = e.timeStamp, touch = e.pointerType !== 'mouse';
     if (!touch || now - tap < 320) { zoomAt(z > 1 ? 1 : 2.4, e.clientX, e.clientY); bound(); paint(true); tap = 0; } else tap = now;
   };
   box.onpointerup = box.onpointercancel = up;
