@@ -49,7 +49,7 @@ const open = async (name, width, height, mobile, { calm, scale = 1, at = url } =
   const page = await ctx.newPage(), say = t => bad.push(`${name}: ${t}`), host = new URL(url).host; ctx.on('page', p => p.waitForLoadState().then(() => p.close()).catch(() => {}));
   page.on('console', m => ['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text()) && say('консоль: ' + m.text())); page.on('pageerror', e => say('ошибка: ' + e.message));
   page.on('request', r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.host !== host && !/wa\.me|t\.me/.test(u.host)) say('чужой адрес: ' + u.href); });
-  page.setDefaultTimeout(6000); await page.goto(at, { waitUntil: 'load' }); if (arg('--css')) await page.addStyleTag({ content: arg('--css') }); await page.waitForTimeout(500);
+  page.setDefaultTimeout(6000); page.setDefaultNavigationTimeout(30000); await page.goto(at, { waitUntil: 'load' }); if (arg('--css')) await page.addStyleTag({ content: arg('--css') }); await page.waitForTimeout(500);
   const look = async at => { for (const t of await page.evaluate(audit)) say(`${at}: ${t}`); };
   return { ctx, page, say, opened, look, shot: async (t, full) => { await page.screenshot({ path: join(shots, `${name}-${t}.png`) }); if (!full) await look(t); }, guard: async f => { try { await f(); } catch (e) { say('ПУТЬ прерван: ' + e.message.split('\n').slice(0, 4).join(' ')); await page.screenshot({ path: join(shots, `${name}-fail.png`) }).catch(() => {}); } await ctx.close(); } };
 };
