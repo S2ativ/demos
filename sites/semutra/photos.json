@@ -46,7 +46,8 @@
    "mode": "hero",
    "src": "pexels:35042838",
    "square": 0.78,
-   "phone": 0.6
+   "phone": 0.62,
+   "low": 0.9
   },
   "korzina": {
    "src": "pexels:36431079",

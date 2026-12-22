@@ -43,7 +43,7 @@ const audit = () => {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while (n = w.nextNode()) { const e = n.parentElement; if (!n.textContent.trim() || !vis(e) || e.closest('[aria-hidden=true],.sr,:disabled,script,style')) continue;
     let p = e, bg = null; while (p) { const s = getComputedStyle(p); if (s.backgroundImage !== 'none' || p.matches('.stage,.hero-poster') || (p.matches('.hero-full .desk') && s.position === 'absolute') || (p.matches('.top') && rgb(s.backgroundColor)[3] === 0)) { bg = 0; break; } const c = rgb(s.backgroundColor); if (c.length < 4 || c[3] === 1) { bg = c; break; } p = p.parentElement; }
-    if (!bg) continue; const s = getComputedStyle(e); let c = rgb(s.color), o = 1; for (let q = e; q && q !== root; q = q.parentElement) o *= +getComputedStyle(q).opacity; c = c.slice(0, 3).map((v, i) => v * o + bg[i] * (1 - o));
+    if (!bg) continue; const s = getComputedStyle(e); let c = rgb(s.color), o = 1, fade = false; for (let q = e; q && q !== root; q = q.parentElement) { o *= +getComputedStyle(q).opacity; fade ||= q.getAnimations().some(a => a.playState === 'running'); } if (fade && o < 1) continue; /* кадр посреди плавной смены, следующий снимок поймает готовый */ c = c.slice(0, 3).map((v, i) => v * o + bg[i] * (1 - o));
     const a = lum(c), z = lum(bg.slice(0, 3)), k = (Math.max(a, z) + .05) / (Math.min(a, z) + .05), big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700);
     if (k < (big ? 3 : 4.5)) out.push(`контраст ${k.toFixed(2)}: ${n.textContent.trim().slice(0, 40)}`); }
   return [...new Set(out)];

@@ -31,3 +31,4 @@
 /* телефон: узкое фото стоит на спокойном поле во всю ширину, крестик не свисает с его угла */
 @media (max-width:899px){.gr.fit:not(.full){background:var(--pale)}}
 .sp div{grid-template-columns:minmax(0,6.4em) minmax(0,1fr)}.sp dd{overflow-wrap:break-word}@media (min-width:900px) and (max-width:1279px){.opt .even button{font-size:var(--t2)}}
+@media (min-width:900px) and (max-width:1439px){.buy .btn{padding:8px 12px;font-size:var(--t3)}}
