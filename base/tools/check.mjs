@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * Проверка демо в браузере: node base/tools/check.mjs <сайт> [--shots <папка>] [--url <адрес>] [--only path|sizes|data|goals|live] [--css <стили>]
+ * Проверка демо в браузере: node base/tools/check.mjs <сайт> [--shots <папка>] [--url <адрес>] [--only path|sizes|widths|data|goals|live] [--css <стили>]
  * path  - телефон, компьютер, 320 px и телефон без движения: ошибки, чужие адреса, битые фото, мелкие кнопки, контраст, noindex, превью ссылки и весь путь до сообщения (walk.mjs)
  * sizes - 320, 390, 768, 844x390, 1024, 1440, 1920: нет прокрутки вбок, кнопка первого экрана видна, подписи читаются на фото, при прокрутке ничего не наезжает, карточка не выше экрана, фото не растянуто
+ * widths - 20 ширин от 320 до 1920, включая 1200 и 1280: слова не рвутся, в каталоге нет дырок, меню не прилипло к названию, между секциями нет пустот, крупно показано только то, что можно купить,
+ *         на заголовки не ложится тень, миниатюра и кадр первого экрана из одного снимка, в карточке и на странице товара одно и то же фото
  * data  - 2 товара, 228, нет фото, нет цены, длинные названия, нет вариантов, нет поля первого экрана (datasets.mjs)
  * goals - тот же сайт с заявкой, сравнением и записью: весь путь, чтобы готовые секции не ломались, пока ими никто не пользуется
  * live  - тот же сайт в боевом режиме: нет метки и noindex, есть canonical, sitemap, robots, разметка и страница каждого товара, цель Метрики уходит без данных покупателя. И наоборот: в демо Метрики нет
@@ -10,7 +12,7 @@
  * Свои шаги сайта: sites/<имя>/check.mjs, export default async ({ page, shot, ok, mobile }) => {}
  */
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -53,7 +55,7 @@ const open = async (name, width, height, mobile, { calm, scale = 1, at = url } =
   const page = await ctx.newPage(), say = t => bad.push(`${name}: ${t}`), host = new URL(at).host, inLive = await (async () => !!(real && at === url) || at.includes('/magazin/'))(); ctx.on('page', p => p.waitForLoadState().then(() => p.close()).catch(() => {}));
   page.on('console', m => ['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text()) && say('консоль: ' + m.text())); page.on('pageerror', e => say('ошибка: ' + e.message));
   page.on('request', r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.host !== host && !/wa\.me|t\.me/.test(u.host) && !(inLive && u.host === 'mc.yandex.ru')) say('чужой адрес: ' + u.href); });
-  page.setDefaultTimeout(6000); page.setDefaultNavigationTimeout(30000); await page.goto(at, { waitUntil: 'load' }); if (arg('--css')) await page.addStyleTag({ content: arg('--css') }); await page.waitForTimeout(500);
+  page.setDefaultTimeout(6000); page.setDefaultNavigationTimeout(30000); await page.addInitScript(helpers); await page.goto(at, { waitUntil: 'load' }); if (arg('--css')) await page.addStyleTag({ content: arg('--css') }); await page.waitForTimeout(500);
   const look = async at => { for (const t of await page.evaluate(audit)) say(`${at}: ${t}`); };
   return { ctx, page, say, opened, counted, look, shot: async (t, full) => { await page.screenshot({ path: join(shots, `${name}-${t}.png`) }); if (!full) await look(t); }, guard: async f => { try { await f(); } catch (e) { say('ПУТЬ прерван: ' + e.message.split('\n').slice(0, 4).join(' ')); await page.screenshot({ path: join(shots, `${name}-fail.png`) }).catch(() => {}); } await ctx.close(); } };
 };
@@ -99,18 +101,50 @@ const layout = () => { // что на что наехало и что не вл�
   if (innerWidth < 700) for (const c of $('#list .card.big')) if (R(c).height > innerHeight / 2 + 1) { out.push(`крупная карточка больше половины экрана: ${Math.round(R(c).height)}`); break; }
   // выбор варианта виден сразу и целиком: закрепленная кнопка его не закрывает
   const it = document.querySelector('#item[open], .paged #item'), buy = it?.querySelector('.buy'); if (buy && innerWidth < 900 && !it.scrollTop && !(it.matches('div') && scrollY)) for (const o of $('.opt', it)) if (R(o).bottom > Math.min(R(buy).top, innerHeight) + 1) out.push(`выбор «${o.querySelector('legend').textContent}» не виден сразу: ${Math.round(R(o).bottom)}, кнопка на ${Math.round(R(buy).top)}`);
-  // ровные колонки без дырок: каждый ряд заполнен до края, между рядами нет пустот
-  const gr = document.querySelector('.grid-columns'); if (gr && innerWidth >= 600) { const s = getComputedStyle(gr), g = R(gr), l = g.left + parseFloat(s.paddingLeft), r = g.right - parseFloat(s.paddingRight), rows = Object.values(Object.groupBy($('.card', gr).map(R), c => Math.round(c.top))).sort((a, b) => a[0].top - b[0].top); let low = 0; for (const c of rows) { const w = c.reduce((n, x) => n + x.width, 0) + (c.length - 1) * parseFloat(s.columnGap); if (Math.abs(c[0].left - l) > 2 || Math.abs(w - (r - l)) > 3) { out.push(`дырка в ряду каталога: занято ${Math.round(w)} из ${Math.round(r - l)}`); break; } if (low && Math.abs(c[0].top - low - parseFloat(s.rowGap)) > 3) { out.push('пустота между рядами каталога'); break; } low = Math.max(...c.map(x => x.bottom)); } for (const c of $('.card', gr)) { const h = R(c).height - [...c.querySelectorAll('.shot,.cap')].reduce((n, e) => Math.max(n, R(e).bottom), 0) + R(c).top; if (h > R(c).width * .4) { out.push('пустота под карточкой каталога'); break; } } }
+  out.push(...window.holes());
   const P = document.querySelector('#data').dataset.src ? {} : JSON.parse(document.querySelector('#data').textContent).photos; for (const i of $('.shot img')) { const n = (i.getAttribute('src') || '').match(/img\/(.+?)-\d+\.webp/)?.[1], p = P[n]; if (!p) continue; const q = R(i), k = Math.max(q.width / p.w, q.height / p.h); if (k > 1.03) out.push(`фото ${n} растянуто в ${k.toFixed(2)} раза`); }
   return [...new Set(out)];
 };
+/** Функции, которые нужны на странице в нескольких проверках: подмешиваются при открытии */
+const helpers = () => {
+  const R = e => e.getBoundingClientRect(), seen = e => { const r = R(e); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.sr,[aria-hidden=true]'); };
+  // каждый ряд каталога заполнен до края, между рядами нет пустот
+  window.holes = () => { const out = []; for (const g of document.querySelectorAll('#list .grid')) { const s = getComputedStyle(g), b = R(g), l = b.left + parseFloat(s.paddingLeft), r = b.right - parseFloat(s.paddingRight), li = [...g.children].filter(seen).map(e => { const q = R(e), m = parseFloat(getComputedStyle(e).marginTop) || 0; return { l: q.left, r: q.right, w: q.width, t: Math.round(q.top - m), b: q.bottom + (parseFloat(getComputedStyle(e).marginBottom) || 0), fill: e.matches('.fill'), e }; });
+    const rows = []; for (const x of li.sort((a, b) => a.t - b.t || a.l - b.l)) { const q = rows.at(-1); if (q && Math.abs(q[0].t - x.t) < 3) q.push(x); else rows.push([x]); }
+    rows.forEach((c, i) => { const w = c.reduce((n, x) => n + x.w, 0) + (c.length - 1) * parseFloat(s.columnGap); if (Math.abs(c[0].l - l) > 2 || Math.abs(w - (r - l)) > 3) { if (!(g.nextElementSibling?.matches('.more') && i === rows.length - 1)) out.push(`дырка в ряду ${i + 1} каталога: занято ${Math.round(w)} из ${Math.round(r - l)}`); } if (i && c[0].t - Math.max(...rows[i - 1].map(x => x.b)) > parseFloat(s.rowGap) + 3) out.push('пустота между рядами каталога'); });
+    for (const x of li) if (!x.fill) { const h = R(x.e).height - [...x.e.querySelectorAll('.shot,.cap')].reduce((n, e) => Math.max(n, R(e).bottom), 0) + R(x.e).top; if (h > x.w * .4) { out.push('пустота под карточкой каталога'); break; } } } return [...new Set(out)]; };
+  window.words = () => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const e = n.parentElement; if (!n.data.trim() || !seen(e) || e.closest('script,style,.nop')) continue; for (const m of n.data.matchAll(/[а-яёa-z0-9]{2,}/gi)) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); if (new Set([...g.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top / 4))).size > 1 && R(e).height > 1) out.push(`слово разорвано: ${m[0]}`); } } return [...new Set(out)]; };
+  window.gaps = max => { const y = [], add = (a, b, t) => b > a && y.push([a + scrollY, b + scrollY, t]); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) if (n.data.trim() && R(n.parentElement).width > 2 && getComputedStyle(n.parentElement).visibility !== 'hidden' && !n.parentElement.closest('.sr,script,style,dialog,.top,.demo')) { const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); add(r.top, r.bottom, n.data.trim().slice(0, 24)); }
+    for (const e of document.querySelectorAll('img,canvas,input,textarea,button,section,footer')) { const r = R(e); if (r.width < 2) continue; if (e.matches('section,footer')) { const c = getComputedStyle(e).backgroundColor; if (!/, 0\)|transparent/.test(c)) { add(r.top - 1, r.top + 1, 'край цветной полосы'); add(r.bottom - 1, r.bottom + 1, 'край цветной полосы'); } } else add(r.top, r.bottom, e.alt || e.tagName); }
+    y.sort((a, b) => a[0] - b[0]); const out = []; let low = y[0]?.[1] || 0, was = y[0]?.[2]; for (const [a, b, t] of y) { if (a - low > max) out.push(`пустота ${Math.round(a - low)} между «${was}» и «${t}»`); if (b > low) { low = b; was = t; } } return out; };
+  window.nears = () => { const l = document.querySelector('.top .logo'), out = []; if (l) for (const e of document.querySelectorAll('.top .nav a,.top .icons button')) if (seen(e)) { const a = document.createRange(); a.selectNodeContents(e); const q = (e.querySelector('svg') || a).getBoundingClientRect(), b = R(l), d = Math.max(q.left - b.right, b.left - q.right); if (d < (innerWidth < 400 ? 16 : 28)) out.push(`в шапке ${Math.round(d)} px между названием и «${(e.textContent || e.getAttribute('aria-label')).trim()}»`); } return out; };
+};
+/** Тень на тексте: у чистой буквы есть точки ровно того цвета, что задан стилем. Накрыло тенью - таких точек нет */
+async function shaded(page, say, at) {
+  const list = await page.evaluate(() => [...document.querySelectorAll('.hero h1,main h2,main h3')].flatMap(e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), out = []; let n; while (n = w.nextNode()) for (const m of n.data.matchAll(/[а-яёa-z]{3,}/gi)) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const r = g.getBoundingClientRect(), s = getComputedStyle(n.parentElement); if (r.width > 2 && r.top > 0 && r.bottom < innerHeight && parseFloat(s.fontSize) >= 24) out.push({ t: m[0], x: r.left, y: r.top, w: r.width, h: r.height, c: s.color.match(/[\d.]+/g).slice(0, 3).map(Number) }); } return out; }));
+  const top = await page.evaluate(() => document.querySelector('.top').getBoundingClientRect().bottom), l = list.filter(o => o.y > top || !at.startsWith('прокрутка')); if (!l.length) return; const png = (await page.screenshot()).toString('base64');
+  for (const t of await page.evaluate(async ({ png, l }) => { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }), k = im.width / innerWidth, bad = []; g.drawImage(im, 0, 0);
+    for (const o of l) for (const f of [.3, .55]) { const d = g.getImageData(o.x * k, (o.y + o.h * f) * k, Math.max(1, o.w * k), Math.max(1, o.h * .15 * k)).data; let q = 1e9; for (let i = 0; i < d.length; i += 4) q = Math.min(q, Math.max(...o.c.map((v, j) => Math.abs(v - d[i + j])))); if (q > 22) { bad.push(`«${o.t}»: буквы не своего цвета, разница ${Math.round(q)}`); break; } } return bad; }, { png, l })) say(`${at}: тень на заголовке ${t}`);
+}
+const WIDTHS = [320, 344, 360, 390, 414, 480, 560, 600, 700, 768, 820, 899, 1024, 1100, 1200, 1280, 1366, 1440, 1536, 1680, 1920];
+const widths = list => async () => {
+  const o = await open('ширины', list[0], 900, false, { calm: true }), { page, say } = o; await o.guard(async () => {
+    await page.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }));
+    for (const w of list) { await page.setViewportSize({ width: w, height: w < 700 ? 844 : 860 }); await page.waitForTimeout(350); await scroll(page, 0); await page.waitForTimeout(250);
+      for (const x of await page.evaluate(m => [...words(), ...holes(), ...nears(), ...gaps(m)], w < 900 ? 130 : 170)) say(`${w}: ${x}`); await shaded(page, say, `${w}: первый экран`);
+      for (const h of await page.locator('main h2').all()) { await h.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(40); await shaded(page, say, `прокрутка ${w}`); }
+      if (await page.locator('#list .big.gone').count()) say(`${w}: крупно показана вещь, которой нет в наличии`); }
+    const { items, photos } = await page.evaluate(() => JSON.parse(document.querySelector('#data').textContent)), conf = JSON.parse(readFileSync(join(root, 'sites', site, 'photos.json'), 'utf8')).photos;
+    for (const [k, p] of Object.entries(conf)) if (p.mode === 'hero') { if (p.m) say(`кадр ${k}: на телефоне другой снимок`); for (const x of 'dmt') if (!photos[`${k}-${x}`]) say(`кадр ${k}: нет вида ${x}`); }
+    for (const i of items.slice(0, list[0] < 400 ? 24 : 0)) if (i.photos?.length) { const f = u => u?.split('/').pop().replace(/-\d+\.webp$/, ''), a = f(await page.locator(`#list .card[data-id="${i.id}"] img`).first().getAttribute('src').catch(() => null)); if (a && a !== i.photos[0]) say(`${i.id}: в каталоге фото ${a}, на странице товара первое ${i.photos[0]}`); }
+  }); };
 const size = ([w, h, mobile]) => async () => {
   const o = await open(`${w}x${h}`, w, h, mobile), { page, say } = o;
   await o.guard(async () => {
     const look = async t => { for (const x of await page.evaluate(layout)) say(`${t}: ${x}`); }, r = await page.evaluate(() => { const r = document.querySelector('#heroGo').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
     if (r[0] < 0 || r[1] > r[2]) say(`кнопка первого экрана не видна: ${Math.round(r[1])} из ${r[2]}`);
     await page.waitForTimeout(4200); const n = await page.locator('[data-act="scene"]').count();
-    for (let i = 0; i < Math.max(1, n); i++) { if (n > 1) { await page.locator('[data-act="scene"]').nth(i).click(); await page.waitForTimeout(1500); } await readable(page, say, `кадр ${i}`); await look(`кадр ${i}`); if (i === n - 1 || !n) await page.screenshot({ path: join(shots, `size-${w}x${h}.png`) }); }
+    for (let i = 0; i < Math.max(1, n); i++) { if (n > 1) { await page.locator('[data-act="scene"]').nth(i).click(); await page.waitForTimeout(1500); } await readable(page, say, `кадр ${i}`); await shaded(page, say, `кадр ${i}`); await look(`кадр ${i}`); if (i === n - 1 || !n) await page.screenshot({ path: join(shots, `size-${w}x${h}.png`) }); }
     for (let y = 40; y < h * 2.4; y += Math.round(h / 7)) { await scroll(page, y); await page.waitForTimeout(330); await look(`прокрутка ${y}`); }
     const jitter = await page.evaluate(async () => { // отпустили страницу - она стоит: шапка и список не дергаются сами
       const wait = t => new Promise(r => setTimeout(r, t)), top = document.querySelector('.top'); for (let y = scrollY, i = 0; i < 6; i++) { y -= [90, -40, 60, -120, 30, 80][i]; scrollTo({ top: y, behavior: 'instant' }); await wait(420); const a = scrollY, h = top.offsetHeight; for (let k = 0; k < 6; k++) { await wait(60); if (Math.abs(scrollY - a) > .5 || top.offsetHeight !== h) return `шапка дергается сама на прокрутке ${Math.round(a)}`; } } });
@@ -170,8 +204,9 @@ const live = (base, [w, h, mobile]) => async () => {
 const jobs = [];
 if (do1('path')) jobs.push(...[['phone', 390, 844, true], ['desktop', 1440, 900, false], ['small', 320, 640, true], ['calm', 390, 844, true]].map(path));
 if (do1('sizes')) jobs.push(...[[320, 640, true], [390, 844, true], [768, 1024, true], [844, 390, true], [1024, 768, false], [1366, 768, false], [1440, 900, false], [1920, 1080, false]].map(size));
+if (do1('widths')) for (let i = 0; i < 4; i++) jobs.push(widths(WIDTHS.filter((_, k) => k % 4 === i)));
 const lab = set => { const r = spawnSync(process.execPath, [join(root, 'base/tools/build.mjs'), site, '--data', set, '--out', join(root, 'base/.cache/lab', set)], { encoding: 'utf8' }); if (r.status) bad.push(`набор ${set} не собрался: ${r.stderr.slice(-300)}`); return !r.status; };
-const goal = (set, [w, h, mobile]) => async () => { const at = `${lab0}${set}/${site}/`, name = `${set} ${w}`, o = await open(name, w, h, mobile, { at }); await o.guard(async () => { await o.page.waitForTimeout(3200); await o.look('страница'); await readable(o.page, o.say, 'первый экран'); for (const x of await o.page.evaluate(layout)) o.say(x); await walk({ ...o, ok: (c, t) => c || o.say('ПУТЬ: ' + t), mobile, name }); }); };
+const goal = (set, [w, h, mobile]) => async () => { const at = `${lab0}${set}/${site}/`, name = `${set} ${w}`, o = await open(name, w, h, mobile, { at }); await o.guard(async () => { await o.page.waitForTimeout(3200); await o.look('страница'); await readable(o.page, o.say, 'первый экран'); await shaded(o.page, o.say, 'первый экран'); for (const x of await o.page.evaluate(() => words())) o.say(x); for (const x of await o.page.evaluate(layout)) o.say(x); await walk({ ...o, ok: (c, t) => c || o.say('ПУТЬ: ' + t), mobile, name }); }); };
 if (do1('live') && srv && lab('live')) { const base = await mount(join(root, 'base/.cache/lab/live', site), 'https://shop.example/magazin/'); jobs.push(live(base, [390, 844, true]), live(base, [1440, 900, false]), () => files(base)); }
 if (do1('goals') && srv) for (const set of Object.keys(goals)) if (lab(set)) jobs.push(goal(set, [390, 844, true]), goal(set, [1440, 900, false]));
 if (do1('data') && srv) { for (const set of Object.keys(datasets)) { if (lab(set)) jobs.push(data(set, [390, 844, true]), data(set, [1440, 900, false])); } }

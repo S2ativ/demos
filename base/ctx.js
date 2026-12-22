@@ -8,10 +8,13 @@ import { I } from './icons.js';
  * Общее для сборки страницы и для браузера: настройки, слова, фото, дополнения.
  * Дополнение (base/addons/* или своя идея сайта idea.js) - объект с любыми из функций:
  *   card(it, ctx) - строка в карточке каталога;  item(it, ctx) - блок в карточке товара;  note(it, ctx) - подпись в избранном;
+ *   hero(o, ctx) - первый экран на своей идее { s: 'hero', kind: 'idea' };
  *   view(ctx, o) - секция на странице { s: 'idea' };  acts(app) - действия по нажатию;  init(app) - запуск в браузере.
  */
 export { I, raw, money, names, inStock };
 export const esc = s => tidy(raw(s));
+/** Длина самого длинного слова: по ней стили подгоняют крупный заголовок (--lw), чтобы слово не рвалось */
+export const longest = s => Math.max(...esc(s).replace(/&nbsp;/g, '\u00a0').split(' ').map(w => w.length));
 
 export function makeCtx({ config, items, photos, addons = [] }) {
   const T = { ...texts, ...config.texts }, cfg = { goal: 'cart', what: ['товар', 'товара', 'товаров'], channels: ['whatsapp', 'telegram'], contacts: {}, sections: [], fields: {}, facts: [], ...config };

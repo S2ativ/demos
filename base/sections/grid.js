@@ -1,24 +1,41 @@
 import { esc, raw, I, inStock, price, shot, favBtn } from '../ctx.js';
 import { $, $$, layers, morph } from '../core/ui.js';
 /**
- * Каталог. kind: wall - стена вплотную; columns - на телефоне две колонки со сдвигом, шире - три ровные, последний товар дополняет ряд своим описанием; shelves - полки по разделам, листаются вбок.
+ * Каталог. kind: wall - стена вплотную; columns - на телефоне две колонки со сдвигом, шире - три ровные; shelves - полки по разделам, листаются вбок.
  * card: plain - подпись под фото; tag - цена ярлыком на фото; row - фото сбоку, текст рядом.
+ * Последний неполный ряд закрывает плитка «Не нашли?» (fill): подписи у всех товаров одинаковые, дырок нет ни на какой ширине.
+ * Крупной на телефоне бывает только вещь, которую можно купить, не чаще одной на 8 (bigs).
  * Показывает по o.step штук (24), остальное по кнопке. Подходящее к выбору с первого экрана стоит первым, спрятать остальное можно только нажатием.
  */
 const STEP = 24, opt = ctx => ctx.cfg.page.find(o => o.s === 'grid') || {};
-export function card(it, i, n, ctx, o, last) {
-  const kind = o.card || 'plain', big = o.kind !== 'shelves' && o.big !== false && kind !== 'row' && i % 9 === 0 && n > 3, ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
+export function card(it, ctx, o, big) {
+  const kind = o.card || 'plain', ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
   return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}">
 <span class="shot">${shot(ctx, it.photos?.[0], it.name, { sizes })}${ok ? it.badge ? `<em>${esc(it.badge)}</em>` : '' : `<em class="no">${esc(ctx.T.noStock)}</em>`}</span>
-<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${ctx.add('card', it)}${last && it.text ? `<span class="last1">${esc(it.text)}</span>` : ''}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
+<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${ctx.add('card', it)}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
+}
+/** Какие карточки крупные на телефоне: в наличии, с начала ряда, не чаще одной на 8. Лишнюю убираем, чтобы последний ряд был полным. */
+export function bigs(items, o) {
+  if (o.kind === 'shelves' || o.big === false || o.card === 'row' || items.length < 4) return new Set();
+  const out = []; let cells = 0, since = 8;
+  items.forEach((it, i) => { if (since >= 8 && cells % 2 === 0 && inStock(it)) { out.push(i); cells += 2; since = 0; } else { cells++; since++; } });
+  if (cells % 2 && out.length) out.pop(); return new Set(out);
+}
+/** Плитка в конце: закрывает неполный ряд. Сколько колонок свободно, посчитано для каждой ширины сразу (классы z-* прячут ее там, где ряд полный). */
+function fill(n, big, ctx, o) {
+  const row = o.card === 'row', cols = row ? 2 : o.kind === 'columns' ? 3 : o.cols || 4, left = (cells, c) => (c - cells % c) % c, f = { s: row ? 0 : left(n + big, 2), t: left(row ? n : n + big * 2, row ? 2 : 3), m: left(n, row ? 2 : 3), l: left(n, cols), w: left(n, 4) };
+  return Object.values(f).some(Boolean) ? tile(ctx, f) : '';
+}
+function tile(ctx, f) { const c = ctx.cfg.channels[0];
+  return `<li class="fill ${Object.entries(f).filter(([, v]) => !v).map(([k]) => 'z-' + k).join(' ')}" style="${Object.entries(f).map(([k, v]) => `--${k}:${v || 1}`).join(';')}"><h3>${esc(ctx.T.fillTitle)}</h3><p>${esc(ctx.T.fillText)}</p><button class="btn" data-act="ask" data-c="${c}">${esc(ctx.T.fillGo)}</button></li>`;
 }
 const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p><button class="btn" data-act="reset">${ctx.t('showAll', { n: ctx.items.length })}</button></div>`;
 /** plain: обычная сетка вместо полок, когда ищут или фильтруют */
 export function list(items, ctx, o, shown = STEP, plain) {
   if (!items.length) return nothing(ctx);
-  if (o.kind === 'shelves' && !plain) return ctx.cfg.sections.map(s => [s, items.filter(i => [].concat(i.section || []).includes(s.id))]).filter(([, l]) => l.length).map(([s, l]) => `<section class="shelf" aria-labelledby="sh-${s.id}"><div class="shh"><h3 id="sh-${s.id}">${esc(s.label)}</h3>${l.length > 4 ? `<button class="lnk" data-act="shelf" data-s="${s.id}">${ctx.t('shelfAll', { n: l.length })}</button>` : ''}</div><ul class="rail" tabindex="-1">${l.slice(0, 12).map((it, i) => card(it, i, l.length, ctx, o)).join('')}</ul></section>`).join('');
-  const rest = items.length - shown, kind = o.kind === 'shelves' ? 'wall' : o.kind || 'wall';
-  return `<ul class="grid grid-${kind}" style="--cols:${o.cols || 4}">${items.slice(0, shown).map((it, i, l) => card(it, i, items.length, ctx, o, kind === 'columns' && i === l.length - 1)).join('')}</ul>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
+  if (o.kind === 'shelves' && !plain) return ctx.cfg.sections.map(s => [s, items.filter(i => [].concat(i.section || []).includes(s.id))]).filter(([, l]) => l.length).map(([s, l]) => `<section class="shelf" aria-labelledby="sh-${s.id}"><div class="shh"><h3 id="sh-${s.id}">${esc(s.label)}</h3>${l.length > 4 ? `<button class="lnk" data-act="shelf" data-s="${s.id}">${ctx.t('shelfAll', { n: l.length })}</button>` : ''}</div><ul class="rail" tabindex="-1">${l.slice(0, 12).map((it, i) => card(it, ctx, o)).join('')}${l.length < 4 ? tile(ctx, {}) : ''}</ul></section>`).join('');
+  const rest = items.length - shown, kind = o.kind === 'shelves' ? 'wall' : o.kind || 'wall', p = { ...o, kind }, l = items.slice(0, shown), b = bigs(l, p);
+  return `<ul class="grid grid-${kind}" style="--cols:${o.cols || 4}">${l.map((it, i) => card(it, ctx, p, b.has(i))).join('')}${rest > 0 ? '' : fill(l.length, b.size, ctx, p)}</ul>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
 }
 
 export function view(ctx, o) {

@@ -1,29 +1,5 @@
 {
  "photos": {
-  "h-raspberry": {
-   "mode": "hero",
-   "src": "toys/img/raspberry.jpg",
-   "dim": 0.5,
-   "shade": "#875029"
-  },
-  "h-red": {
-   "mode": "hero",
-   "src": "toys/img/red.jpg",
-   "dim": 0.5,
-   "shade": "#875029"
-  },
-  "h-wine": {
-   "mode": "hero",
-   "src": "toys/img/wine.jpg",
-   "dim": 0.5,
-   "shade": "#875029"
-  },
-  "h-mocha": {
-   "mode": "hero",
-   "src": "toys/img/mocha.jpg",
-   "dim": 0.5,
-   "shade": "#875029"
-  },
   "red": {
    "src": "toys/img/red.jpg",
    "mode": "shelf",
@@ -188,6 +164,48 @@
     0.5,
     0.45
    ]
+  },
+  "top-red": {
+   "src": "toys/img/red.jpg",
+   "mode": "shelf",
+   "obj": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "ratio": "526:935",
+   "fit": 1,
+   "fith": 1,
+   "top": 0
+  },
+  "top-raspberry": {
+   "src": "toys/img/raspberry.jpg",
+   "mode": "shelf",
+   "obj": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "ratio": "526:935",
+   "fit": 1,
+   "fith": 1,
+   "top": 0
+  },
+  "top-grey-parka": {
+   "src": "toys/img/grey-parka.jpg",
+   "mode": "shelf",
+   "obj": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "ratio": "526:935",
+   "fit": 1,
+   "fith": 1,
+   "top": 0
   }
  }
 }

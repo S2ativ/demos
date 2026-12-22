@@ -35,15 +35,19 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 @media (min-width:1200px){.grid-wall{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}}
 @media (max-height:500px) and (orientation:landscape){.tools{padding-top:8px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.card.big{grid-column:auto}.card .shot img,.big .shot img{height:auto;max-height:calc(100vh - 150px)}.shelf .card{width:24vw}}
 @media (hover:hover){.card>a:hover .shot img{transform:scale(1.035)}.card-tag .shot img{transition:none}.card-tag>a:hover .shot img{transform:none;filter:brightness(1.05)}}
-/* columns шире телефона: ровные три колонки без пустот. Не хватило товаров на последний ряд - последний занимает его целиком, рядом с фото его описание */
-.last1{display:none}
-@media (max-width:599px){.grid-columns .card:nth-child(even):not(.big){margin-top:28px;margin-bottom:-28px}}
+/* columns шире телефона: ровные три колонки, подпись у всех снизу */
+@media (max-width:599px){.grid-columns{padding-bottom:28px}.grid-columns .card:nth-child(even):not(.big){margin-top:28px;margin-bottom:-28px}}
 @media (min-width:600px){
 .grid-columns{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 var(--g)}.grid-columns .card:nth-child(n){grid-column:auto;margin:0}.grid-columns .card .shot img,.grid-columns .card .nop{aspect-ratio:var(--ratio);height:auto}
 .grid-columns .card:nth-child(n) .cap{padding:12px 0 0;grid-template-columns:1fr}.grid-columns .card:nth-child(n) .pr{justify-content:start}.grid-columns .card:nth-child(n) .nm{font-size:var(--t3)}
-.grid-columns .card:last-child:nth-child(3n+2){grid-column:span 2;--in:2}.grid-columns .card:last-child:nth-child(3n+1){grid-column:span 3;--in:3}
-.grid-columns .card:last-child:not(:nth-child(3n))>a{display:grid;grid-template-columns:calc((100% - var(--gap)*(var(--in) - 1))/var(--in)) 1fr;gap:var(--gap);align-items:stretch;height:auto}
-.grid-columns .card:last-child:not(:nth-child(3n)) .cap{align-content:center;gap:16px;padding:20px;background:var(--pale);border-radius:var(--r)}.grid-columns .card:last-child:not(:nth-child(3n)) .nm{font-size:var(--t5)}.grid-columns .card:last-child:not(:nth-child(3n)) .last1{display:block;max-width:30em;line-height:1.4}
-.grid-columns .card:last-child:nth-child(3n+2) .fav{right:calc((100% + var(--gap))/2 + 2px)}.grid-columns .card:last-child:nth-child(3n+1) .fav{right:calc((100% + var(--gap))*2/3 + 2px)}
 }
-@media (min-width:1200px){.grid-columns .card:last-child:not(:nth-child(3n)) .cap{padding:20px 48px}}
+/* плитка закрывает неполный последний ряд. s - телефон, t - 700-899, m - 900-1199, l - шире, w - телефон боком */
+.fill{grid-column:span var(--s);background:var(--pale);border-radius:var(--r);padding:20px 16px;display:grid;gap:12px;align-content:center;justify-items:start;min-height:220px}.fill h3{font-size:var(--t4)}.fill p{max-width:26em;color:var(--mute)}.fill .btn{padding-left:20px;padding-right:20px}
+@media (max-width:699px){.fill.z-s{display:none}}
+@media (min-width:600px){.grid-columns .fill{grid-column:span var(--m)}.grid-columns .fill.z-s{display:grid}.grid-columns .fill.z-m{display:none}}
+@media (min-width:700px) and (max-width:899px){.grid:not(.grid-columns) .fill{grid-column:span var(--t)}.grid:not(.grid-columns) .fill.z-t{display:none}}
+@media (min-width:900px){.fill{padding:32px;gap:16px}.fill h3{font-size:var(--t5)}}
+@media (min-width:900px) and (max-width:1199px){.fill{grid-column:span var(--m)}.fill.z-m{display:none}}
+@media (min-width:1200px){.fill{grid-column:span var(--l)}.fill.z-l{display:none}}
+@media (max-height:500px) and (orientation:landscape){.grid-wall .fill{grid-column:span var(--w);display:grid}.grid-wall .fill.z-w{display:none}}
+.shelf .fill{display:none}@media (min-width:900px){.shelf .fill{display:grid;flex:1 1 200px;min-width:0;align-self:stretch}}

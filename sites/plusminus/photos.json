@@ -17,13 +17,12 @@
   },
   "s0": {
    "mode": "hero",
-   "src": "pexels:19169230",
-   "m": "pexels:19454625"
+   "src": "pexels:19454625",
+   "big": 1.12
   },
   "s-8": {
    "mode": "hero",
-   "src": "pexels:7494673",
-   "m": "pexels:7494685"
+   "src": "pexels:7494673"
   },
   "s-20": {
    "mode": "hero",

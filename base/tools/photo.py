@@ -7,15 +7,17 @@
 Виды обработки (mode):
   photo  хороший снимок: кадрирование, размеры.
   shelf  слабый снимок (сторис, вешалка). Исходный фон остается. "obj": [x0,y0,x1,y1] - рамка вещи в долях кадра:
-         по ней все вещи получаются одного размера и на одной высоте. Свет выравнивается слегка, цвет не меняется.
+         по ней все вещи получаются одного размера и на одной высоте. Свет и цвет остаются как на снимке.
   hero   кадры первого экрана без ручной работы: достаточно {"mode": "hero", "src": ...}. Скрипт сам находит вещь,
          кадрирует ее для компьютера (<имя>-d), телефона (<имя>-m) и миниатюры (<имя>-t), продлевает фон и пишет карты.
-         "dim": 0.3 для слабых снимков: фон уходит в тень. "m": другой исходник для телефона, "at": где вещь по ширине (0..1).
+         "dim": 0.3 для слабых снимков: фон уходит в тень. Компьютер, телефон и миниатюра всегда из одного снимка. "at": где вещь по ширине (0..1).
+         "square": 0.8 для первого экрана split: вещь не шире 0.8 высоты кадра, иначе квадратное фото на компьютере ее обрежет.
   scene  то же, но кадр задан руками. Рядом с фото пишет карту <имя>-map.webp:
          R: 0 фон, половина - лицо, волосы и кожа (свет на них не попадает), полная - сама вещь. G глубина, B складки. По ней сцена двигает свет, снег и планы. Цвет вещи не меняется.
          "crop" кадр, "pad": [слева, справа] продлить фон ("fill": edge ровная стена, mirror лес, dark темнота),
-         "clean": [[x0,y0,x1,y1]] убрать мелочь с ровного фона, "dim": 0.3 увести слабый фон в тень.
+         "clean": [[x0,y0,x1,y1]] убрать мелочь с ровного фона (работает и для photo), "dim": 0.3 увести слабый фон в тень.
   lift   вещь на ровном фоне. Только если она целиком в кадре и вырезалась чисто: сверить с исходником глазами.
+"unbrand": [[x0,y0,x1,y1,"dark"]] убирает надписи внутри рамок: чужое название на ленте, бирке, визитке. dark - буквы темные, light - светлые, шестым числом толщина крупных букв. Сама вещь не меняется.
 "cut": true (photo, shelf) добавляет слой с фигурой из того же кадра, чтобы между ней и фоном встал текст.
 Форму и цвет это не меняет: слой лежит ровно поверх своего же снимка.
 
@@ -68,6 +70,17 @@ def source(src, width=2200):
     else:
         p = os.path.join(ROOT, src)
     return ImageOps.exif_transpose(Image.open(p)).convert('RGB'), p
+
+
+def unbrand(im, boxes):
+    """Чужие надписи внутри рамок: тонкие штрихи букв заливает цветом ленты или бумаги под ними. Края ленты остаются на месте."""
+    a = np.asarray(im).copy(); W, H = im.size
+    for x0, y0, x1, y1, tone, *k in boxes:  # последнее число - толщина штриха в тысячных долях ширины, для крупных букв
+        s = np.s_[round(y0 * H):round(y1 * H), round(x0 * W):round(x1 * W)]; z = a[s]; n = max(7, round((k[0] if k else 6) * W / 1000)) | 1
+        o = cv2.morphologyEx(z, cv2.MORPH_CLOSE if tone == 'dark' else cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))
+        m = (np.abs(o.astype(int) - z).max(axis=2) > 10).astype(np.float32); m = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3))), (0, 0), 1.2)[..., None]
+        a[s] = (z * (1 - m) + cv2.GaussianBlur(o, (0, 0), n / 5) * m).astype('uint8')
+    return Image.fromarray(a)
 
 
 def tensor(im):
@@ -379,7 +392,7 @@ def frames(im, path, p):
 
     def crop(ratio, size, top, at):
         """size - доля высоты под вещь, top - воздух сверху, at - середина вещи по ширине. Возвращает crop и pad в долях."""
-        h = min(H, max(fh / size, fw / (.86 * ratio) if ratio < 1 else 0)); w = h * ratio
+        h = min(H, max(fh / size, fw / (.86 * ratio) if ratio < 1 else fw / p.get('square', 9))); w = h * ratio
         up = max(0, top * h - y0) if not cut else max(0, h - H, top * h - (y0 - (H - h)))  # над головой нет места под шапку сайта: продлеваем фон вверх
         if cut and up:
             h = min(H - y0, H) / (1 - top); w = h * ratio; up = max(0, h - H)
@@ -423,16 +436,13 @@ def main():
         if p['src'].startswith('pexels:') and 'from' not in p:  # вещь в кадре мелкая: берем исходник крупнее, чтобы хватило на большой экран
             c = fr['d']; w = (c['crop'][2] - c['crop'][0]) * im.width * (1 + sum(c['pad']))
             if w < 1700:
-                p = {**p, 'from': round(min(4600, 2200 * 1900 / w))}; im, path = source(p['src'], p['from']); q, fr = frames(im, path, p)
+                p = {**p, 'from': round(min(4600, 2200 * 1900 / w))}; im, path = source(p['src'], p['from']); im = unbrand(im, p.get('unbrand', [])); q, fr = frames(im, path, p)
         for k, f in fr.items():
-            i2, p2, q2, f2 = im, path, q, f
-            if k == 'm' and p.get('m'):
-                i2, p2 = source(p['m'], p.get('from', 2200)); q2, f2 = frames(i2, p2, {**p, 'keep': None}); f2 = f2['m']
-            conf2 = {**q2, **f2, 'mode': 'scene'}; n = f'{name}-{k}'
+            conf2 = {**q, **f, 'mode': 'scene'}; n = f'{name}-{k}'
             if k == 't':
-                x0, y0, x1, y1 = box(i2, conf2); pic = light(i2, q2).crop((x0, y0, x1, y1)); e = {'w': pic.width, 'h': pic.height, 'sizes': save(pic, out, n, [200], 78)}
+                x0, y0, x1, y1 = box(im, conf2); pic = light(im, q).crop((x0, y0, x1, y1)); e = {'w': pic.width, 'h': pic.height, 'sizes': save(pic, out, n, [200], 78)}
             else:
-                pic, mp = scene(i2, p2, conf2)
+                pic, mp = scene(im, path, conf2)
                 r = np.asarray(mp)[..., 0] > 60; yy, xx = np.where(r); at = [round(float((xx.min() + xx.max()) / 2 / r.shape[1]), 3), round(float((yy.min() + yy.max()) / 2 / r.shape[0]), 3)] if len(xx) else [.5, .5]
                 e = {'w': pic.width, 'h': pic.height, 'sizes': save(pic, out, n, [1000, 1900] if k == 'd' else [800, 1300], p.get('quality', 72)), 'map': 1, 'at': at}
                 mp.save(os.path.join(out, f'{n}-map.webp'), quality=82, method=4)
@@ -446,6 +456,10 @@ def main():
             if f.startswith(name + '-') and f[len(name) + 1:].replace('cut-', '').split('.')[0].isdigit():
                 os.remove(os.path.join(out, f))
         im, path = source(p['src'], p.get('from', 2200))
+        if p.get('unbrand'):
+            im = unbrand(im, p['unbrand'])
+        if p.get('clean') and p.get('mode', 'photo') == 'photo':
+            im = Image.fromarray(smooth_fill(np.asarray(im).copy(), p['clean']))
         if p.get('mode') == 'hero':
             return hero(name, p, im, path)
         b = box(im, p); q = p.get('quality', 74); widths = p.get('widths', [480, 900, 1500])
@@ -456,7 +470,7 @@ def main():
             mp.save(os.path.join(out, f'{name}-map.webp'), quality=82, method=4)
         elif mode != 'lift':
             raw = im
-            if mode == 'shelf':
+            if mode == 'shelf' and p.get('light'):
                 im = light(im, p)
             up = 1000 / (b[2] - b[0]) if mode == 'shelf' and b[2] - b[0] < 1000 else 0
 

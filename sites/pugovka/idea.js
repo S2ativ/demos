@@ -1,13 +1,28 @@
-import { esc } from '../../base/ctx.js';
-/** Идея сайта: ростомер. Ведут отметку по дверному косяку, сразу видно, сколько курток впору. Рост не хранится. */
-const A = 95, B = 141, NAMES = { 100: 'в 4 года', 110: 'в 5 лет', 120: 'в 7 лет', 130: 'в 9 лет' };
+import { esc, money } from '../../base/ctx.js';
+import { picture } from '../../base/core/ui.js';
+/**
+ * Идея сайта и его первый экран: ростомер. Ведут отметку по линейке, рядом куртка на этот рост и сколько таких есть.
+ * Один раз отметка поднимается сама и останавливается от первого касания. Рост не хранится.
+ */
+const A = 94, B = 142, NAMES = { 100: '4 года', 110: '5 лет', 120: '7 лет', 130: '9 лет' }, FROM = 104, TO = 118;
+const at = v => (v - A) / (B - A);
 export default {
-  view: ctx => `<section class="grow" id="height"><div class="gwt"><h2>Какой рост?</h2><p class="gwn"><output id="gwN" for="gw">110</output> см</p><p id="gwS" role="status"></p><button class="btn" data-act="grow">Показать</button><p class="small">Размер берем с запасом, чтобы хватило на всю зиму</p></div>
-<div class="gwr"><div class="gwl" aria-hidden="true">${Array.from({ length: B - A }, (_, i) => A + i).map(h => `<i class="${h % 10 ? h % 5 ? '' : 'm' : 'l'}" style="--h:${(h - A) / (B - A)}">${h % 10 ? '' : `<b>${h}</b>`}${NAMES[h] ? `<em>${esc(NAMES[h])}</em>` : ''}</i>`).join('')}<span id="gwP"></span></div><input id="gw" type="range" min="96" max="138" value="110" aria-label="Рост ребенка, сантиметров"></div></section>`,
+  hero: (o, ctx) => { const { cfg, items, photos } = ctx, top = cfg.top.map(t => [t, items.find(i => String(i.id) === t.id)]).filter(([, i]) => i); return `<div class="gwt"><h1>${esc(cfg.h1)}</h1><p class="lead">Отметьте рост ребенка на линейке</p>
+<div class="gwo"><p id="gwS"><b>Размер 122</b><span></span></p><button class="btn" data-act="grow" id="heroGo">Показать куртки</button><p class="sr" role="status" id="gwV"></p></div><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>
+<div class="gwr" id="gwR"><div class="gwl" aria-hidden="true">${Array.from({ length: B - A - 1 }, (_, i) => A + 1 + i).map(h => `<i class="${h % 10 ? h % 5 ? '' : 'm' : 'l'}" style="--h:${at(h)}">${h % 10 ? '' : `<b>${h}</b>`}${NAMES[h] ? `<em>${esc(NAMES[h])}</em>` : ''}</i>`).join('')}<span id="gwP" style="--h:${at(TO)}"><b id="gwN">${TO}</b></span></div><input id="gw" type="range" min="96" max="138" value="${TO}" aria-label="Рост ребенка, сантиметров"></div>
+<div class="gwf" id="gwF">${top.map(([t, i], k) => `<a href="#${esc(i.id)}" data-act="open" data-id="${esc(i.id)}" data-to="${t.to}"${k === 1 ? ' class="on"' : ''}>${photos['top-' + i.id] ? picture(photos, 'top-' + i.id, { alt: i.name, sizes: '(min-width:900px) 40vw, 75vw', eager: true }) : ''}<span>${esc(i.name)}${i.price ? `, ${money(i.price)}` : ''}</span></a>`).join('')}</div>`; },
   init(app) {
-    const $ = s => document.querySelector(s), i = $('#gw'), sizes = app.cfg.fields.size.order, fit = () => sizes.find(s => +s >= +i.value + 2) || sizes.at(-1);
-    const draw = () => { const n = app.cat.query({ filters: { size: [fit()] } }).total; $('#gwN').textContent = i.value; $('#gwP').style.setProperty('--h', (i.value - A) / (B - A)); $('#gwS').textContent = `Размер ${fit()}. На него ${app.ctx.n(n)}`; };
-    i.addEventListener('input', draw); draw(); this.fit = fit;
+    const $ = s => document.querySelector(s), i = $('#gw'), r = $('#gwR'), sizes = app.cfg.fields.size.order, fit = () => sizes.find(s => +s >= Math.round(i.value) + 2) || sizes.at(-1), pics = [...document.querySelectorAll('#gwF a')];
+    const draw = v => { const s = fit(), n = app.cat.query({ filters: { size: [s] } }).total, on = pics.find(p => +p.dataset.to >= +s) || pics.at(-1); $('#gwN').textContent = i.value; $('#gwP').style.setProperty('--h', at(v ?? +i.value)); $('#gwS b').textContent = `Размер ${s}`; $('#gwS span').textContent = 'с запасом на зиму'; $('#heroGo').textContent = `Показать ${app.ctx.n(n)}`; pics.forEach(p => { p.classList.toggle('on', p === on); p.tabIndex = p === on ? 0 : -1; }); };
+    const put = v => { v = Math.min(+i.max, Math.max(+i.min, v)); i.value = Math.round(v); draw(v); };
+    let auto = true, id = null, y0 = 0; const stop = () => { auto = false; };
+    i.addEventListener('input', () => { stop(); draw(); }); i.addEventListener('change', () => { $('#gwV').textContent = `Рост ${i.value}, размер ${fit()}`; });
+    const y = e => { const b = r.getBoundingClientRect(); put(A + (1 - (e.clientY - b.top) / b.height) * (B - A)); };   // отметка точно под пальцем
+    r.addEventListener('pointerdown', e => { if (e.button) return; stop(); id = e.pointerId; y0 = e.clientY; r.setPointerCapture?.(id); y(e); });
+    r.addEventListener('pointermove', e => { if (e.pointerId === id) y(e); }); const end = e => { if (e.pointerId !== id) return; id = null; draw(); $('#gwV').textContent = `Рост ${i.value}, размер ${fit()}`; };
+    r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end); addEventListener('pointerdown', stop, { once: true, passive: true, capture: true }); addEventListener('keydown', stop, { once: true });
+    draw(); this.fit = fit;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && scrollY < 80) { put(FROM); const t0 = performance.now() + 900; requestAnimationFrame(function f(t) { if (!auto) return; const k = Math.min(1, Math.max(0, (t - t0) / 1500)); if (k) put(FROM + (TO - FROM) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); }); }
   },
   acts(app) { return { grow: () => { app.set({ filters: { size: [this.fit()] }, section: null, q: '' }, false); app.toCatalog(); } }; }
 };
