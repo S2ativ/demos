@@ -42,8 +42,8 @@ export function createCatalog({ items, fields, sections = [], sorts = [], cur })
   const inSection = (it, s) => !s || s === 'all' || list(it.section).includes(s);
 
   function match({ section, q, filters = {}, stock }, skip) {
-    return withPrice.map(r => ({ ...r, sc: score(r.ix, q) }))
-      .filter(r => r.sc && inSection(r.it, section) && (!stock || inStock(r.it))
+    const found = withPrice.map(r => ({ ...r, sc: score(r.ix, q) })), firm = q && found.some(r => r.sc >= 1000);
+    return found.filter(r => r.sc && (!firm || r.sc >= 1000) && inSection(r.it, section) && (!stock || inStock(r.it))
         && Object.entries(filters).every(([k, v]) => k === skip || !all[k] || pass(r.row, k, all[k], v)));
   }
 

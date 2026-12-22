@@ -1,78 +1,83 @@
 import { $, $$, calm } from '../../base/core/ui.js';
 import { clamp } from '../../base/core/util.js';
+import { createScene } from '../../base/core/scene.js';
 /**
- * Первый экран: температура и кадр. Слои: фон - цифра - вырезанная фигура.
- * Управление: кнопки шкалы, перетаскивание по шкале и по фото. Один раз сам показывает, что градусы меняются.
+ * Первый экран: погода и вещь. Линия делит кадр: слева теплее, справа холоднее.
+ * Палец на фото ведет линию, палец на шкале ведет отметку, кнопки шкалы работают с клавиатуры.
+ * Один раз линия проходит сама, чтобы было понятно, что погоду можно менять.
  */
-export function initHero(cfg, { count, label, deg, name, onSettle }) {
-  const root = $('#hero'), stage = $('#stage'), ruler = $('#ruler'), S = cfg.scenes, hi = S[0].t, lo = S.at(-1).t;
-  let t = cfg.start, scene = S.findIndex(s => s.t === cfg.start), raf = 0, shown = scene, z = 1;
-  const near = v => S.reduce((b, s, i) => Math.abs(s.t - v) < Math.abs(S[b].t - v) ? i : b, 0);
-  const wait = i => Promise.all($$(`[data-i="${i}"] img`, stage).map(img => { if (img.dataset.src) { img.sizes = img.sizes; img.srcset = img.dataset.srcset; img.src = img.dataset.src; delete img.dataset.src; } return img.decode?.().catch(() => {}); }));
+export function initHero(cfg, { photos, count, label, deg, onSettle }) {
+  const root = $('#hero'), stage = $('#stage'), ruler = $('#ruler'), edge = $('#edge'), S = cfg.scenes, N = S.length;
+  const idx = t => S.reduce((b, s, i) => Math.abs(s.t - t) < Math.abs(S[b].t - t) ? i : b, 0);
+  let cur = calm() ? idx(cfg.land) : idx(cfg.start), raf = 0, busy = false;
+  const view = createScene({ stage, photos, scenes: S, tint: cfg.tint });
 
-  function paint(v) { // только цифра и риска
-    const r = Math.round(v); $('#digits').textContent = deg(r); $('#digits').parentNode.classList.toggle('two', Math.abs(r) > 9); ruler.style.setProperty('--at', (hi - v) / (hi - lo) * 100 + '%');
-  }
-  function show(i) {
-    if (i === shown) return;
-    const cold = S[i].t < S[shown].t; shown = i; z++;
-    root.style.setProperty('--bg', S[i].bg);
-    wait(i);
-    for (const el of $$('.sc', stage)) {
-      const on = +el.dataset.i === i;
-      if (on) { el.style.zIndex = z; el.classList.remove('up', 'down', 'on'); el.classList.add(cold ? 'down' : 'up'); void el.offsetWidth; el.classList.add('on'); el.addEventListener('transitionend', () => { if (shown === i) $$('.sc.on', el.parentNode).forEach(x => x !== el && x.classList.remove('on')); }, { once: true }); }
-    }
-    $$('[data-act="scene"]', ruler).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  }
+  const pin = p => { ruler.style.setProperty('--at', (p + .5) / N * 100 + '%'); const k = Math.round(p); $$('[data-act="scene"]', ruler).forEach((b, i) => b.setAttribute('aria-pressed', i === k)); };
+  /** Сцены a (слева) и b (справа), линия на x */
+  function wipe(a, b, x, p) { const on = x > .001 && x < .999; edge.style.transform = `translate3d(${x * stage.clientWidth}px,0,0)`; edge.classList.toggle('on', on); view.set({ a, b, x }); pin(p); if (on) view.light(x, .42, 500); }
+  const rest = () => { view.set({ a: cur, b: cur, x: 1 }); edge.classList.remove('on'); pin(cur); };
   function settle(byUser) {
-    const s = S[scene], n = count(s.t); $('#heroGo').textContent = `Смотреть ${label(n)} на ${deg(s.t)}`;
-    if (byUser) $('#heroSay').textContent = `${deg(s.t)}. ${name(s.item) || ''}. Подходит ${label(n)}`;
-    onSettle(s.t, byUser);
+    rest(); busy = false; const s = S[cur], n = count(s.t); $('#heroGo').textContent = `Смотреть ${label(n)} на ${deg(s.t)}`;
+    if (byUser) $('#heroSay').textContent = `${deg(s.t)}. Подходит ${label(n)}`;
+    onSettle(s.t, byUser); [cur - 1, cur + 1].forEach(i => S[i] && view.need(i));
   }
-  function glide(to, ms, done) {
-    cancelAnimationFrame(raf); const from = t, t0 = performance.now();
-    if (calm() || !ms) { t = to; paint(t); show(near(t)); done?.(); return; }
-    const step = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; t = from + (to - from) * e; paint(t); show(near(t)); if (k < 1) raf = requestAnimationFrame(step); else done?.(); };
-    raf = requestAnimationFrame(step);
+  function run(from, to, ms, step, done) {
+    cancelAnimationFrame(raf); if (calm() || !ms) { step(to); done?.(); return; }
+    const t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; step(from + (to - from) * e); if (k < 1) raf = requestAnimationFrame(f); else done?.(); };
+    raf = requestAnimationFrame(f);
   }
-  function go(i, byUser) { stop(); scene = i; glide(S[i].t, 520, () => settle(byUser)); }
+  /** Перейти к сцене: холод приходит справа, тепло слева */
+  async function to(i, ms, byUser) {
+    if (i === cur) return settle(byUser); const was = cur, cold = i > cur, a = Math.min(i, cur), b = Math.max(i, cur); busy = true; cur = i;
+    await Promise.all([view.need(was), view.need(i)]); if (cur !== i) return;
+    run(0, 1, ms, k => wipe(a, b, cold ? 1 - k : k, was + (i - was) * k), () => settle(byUser));
+  }
+  const go = (i, byUser) => { stop(); if (busy) { cancelAnimationFrame(raf); rest(); } to(i, 900, byUser); };
 
-  /* перетаскивание */
-  let drag = null;
-  const move = x => clamp(drag.t - (x - drag.x) / drag.r.width * (hi - lo), lo, hi);
-  const down = abs => e => {
-    if (e.button) return; const r = ruler.getBoundingClientRect();
-    drag = { x: e.clientX, y: e.clientY, t, abs, id: e.pointerId, on: false, r };
-  };
-  const onMove = e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.on) { if (Math.abs(e.clientX - drag.x) < 6) return; drag.on = true; stop(); ruler.classList.add('drag'); try { drag.el.setPointerCapture(drag.id); } catch { /* уже отпустили */ } }
-    t = drag.abs ? clamp(hi - (e.clientX - drag.r.left) / drag.r.width * (hi - lo), lo, hi) : move(e.clientX);
-    paint(t); show(near(t));
-  };
-  const up = e => { if (!drag) return; const was = drag.on; drag = null; ruler.classList.remove('drag'); if (was) { scene = near(t); glide(S[scene].t, 260, () => settle(true)); block = performance.now(); } };
-  let block = 0;
-  for (const [el, abs] of [[ruler, true], [stage, false]]) {
-    el.addEventListener('pointerdown', e => { down(abs)(e); if (drag) drag.el = el; });
-    el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  /* палец на фото: линия ровно под ним */
+  let d = null, block = 0;
+  const X = e => clamp((e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth, 0, 1), Y = e => clamp((e.clientY - stage.getBoundingClientRect().top) / stage.clientHeight, 0, 1);
+  stage.addEventListener('pointermove', e => { if (!d && !busy && e.pointerType === 'mouse') view.light(X(e), Y(e)); });
+  stage.addEventListener('pointerdown', e => { if (e.button) return; stop(); if (busy) { cancelAnimationFrame(raf); settle(); } d = { id: e.pointerId, x: e.clientX, y: e.clientY }; view.light(X(e), Y(e), 4000); });
+  stage.addEventListener('pointermove', e => {
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.on) {
+      const dx = e.clientX - d.x; if (Math.abs(dx) < 7) return; const i = cur + (dx < 0 ? 1 : -1); if (!S[i]) return;
+      Object.assign(d, { on: true, i, cold: i > cur, t0: performance.now(), from: i > cur ? 1 : 0 }); view.need(i); stage.setPointerCapture?.(d.id); root.classList.add('drag'); busy = true; tick();
+    }
+    d.fx = X(e); d.v = (d.v || 0) * .7 + (e.movementX || 0) * .3;
+  });
+  function tick() { // первые мгновения линия догоняет палец от края, дальше стоит точно под ним
+    if (!d?.on) return; const k = Math.min(1, (performance.now() - d.t0) / 160); d.at = d.from + ((d.fx ?? d.from) - d.from) * (1 - (1 - k) ** 3);
+    wipe(Math.min(cur, d.i), Math.max(cur, d.i), d.at, cur + (d.i - cur) * (d.cold ? 1 - d.at : d.at)); raf = requestAnimationFrame(tick);
   }
-  ruler.addEventListener('click', e => { if (performance.now() - block < 80) { e.stopPropagation(); e.preventDefault(); } }, true);
-  stage.addEventListener('dragstart', e => e.preventDefault());
+  const up = e => {
+    if (!d || d.id !== e.pointerId) return; const g = d; d = null; root.classList.remove('drag'); if (!g.on) return; cancelAnimationFrame(raf); block = performance.now();
+    const done = g.cold ? 1 - g.at : g.at, yes = e.type !== 'pointercancel' && (done > .4 || (g.cold ? -g.v : g.v) > 5), a = Math.min(cur, g.i), b = Math.max(cur, g.i), was = cur, i = g.i; if (yes) cur = i;
+    run(g.at, yes === g.cold ? 0 : 1, 380, x => wipe(a, b, x, was + (i - was) * (g.cold ? 1 - x : x)), () => settle(true));
+  };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('dragstart', e => e.preventDefault());
 
-  /* Один показ: из +8 в -8. Прерывается любым касанием, прокруткой, скрытием вкладки. */
+  /* палец на шкале: отметка под ним, кадр меняется в той же доле */
+  let r = null;
+  const slide = e => { const b = ruler.getBoundingClientRect(), p = clamp((e.clientX - b.left) / b.width * N - .5, 0, N - 1), a = Math.min(Math.floor(p), N - 2); r.p = p; view.need(a); view.need(a + 1); wipe(a, a + 1, 1 - (p - a), p); };
+  ruler.addEventListener('pointerdown', e => { if (!e.button) { stop(); r = { id: e.pointerId, x: e.clientX }; } });
+  ruler.addEventListener('pointermove', e => { if (!r || r.id !== e.pointerId) return; if (!r.on) { if (Math.abs(e.clientX - r.x) < 6) return; r.on = true; cancelAnimationFrame(raf); busy = true; ruler.setPointerCapture?.(r.id); } slide(e); });
+  const rup = e => { if (!r || r.id !== e.pointerId) return; const g = r; r = null; if (!g.on) return; block = performance.now(); cur = Math.round(g.p); run(g.p, cur, 240, p => { const a = Math.min(Math.floor(p), N - 2); wipe(a, a + 1, 1 - (p - a), p); }, () => settle(true)); };
+  ruler.addEventListener('pointerup', rup); ruler.addEventListener('pointercancel', rup);
+  ruler.addEventListener('click', e => { if (performance.now() - block < 90) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  /* один показ */
   let auto = true;
-  function stop() { auto = false; ruler.classList.remove('hello'); }
-  const quit = () => { if (auto && raf) { cancelAnimationFrame(raf); stop(); scene = near(t); glide(S[scene].t, 200, () => settle()); } stop(); };
-  ['pointerdown', 'wheel', 'keydown'].forEach(n => root.addEventListener(n, () => { if (auto) quit(); }, { passive: true, capture: true }));
+  function stop() { auto = false; root.classList.remove('hello'); }
+  ['pointerdown', 'keydown'].forEach(n => root.addEventListener(n, () => { auto = false; }, { passive: true, capture: true }));
   (async () => {
-    await wait(scene); root.classList.add('ready');
-    if (calm() || cfg.land === cfg.start) { if (calm() && cfg.land !== cfg.start) { await wait(near(cfg.land)); if (auto) { scene = near(cfg.land); glide(cfg.land, 0, () => settle()); } } return rest(); }
-    const a = near(cfg.start), b = near(cfg.land), path = S.map((_, i) => i).filter(i => i > Math.min(a, b) - 1 && i <= Math.max(a, b));
-    const ok = await Promise.race([Promise.all([...path.map(wait), new Promise(r => setTimeout(r, 1100))]).then(() => true), new Promise(r => setTimeout(() => r(false), 6000))]);
-    if (ok && auto && scrollY < 80 && !document.hidden) { ruler.classList.add('hello'); scene = b; glide(cfg.land, 2000, () => { if (auto) { settle(); ruler.classList.remove('hello'); auto = false; } }); }
-    rest();
+    rest(); await view.need(cur); if (calm()) { settle(); return idle(); }
+    const b = idx(cfg.land); await Promise.race([Promise.all([view.need(b), new Promise(f => setTimeout(f, 1500))]), new Promise(f => setTimeout(f, 6000))]);
+    if (auto && b !== cur && scrollY < 80 && !document.hidden) { root.classList.add('hello'); await to(b, 2400); root.classList.remove('hello'); }
+    idle();
   })();
-  function rest() { const run = () => S.forEach((_, i) => wait(i)); 'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500); }
+  function idle() { const all = () => S.forEach((_, i) => view.need(i)); 'requestIdleCallback' in window ? requestIdleCallback(all, { timeout: 4000 }) : setTimeout(all, 1500); }
 
-  return { go, stop, set(v) { const i = near(v); if (S[i].t === v) { stop(); cancelAnimationFrame(raf); scene = i; t = v; paint(v); show(i); const n = count(v); $('#heroGo').textContent = `Смотреть ${label(n)} на ${deg(v)}`; } } };
+  return { go, stop, set(v) { const i = idx(v); if (S[i].t !== v) return; stop(); cancelAnimationFrame(raf); cur = i; view.need(i).then(() => { rest(); }); $('#heroGo').textContent = `Смотреть ${label(count(v))} на ${deg(v)}`; pin(i); } };
 }

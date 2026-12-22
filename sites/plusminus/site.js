@@ -33,20 +33,21 @@ export const config = {
   sizeHint: 'Размеры российские. Сомневаетесь между двумя - берите больший, под низ наденете свитер.',
 
   // Первый экран. photo - кадр с вырезанной фигурой; либо cut + bg - вещь без модели на ровном цвете
-  start: 8, land: -8,
+  // Первый экран. photo: кадры <имя>-d и <имя>-m, thumb: снимок на шкале. snow, rain, fog - погода в сцене, sun - теплота света, veil - светлая дымка под текстом
+  start: 15, land: -8, alt: 'Человек в верхней одежде на улице',
   scenes: [
-    { t: 15, photo: 'h15', bg: '#b9c4dc', item: 'mayak' },
-    { t: 8, photo: 'h8', bg: '#cfd0d3', item: 'skvoznyak' },
-    { t: 0, photo: 'h0', bg: '#a9afab', item: 'professor' },
-    { t: -8, photo: 'h-8', bg: '#9dbccb', item: 'sugrob' },
-    { t: -20, photo: 'h-20', bg: '#dbe6e9', item: 'polus' }
+    { t: 15, photo: 's15', thumb: 't15', rain: .55, sun: .3, focus: [.5, .7] },
+    { t: 8, photo: 's8', thumb: 't8', sun: .6, focus: [.5, .4] },
+    { t: 0, photo: 's0', thumb: 't0', fog: .35, sun: .5, veil: .8, focus: [.7, .3] },
+    { t: -8, photo: 's-8', thumb: 't-8', snow: .4, sun: .35, focus: [.4, .35] },
+    { t: -20, photo: 's-20', thumb: 't-20', snow: 1, fog: .5, sun: .1, veil: .75, focus: [.5, .4] }
   ],
   weather: {
     title: 'Градусы - еще не все',
     list: [
-      { id: 'дождь', word: 'дождь', photo: 'w-rain', bg: '#c3cbe0', text: 'Не промокнет' },
-      { id: 'ветер', word: 'ветер', photo: 'w-wind', bg: '#cfd0d3', text: 'Не продует' },
-      { id: 'снег', word: 'снег', photo: 'w-snow', bg: '#dbe6e9', text: 'Можно и в сугроб' }
+      { id: 'дождь', photo: 'w-rain', text: 'Не промокнет' },
+      { id: 'ветер', photo: 'w-wind', text: 'Не продует' },
+      { id: 'снег', photo: 'w-snow', text: 'Можно и в сугроб' }
     ]
   },
 

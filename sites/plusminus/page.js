@@ -11,7 +11,7 @@ export const I = {
   bag: ico('<path d="M4 8h16v13H4zM8 8V7a4 4 0 0 1 8 0v1"/>'), close: ico('<path d="m5 5 14 14M19 5 5 19"/>'),
   search: ico('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/>'), filter: ico('<path d="M3 7h18M6 12h12M10 17h4"/>'),
   left: ico('<path d="M20 12H5m7-7-7 7 7 7"/>'), right: ico('<path d="M4 12h15m-7-7 7 7-7 7"/>'), minus: ico('<path d="M5 12h14"/>'), plus: ico('<path d="M5 12h14M12 5v14"/>'),
-  copy: ico('<path d="M8 8h12v12H8zM16 8V4H4v12h4"/>')
+  drag: ico('<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>'), copy: ico('<path d="M8 8h12v12H8zM16 8V4H4v12h4"/>')
 };
 export const deg = t => signed(t) + '°';
 export const thing = (cfg, n) => plural(n, ...cfg.what);
@@ -33,34 +33,30 @@ export function card(it, i, n, { photos, fav, temp }) {
 }
 
 /** Последняя плитка сетки: ведет дальше, а не оставляет дыру */
-const nextTile = (n, t, cfg, colder) => `<li class="next t${n % 5}">${colder ? `<button data-act="temp" data-t="${colder.t}" data-stay><span>${t > colder.t ? 'Похолодало?' : 'Потеплело?'}</span><strong>${deg(colder.t)}</strong><span class="go">${thing(cfg, colder.n)} ${I.right}</span></button>`
-  : `<button data-act="ask"><span>Не нашли свое?</span><strong>Спросите</strong><span class="go">Напишите нам ${I.right}</span></button>`}</li>`;
+const nextTile = (n, t, cfg, colder, photos) => `<li class="next t${n % 5}${colder?.photo ? '' : ' txt'}">${colder ? `<button data-act="temp" data-t="${colder.t}" data-stay>${colder.photo ? picture(photos, colder.photo, { sizes: '(min-width:900px) 34vw, 60vw' }) : ''}<span class="nx"><span>${t > colder.t ? 'Похолодало?' : 'Потеплело?'}</span><strong>На ${deg(colder.t)}</strong><span class="go">${thing(cfg, colder.n)} ${I.right}</span></span></button>`
+  : `<button data-act="ask"><span class="nx"><span>Не нашли свое?</span><strong>Спросите нас</strong><span class="go">Написать ${I.right}</span></span></button>`}</li>`;
 
 export function grid(list, ctx) {
   const { cfg, temp, next } = ctx;
-  if (!list.length) return `<div class="none"><strong>${temp != null ? deg(temp) : '0'}</strong><h3>${ctx.q ? `По запросу «${esc(ctx.q)}» ничего нет` : 'Так не бывает'}</h3><p>${ctx.q ? 'Попробуйте короче: «пальто», «пух», «дождь».' : 'Под все условия сразу не подошла ни одна вещь. Уберите одно.'}</p><button class="btn" data-act="reset">Показать все</button></div>`;
-  return `<ul class="grid">${list.map((it, i) => card(it, i, list.length, { ...ctx, fav: ctx.favs?.includes(it.id) })).join('')}${nextTile(list.length, temp, cfg, next)}</ul>`;
+  if (!list.length) return `<div class="none"><h3>${ctx.q ? `По запросу «${esc(ctx.q)}» ничего нет` : 'Так не бывает'}</h3><p>${ctx.q ? 'Попробуйте короче: «пальто», «пух», «дождь».' : 'Под все условия сразу не подошла ни одна вещь. Уберите одно.'}</p><button class="btn" data-act="reset">Показать все</button></div>`;
+  return `<ul class="grid">${list.map((it, i) => card(it, i, list.length, { ...ctx, fav: ctx.favs?.includes(it.id) })).join('')}${nextTile(list.length, temp, cfg, next, ctx.photos)}</ul>`;
 }
 
 function hero(cfg, photos, n) {
-  const T = cfg.scenes.map(s => s.t), hi = Math.max(...T), lo = Math.min(...T), cur = cfg.scenes.findIndex(s => s.t === cfg.start);
-  const at = t => (hi - t) / (hi - lo) * 100;
-  const layer = (s, i, cut) => `<div class="sc${i === cur ? ' on' : ''}" data-i="${i}"${i === cur ? '' : ' data-wait'}><div>${picture(photos, s.photo, { cut, sizes: '(min-width:900px) 60vw, 100vw', eager: i === cur })}</div></div>`;
-  const lazy = html => html.replace(/ src="/g, ' data-src="').replace(/ srcset="/g, ' data-srcset="');
-  return `<section class="hero${cfg.dark ? ' dark' : ''}${cfg.low ? ' low' : ''}" id="hero" style="--bg:${cfg.scenes[cur].bg}" aria-label="${esc(cfg.h1)}">
-<div class="stage" id="stage">
-<div class="lay back">${cfg.scenes.map((s, i) => i === cur ? layer(s, i) : lazy(layer(s, i))).join('')}</div>
-<div class="digits${Math.abs(cfg.start) > 9 ? ' two' : ''}" aria-hidden="true"><span id="digits">${deg(cfg.start)}</span></div>
-<div class="lay front" aria-hidden="true">${cfg.scenes.map((s, i) => i === cur ? layer(s, i, true) : lazy(layer(s, i, true))).join('').replace(/alt="[^"]*"/g, 'alt=""')}</div>
-</div>
+  const N = cfg.scenes.length, cur = cfg.scenes.findIndex(s => s.t === cfg.start), f = cfg.scenes[cur].photo, src = (k, w) => photos[k].sizes.map(x => `img/${k}-${x}.webp ${x}w`).join(', ');
+  const big = photos[f + '-d'], step = 8;
+  return `<section class="hero${cfg.dark ? ' dark' : ''}" id="hero" aria-label="${esc(cfg.h1)}">
+<div class="stage" id="stage"><picture><source media="(min-width:900px)" srcset="${src(f + '-d')}" sizes="100vw"><img class="poster" style="object-position:${(cfg.scenes[cur].focus || [.5, .5]).map(v => v * 100 + '%').join(' ')}" src="img/${f}-m-${photos[f + '-m'].sizes[0]}.webp" srcset="${src(f + '-m')}" sizes="100vw" alt="${esc(cfg.alt)}" fetchpriority="high" width="${big.w}" height="${big.h}"></picture>
+<div class="flat" aria-hidden="true"></div><canvas aria-hidden="true"></canvas><div class="edge" id="edge" aria-hidden="true"><i>${I.drag}</i></div></div>
 <div class="desk"><h1>${esc(cfg.h1)}</h1>
-<div class="ruler" id="ruler" role="group" aria-label="Температура на улице" style="--at:${at(cfg.start)}%"><div class="ticks">${Array.from({ length: hi - lo + 1 }, (_, i) => `<i style="left:${i / (hi - lo) * 100}%"${T.includes(hi - i) ? ' class="m"' : ''}></i>`).join('')}</div><div class="pin" aria-hidden="true"></div>
-${cfg.scenes.map((s, i) => `<button data-act="scene" data-i="${i}" aria-pressed="${i === cur}" style="left:${at(s.t)}%" aria-label="${s.t < 0 ? 'Минус ' : s.t > 0 ? 'Плюс ' : ''}${Math.abs(s.t)} ${word(s.t, 'градус', 'градуса', 'градусов')}">${deg(s.t)}</button>`).join('')}</div>
+<div class="ruler" id="ruler" role="group" aria-label="Температура на улице" style="--at:${(cur + .5) / N * 100}%;--n:${N}">
+${cfg.scenes.map((s, i) => `<button data-act="scene" data-i="${i}" aria-pressed="${i === cur}" aria-label="${s.t < 0 ? 'Минус ' : s.t > 0 ? 'Плюс ' : ''}${Math.abs(s.t)} ${word(s.t, 'градус', 'градуса', 'градусов')}">${picture(photos, s.thumb, { sizes: '72px', eager: true }).replace(' fetchpriority="high"', '')}<span>${deg(s.t)}</span></button>`).join('')}
+<div class="ticks" aria-hidden="true">${Array.from({ length: (N - 1) * step + 1 }, (_, i) => `<i style="left:${(i / step + .5) / N * 100}%"${i % step ? '' : ' class="m"'}></i>`).join('')}</div><div class="pin" aria-hidden="true"></div></div>
 <a class="btn" href="#catalog" data-act="toCatalog" id="heroGo">Смотреть ${thing(cfg, n)} на ${deg(cfg.start)}</a>
 <p class="sr" role="status" id="heroSay"></p></div></section>`;
 }
 
-const strip = (w, photos) => `<li><button data-act="weather" data-w="${raw(w.id)}" style="--bg:${w.bg}"><span class="wp">${picture(photos, w.photo, { sizes: '(min-width:900px) 34vw, 100vw' })}<b aria-hidden="true" style="--n:${w.word.length}">${esc(w.word)}</b>${picture(photos, w.photo, { cut: true, sizes: '(min-width:900px) 34vw, 100vw' })}</span><span class="wt"><strong><span class="sr">${esc(w.word)}: </span>${esc(w.text)}</strong><span class="go"><span data-count="${raw(w.id)}"></span> ${I.right}</span></span></button></li>`;
+const strip = (w, photos) => `<li><button data-act="weather" data-w="${raw(w.id)}"><span class="wp">${picture(photos, w.photo, { sizes: '(min-width:900px) 34vw, 100vw' })}</span><span class="wt"><strong><span class="sr">${esc(w.id)}: </span>${esc(w.text)}</strong><span class="go"><span data-count="${raw(w.id)}"></span> ${I.right}</span></span></button></li>`;
 
 /** Образы: раскладки и кадры с несколькими вещами. Не карточка товара, а крупный снимок с одним действием. */
 const looks = (cfg, photos) => `<section class="looks" aria-labelledby="lkT"><h2 id="lkT">${esc(cfg.looks.title)}</h2><ul>${cfg.looks.list.map(l => `<li>${picture(photos, l.photo, { alt: l.text, sizes: '(min-width:900px) 40vw, 84vw' })}<div><p>${esc(l.text)}</p><button class="go" data-act="look" data-n="${raw(l.text)}">Спросить ${I.right}</button></div></li>`).join('')}</ul></section>`;
@@ -74,7 +70,7 @@ ${cfg.demo ? `<p class="demo">${esc(cfg.demo)}</p>` : ''}
 <div class="icons"><button data-act="find" aria-label="Поиск">${I.search}</button><button data-act="favs" aria-label="Избранное">${I.heart}<span class="dot" id="favN" hidden></span></button><button data-act="cart" id="bag" aria-label="Корзина">${I.bag}<span class="dot" id="bagN" hidden></span></button></div></header>
 <main>${hero(cfg, photos, first.length)}
 <section class="cat" id="catalog" tabindex="-1" aria-labelledby="catT"><h2 id="catT"><span id="catN">${thing(cfg, first.length)}</span> <span id="catFor">на ${deg(cfg.start)}</span></h2>
-<div class="tools" id="tools"><label class="find">${I.search}<span class="sr">Поиск по каталогу</span><input id="q" type="search" placeholder="Что ищете?" autocomplete="off" enterkeyhint="search"></label><button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>Фильтры</span><span class="dot" id="filN" hidden></span></button></div>
+<div class="tools" id="tools"><label class="find">${I.search}<span class="sr">Поиск по каталогу</span><input id="q" type="search" placeholder="Поиск" autocomplete="off" enterkeyhint="search"></label><button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>Фильтры</span><span class="dot" id="filN" hidden></span></button></div>
 <div class="chips" id="chips"></div>
 <div id="list">${grid(first, { cfg, photos, temp: cfg.start, next: null })}</div>
 <p class="note">${esc(cfg.note)}</p></section>
@@ -83,7 +79,7 @@ ${cfg.weather ? `<section class="weather" aria-labelledby="weT"><h2 id="weT">${e
 <section class="fit" id="fitting"><h2>${esc(cfg.fitting.title)}</h2><div class="fitb"><p>${esc(cfg.fitting.text)}</p>
 <dl>${cfg.delivery.map(d => `<div><dt>${esc(d.label)}</dt><dd><span>${esc(d.time)}</span><b>${d.price ? money(d.price) : 'бесплатно'}</b></dd></div>`).join('')}</dl><p class="small">Сроки и стоимость примерные</p></div></section>
 <section class="faq" aria-labelledby="faqT"><h2 id="faqT">Коротко о важном</h2><div>${cfg.faq.map(([q, a]) => `<details><summary>${esc(q)}${I.plus}</summary><p>${esc(a)}</p></details>`).join('')}</div></section></main>
-<footer class="foot" id="shop"><div class="fin"><h2>Зайдите померить</h2><p>${esc(cfg.contacts.address)}<br>${esc(cfg.contacts.hours)}</p><div class="fb">${cfg.channels.map(c => `<button class="btn inv" data-act="ask" data-c="${c}">${names[c]}</button>`).join('')}${cfg.contacts.phone ? `<a class="btn inv" href="tel:${raw(cfg.contacts.phone)}">${esc(cfg.contacts.phone)}</a>` : ''}</div></div>
+<footer class="foot" id="shop"><div class="fin"><h2>Зайдите померить</h2><p>${esc(cfg.contacts.address)}<br>${esc(cfg.contacts.hours)}</p><div class="fb">${cfg.channels.map(c => `<button class="btn" data-act="ask" data-c="${c}">${names[c]}</button>`).join('')}${cfg.contacts.phone ? `<a class="btn" href="tel:${raw(cfg.contacts.phone)}">${esc(cfg.contacts.phone)}</a>` : ''}</div></div>
 <div class="big" aria-hidden="true">${esc(cfg.name)}</div><p class="legal">${cfg.demo ? esc(cfg.demo) + '. ' : ''}${esc(cfg.note)}. <button data-act="privacy">О персональных данных</button></p></footer>
 <dialog class="item" id="item" aria-label="Товар"></dialog><dialog class="side" id="cart" aria-label="Корзина"></dialog><dialog class="side" id="favs" aria-label="Избранное"></dialog><dialog class="side" id="filters" aria-label="Фильтры"></dialog><dialog class="side" id="privacy" aria-label="О персональных данных"></dialog>`;
 }

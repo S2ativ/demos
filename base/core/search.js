@@ -15,26 +15,31 @@ export function near(a, b) {
 }
 
 export function indexItem(item, fields) {
-  const parts = [item.name, item.text, item.keywords, ...Object.entries(item.fields || {}).filter(([k]) => fields[k] && fields[k].kind !== 'span').map(([k, v]) => show(fields[k], v))];
-  return { name: norm(item.name), words: [...new Set(norm(parts.flatMap(list).join(' ')).split(' ').filter(Boolean))].map(w => ({ w, s: stem(w) })) };
+  const own = Object.fromEntries(Object.entries(fields).filter(([, f]) => f.option).map(([k]) => [k, [...new Set((item.variants || []).filter(v => v.stock !== 0).flatMap(v => list(v[k])))]])); // цвета и размеры в наличии
+  const parts = [item.name, item.text, item.keywords, ...Object.values(own).flat(), ...Object.entries(item.fields || {}).filter(([k]) => fields[k] && fields[k].kind !== 'span').map(([k, v]) => show(fields[k], v))];
+  const split = t => norm(t).split(' ').filter(Boolean), text = new Set(split(item.text)), strong = new Set(split(parts.filter((_, i) => i !== 1).flatMap(list).join(' ')));
+  // Описание только помогает: если вещь нашлась по названию или характеристике, случайные упоминания в тексте уже не нужны
+  return { name: norm(item.name), words: [...new Set([...strong, ...text])].map(w => ({ w, s: stem(w), weak: !strong.has(w) })) };
 }
 
 /** 0 - не подходит, больше - лучше. Все слова запроса должны найтись. */
 export function score(ix, query) {
   const q = norm(query); if (!q) return 1;
   const run = (text, base) => {
-    let sum = base;
+    let sum = base, loose = false;
     for (const t of text.split(' ')) {
       const st = stem(t);
-      let best = 0;
-      for (const { w, s } of ix.words) {
-        const v = w === t ? 5 : w.startsWith(st) ? 4 : st.length > 3 && w.includes(st) ? 2 : t.length > 4 && (near(st, s) || near(st, w.slice(0, st.length))) ? 1 : 0;
+      let best = 0, firm = false;
+      for (const { w, s, weak } of ix.words) {
+        const v = w === t ? 5 : w.startsWith(st) ? 4 : st.length > 3 && w.includes(st) ? 2 : t.length > 3 && t[0] === w[0] && (near(st, s) || near(t, w) || (st.length > 4 && near(st, w.slice(0, st.length)))) ? 1 : 0;
         if (v > best) best = v;
+        if (v && !weak) firm = true;
       }
       if (!best) return 0;
+      if (!firm) loose = true;
       sum += best + (ix.name.includes(st) ? 2 : 0);
     }
-    return sum;
+    return loose ? sum : sum + 1000;
   };
   return run(q, 1) || (/[a-z]/.test(String(query)) ? run(norm(swap(String(query).toLowerCase())), 0) : 0);
 }

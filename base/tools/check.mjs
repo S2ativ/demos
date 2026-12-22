@@ -16,7 +16,7 @@ const site = process.argv[2], shots = arg('--shots') || join(root, 'base/.cache/
 await mkdir(shots, { recursive: true });
 const srv = arg('--url') ? null : await serve(), url = arg('--url') || `http://127.0.0.1:${srv.address().port}/${site}/`;
 const own = join(root, 'sites', site, 'check.mjs'), walk = existsSync(own) ? (await import(pathToFileURL(own))).default : null;
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 const audit = () => {
   const out = [], vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > 0; };
@@ -38,7 +38,7 @@ await Promise.all([['phone', 390, 844, true], ['desktop', 1440, 900, false], ['s
   const ctx = await b.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: name === 'small' ? 1 : 2, reducedMotion: name === 'calm' ? 'reduce' : 'no-preference', locale: 'ru-RU', permissions: ['clipboard-read', 'clipboard-write'] });
   const opened = []; await ctx.route(/wa\.me|t\.me/, r => { opened.push(r.request().url()); return r.fulfill({ body: 'ok' }); });
   const page = await ctx.newPage(), say = t => bad.push(`${name}: ${t}`), host = new URL(url).host;
-  page.on('console', m => ['error', 'warning'].includes(m.type()) && say('консоль: ' + m.text())); page.on('pageerror', e => say('ошибка: ' + e.message));
+  page.on('console', m => ['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text()) && say('консоль: ' + m.text())); page.on('pageerror', e => say('ошибка: ' + e.message));
   page.on('request', r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.host !== host && !/wa\.me|t\.me/.test(u.host)) say('чужой адрес: ' + u.href); });
   page.setDefaultTimeout(6000);
   const look = async at => { for (const t of await page.evaluate(audit)) say(`${at}: ${t}`); };

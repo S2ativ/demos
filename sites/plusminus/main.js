@@ -26,7 +26,7 @@ let cur = null, sel = {}, sent = null;
 /* ---------- каталог ---------- */
 const at = t => cat.query({ ...st, q: '', section: null, filters: { warm: t } }).total;
 /** Куда вести из последней плитки: на соседнюю холодную сцену, с самой холодной - на теплую */
-const nextScene = () => { const i = cfg.scenes.findIndex(s => s.t === st.filters.warm); if (i < 0) return null; const s = cfg.scenes[i + 1] || cfg.scenes[0]; return { t: s.t, n: at(s.t) }; };
+const nextScene = () => { const i = cfg.scenes.findIndex(s => s.t === st.filters.warm); if (i < 0) return null; const s = cfg.scenes[i + 1] || cfg.scenes[0]; const q = f => cat.query({ ...st, q: '', section: null, filters: { warm: f } }).items, now = new Set(q(st.filters.warm).map(x => x.id)), it = q(s.t).find(x => !now.has(x.id)); return { t: s.t, n: at(s.t), photo: it?.photos[0] }; };
 
 function draw(anim) {
   const paint = () => {
@@ -130,8 +130,8 @@ act({
   add: async el => {
     const r = resolve(cur, cfg.fields, sel); if (r.missing.length) return askSize();
     if (!cart.add(cur.id, sel)) return toast('Больше нет в наличии');
-    const g = $('#gal'), img = g.children[Math.round(g.scrollLeft / Math.max(1, g.clientWidth))] || g.children[0];
-    drawItem(true); $('#item .buy .btn').focus({ preventScroll: true });
+    drawItem(true); const g = $('#gal'), img = g.children[Math.round(g.scrollLeft / Math.max(1, g.clientWidth))] || g.children[0];
+    $('#item .buy .btn').focus({ preventScroll: true });
     await fly(innerWidth < 900 ? img : g.children[0], $('#item .buy .btn')); toast('Добавили. Меряйте дома');
   },
   notify: () => { const v = Object.values(sel).join(', '); ask(`Здравствуйте! Напишите, пожалуйста, когда появится: ${cur.name}${v ? `, ${v}` : ''}.`); },
@@ -150,8 +150,8 @@ $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(
 $('#filters').addEventListener('change', e => { const { range, i } = e.target.dataset; if (!range) return; const v = [...(st.filters[range] || [null, null])], n = e.target.value.replace(/\D/g, ''); v[i] = n ? +n : null; setState({ filters: { ...st.filters, [range]: v[0] == null && v[1] == null ? null : v } }); });
 
 /* ---------- старт ---------- */
-const hero = initHero(cfg, {
-  count: t => at(t), label: n => V.thing(cfg, n), deg: V.deg, name: id => cat.get(id)?.name,
+const hero = initHero(cfg, { photos,
+  count: t => at(t), label: n => V.thing(cfg, n), deg: V.deg,
   // Каталог следует за погодой, пока посетитель сам не настроил фильтры
   onSettle: (t, byUser) => { const follow = st.filters.warm === temp || byUser; temp = t; if (follow) { st = { ...st, filters: { ...st.filters, warm: t } }; draw(); } }
 });

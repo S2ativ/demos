@@ -57,6 +57,7 @@ export function picture(photos, name, { sizes = '100vw', alt = '', cls = '', eag
 export function fly(from, to) {
   if (calm() || !from || !to || !from.animate) return Promise.resolve();
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), c = from.cloneNode();
+  if (!a.width || !b.width) return Promise.resolve();
   c.removeAttribute('loading'); c.removeAttribute('id');
   c.style.cssText = `position:fixed;z-index:99;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;object-fit:cover;pointer-events:none;margin:0;transform-origin:0 0`;
   (layers.top() || document.body).append(c);
