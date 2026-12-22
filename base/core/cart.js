@@ -61,7 +61,7 @@ export function applyPromo(p, lines, goods) {
   if (p.type === 'percent') { const done = goods >= p.from; return { done, share: Math.min(1, goods / p.from), discount: done ? Math.round(base * p.percent / 100) : 0, hint: done ? '' : `Еще ${money(p.from - goods)}` }; }
   if (p.type === 'nth') {
     const k = Math.floor(units.length / p.n), sum = units.slice(units.length - k).reduce((a, b) => a + b, 0);
-    return { done: k > 0, share: Math.min(1, units.length / p.n), discount: Math.round(sum * p.percent / 100), hint: k ? '' : `Добавьте еще ${p.n - units.length}` };
+    return { done: k > 0, share: Math.min(1, units.length / p.n), discount: Math.round(sum * p.percent / 100), hint: k ? '' : p.n - units.length === 1 ? 'Нужна еще одна вещь' : `Нужно еще ${p.n - units.length}` };
   }
   if (p.type === 'sets') {
     const st = p.sets.map(s => ({ ...s, have: lines.filter(l => Object.entries(s.where).every(([k, v]) => String(l.sel[k]) === String(v))).reduce((a, l) => a + l.qty, 0) }));

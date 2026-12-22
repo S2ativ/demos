@@ -80,16 +80,6 @@
     0.7994
    ]
   },
-  "leather-black": {
-   "src": "toys/img/leather-black.jpg",
-   "mode": "shelf",
-   "crop": [
-    0,
-    0,
-    1,
-    0.8438
-   ]
-  },
   "leather-red": {
    "src": "toys/img/leather-red.jpg",
    "mode": "shelf",

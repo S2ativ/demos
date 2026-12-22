@@ -59,7 +59,7 @@ export const config = {
     { s: 'reviews' },
     { s: 'about' },
     { s: 'faq' },
-    { s: 'contacts', nav: 'Магазин', title: 'Зайдите померить' },
+    { s: 'contacts', nav: 'Адрес', title: 'Зайдите померить' },
     { s: 'foot' }
   ],
   texts: {

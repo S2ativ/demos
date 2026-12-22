@@ -12,6 +12,7 @@
          кадрирует ее для компьютера (<имя>-d), телефона (<имя>-m) и миниатюры (<имя>-t), продлевает фон и пишет карты.
          "dim": 0.3 для слабых снимков: фон уходит в тень. Компьютер, телефон и миниатюра всегда из одного снимка. "at": где вещь по ширине (0..1).
          "wall": [[x0,y0,x1,y1]] убирает предмет перед ровной стеной. "phone": 0.7 - вещь мельче в кадре телефона. "low": 0.85 - на телефоне показать низ кадра (вазу). "center": 0.5 - какая точка снимка стоит в середине экрана split, если у вещи мало фона с одной стороны.
+         "feather": 0.05 - узкий переход от снимка к продленному фону, если у края стоит важное.
          "square": 0.8 для первого экрана split: вещь не шире 0.8 высоты кадра, иначе квадратное фото на компьютере ее обрежет.
   scene  то же, но кадр задан руками. Рядом с фото пишет карту <имя>-map.webp:
          R: 0 фон, половина - лицо, волосы и кожа (свет на них не попадает), полная - сама вещь. G глубина, B складки. По ней сцена двигает свет, снег и планы. Цвет вещи не меняется.
@@ -19,16 +20,18 @@
          "clean": [[x0,y0,x1,y1]] убрать мелочь с ровного фона (работает и для photo), "dim": 0.3 увести слабый фон в тень.
   lift   вещь на ровном фоне. Только если она целиком в кадре и вырезалась чисто: сверить с исходником глазами.
 "unbrand": [[x0,y0,x1,y1,"dark"]] убирает надписи внутри рамок: чужое название на ленте, бирке, визитке. dark - буквы темные, light - светлые, шестым числом толщина крупных букв. Сама вещь не меняется.
+back - предмет на фоне за вещью: строки берут цвет у чистого места рядом, шестым словом с какой стороны (l, r, lr). Вещь перед ним не трогается.
+"sign": [[x, y, ширина, наклон]] пишет имя магазина на бирке, с которой стерли чужое.
 "cut": true (photo, shelf) добавляет слой с фигурой из того же кадра, чтобы между ней и фоном встал текст.
 Форму и цвет это не меняет: слой лежит ровно поверх своего же снимка.
 
 Точки keep/drop (доли кадра 0..1) подсказывают, что относится к вещи, а что нет: стойка, вешалка.
 """
-import hashlib, json, os, subprocess, sys, threading
+import hashlib, io, json, os, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = os.path.join(ROOT, 'base', '.cache')
@@ -73,15 +76,34 @@ def source(src, width=2200):
     return ImageOps.exif_transpose(Image.open(p)).convert('RGB'), p
 
 
-def unbrand(im, boxes):
+def unbrand(im, boxes, path=None):
     """Чужие надписи внутри рамок: тонкие штрихи букв заливает цветом ленты или бумаги под ними. Края ленты остаются на месте."""
-    a = np.asarray(im).copy(); W, H = im.size
+    a = np.asarray(im).copy(); W, H = im.size; own = None
     for x0, y0, x1, y1, tone, *k in boxes:  # последнее число - толщина штриха в тысячных долях ширины, для крупных букв
-        s = np.s_[round(y0 * H):round(y1 * H), round(x0 * W):round(x1 * W)]; z = a[s]; n = max(7, round((k[0] if k else 6) * W / 1000)) | 1
+        s = np.s_[round(y0 * H):round(y1 * H), round(x0 * W):round(x1 * W)]; z = a[s]
+        if tone == 'back':  # каждая строка фона берет цвет у чистого места слева и справа от рамки. Вещь и человек остаются нетронутыми
+            own = own if own is not None else np.asarray(matte(im, path).resize(im.size)); side = k[0] if k else 'lr'; e = max(6, W // 110); l, r = s[1].start, s[1].stop
+            row = lambda x: cv2.GaussianBlur(np.median(a[s[0], max(0, x):x + e].astype(np.float32), axis=1)[:, None], (1, 5), 1)
+            A, B = row(l - e) if 'l' in side else None, row(r) if 'r' in side else None; A = B if A is None else A; B = A if B is None else B; t = np.linspace(0, 1, r - l)[None, :, None]
+            m = np.zeros(z.shape[:2], np.float32); m[5:-5, 0 if l == 0 else 4:-4] = 1; m = cv2.GaussianBlur(m, (0, 0), 3)[..., None] * (1 - cv2.dilate(own[s], np.ones((3, 3)))[..., None] / 255.)
+            a[s] = np.clip(z * (1 - m) + (A * (1 - t) + B * t + np.random.default_rng(3).normal(0, 2, z.shape[:2] + (1,))) * m, 0, 255).astype('uint8'); continue
+        n = max(7, round((k[0] if k else 6) * W / 1000)) | 1
         o = cv2.morphologyEx(z, cv2.MORPH_CLOSE if tone == 'dark' else cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))
         m = (np.abs(o.astype(int) - z).max(axis=2) > 10).astype(np.float32); m = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3))), (0, 0), 1.2)[..., None]
         a[s] = (z * (1 - m) + cv2.GaussianBlur(o, (0, 0), n / 5) * m).astype('uint8')
     return Image.fromarray(a)
+
+
+def sign(im, p):
+    """Имя магазина на пустой бирке: "sign": [[x, y центра, ширина, наклон в градусах]]. Берет шрифт заголовков сайта."""
+    for x, y, w, turn in p.get('sign', []):
+        from fontTools.ttLib import TTFont
+        name = re.search(r"title: '([^']+?) - ", open(os.path.join(ROOT, 'sites', sys.argv[1], 'site.js')).read())[1]
+        f = TTFont(os.path.join(ROOT, 'sites', sys.argv[1], 'fonts', 'display.woff2')); f.flavor = None; t = io.BytesIO(); f.save(t); t.seek(0)
+        font = ImageFont.truetype(t, 200); b = font.getbbox(name); pic = Image.new('L', (b[2] - b[0] + 40, b[3] - b[1] + 40), 0); ImageDraw.Draw(pic).text((20 - b[0], 20 - b[1]), name, 255, font)
+        w = round(w * im.width); pic = pic.resize((w, round(w * pic.height / pic.width)), Image.LANCZOS).rotate(turn, expand=True, resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(im.width / 2200)).point(lambda v: v * .8)
+        im = im.copy(); im.paste((38, 46, 44), (round(x * im.width - pic.width / 2), round(y * im.height - pic.height / 2)), pic)
+    return im
 
 
 def tensor(im):
@@ -301,7 +323,7 @@ def smooth_fill(a, boxes):
     return a
 
 
-def extend(a, l, r, how, m=None):
+def extend(a, l, r, how, m=None, feather=.28):
     """Продлевает фон в стороны, чтобы человеку хватило воздуха на широком экране."""
     if how == 'mirror':
         return cv2.copyMakeBorder(a, 0, 0, l, r, cv2.BORDER_REFLECT_101)
@@ -319,7 +341,7 @@ def extend(a, l, r, how, m=None):
         up = lambda z: cv2.resize(z[:, 1:-1] if min(L, R) > 1 else z, (w + l + r, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
         x = np.arange(w + l + r, dtype=np.float32); far = np.maximum(l - x, x - l - w).clip(0) / max(l, r, 1); far = np.clip(far * 1.6, 0, 1)[None, :, None]
         o = up(b1) * (1 - far) + up(b2) * far + np.random.default_rng(4).normal(0, 1.6, (h, w + l + r, 1))
-        e = w * .28; t = np.minimum(np.where(l, (x - l) / e, 1), np.where(r, (l + w - x) / e, 1)).clip(0, 1); t = (t * t * (3 - 2 * t))[None, :, None]
+        e = w * feather; t = np.minimum(np.where(l, (x - l) / e, 1), np.where(r, (l + w - x) / e, 1)).clip(0, 1); t = (t * t * (3 - 2 * t))[None, :, None]
         base = np.zeros_like(o); base[:, l:l + w] = a; keep = np.zeros((h, w + l + r, 1), np.float32); keep[:, l:l + w, 0] = m / 255.
         t = np.maximum(t, keep); return np.clip(base * t + o * (1 - t), 0, 255).astype('uint8')
     if how == 'dark':
@@ -367,7 +389,7 @@ def scene(im, path, p):
         a = np.ascontiguousarray(T(extend(np.ascontiguousarray(T(a)), u, 0, p.get('fill', 'edge'), np.ascontiguousarray(T(m))))); m, sk = (cv2.copyMakeBorder(z, u, 0, 0, 0, cv2.BORDER_CONSTANT) for z in (m, sk))
     W = a.shape[1]; l, r = (round(v * W) for v in p.get('pad', [0, 0]))
     if l or r:
-        a = extend(a, l, r, p.get('fill', 'edge'), m); m, sk = (cv2.copyMakeBorder(z, 0, 0, l, r, cv2.BORDER_CONSTANT) for z in (m, sk))
+        a = extend(a, l, r, p.get('fill', 'edge'), m, p.get('feather', .28)); m, sk = (cv2.copyMakeBorder(z, 0, 0, l, r, cv2.BORDER_CONSTANT) for z in (m, sk))
     h, w = m.shape
     soft = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), 'uint8'), iterations=max(1, w // 220)), (0, 0), w / 60) / 255.
     if p.get('dim'):  # слабый фон в тень: вещь остается своего цвета
@@ -453,7 +475,7 @@ def main():
         if p['src'].startswith('pexels:') and 'from' not in p:  # вещь в кадре мелкая: берем исходник крупнее, чтобы хватило на большой экран
             c = fr['d']; w = (c['crop'][2] - c['crop'][0]) * im.width * (1 + sum(c['pad']))
             if w < 1700:
-                p = {**p, 'from': round(min(4600, 2200 * 1900 / w))}; im, path = source(p['src'], p['from']); im = unbrand(im, p.get('unbrand', [])); q, fr = frames(im, path, p)
+                p = {**p, 'from': round(min(4600, 2200 * 1900 / w))}; im, path = source(p['src'], p['from']); im = sign(unbrand(im, p.get('unbrand', []), path), p); q, fr = frames(im, path, p)
         for k, f in fr.items():
             conf2 = {**q, **f, 'mode': 'scene'}; n = f'{name}-{k}'
             if k == 't':
@@ -476,7 +498,7 @@ def main():
                 os.remove(os.path.join(out, f))
         im, path = source(p['src'], p.get('from', 2200))
         if p.get('unbrand'):
-            im = unbrand(im, p['unbrand'])
+            im = sign(unbrand(im, p['unbrand'], path), p)
         if p.get('clean') and p.get('mode', 'photo') == 'photo':
             im = Image.fromarray(smooth_fill(np.asarray(im).copy(), p['clean']))
         if p.get('mode') == 'hero':

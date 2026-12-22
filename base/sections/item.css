@@ -32,3 +32,4 @@
 @media (max-width:899px){.gr.fit:not(.full){background:var(--pale)}}
 .sp div{grid-template-columns:minmax(0,6.4em) minmax(0,1fr)}.sp dd{overflow-wrap:break-word}@media (min-width:900px) and (max-width:1279px){.opt .even button{font-size:var(--t2)}}
 @media (min-width:900px) and (max-width:1439px){.buy .btn{padding:8px 12px;font-size:var(--t3)}}
+.hint.done{color:var(--ink);font-weight:650;font-size:var(--t2)}
