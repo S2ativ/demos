@@ -1,0 +1,3 @@
+import { esc, shot, mark } from '../ctx.js';
+/** Отзывы. reviews: { sample: true, from: 'Яндекс Карты', link, list: [{ text, name, what, photo }] }. Нет данных - секции нет. Придуманные отзывы помечаются. */
+export const view = (ctx, o) => { const r = ctx.cfg.reviews; return r?.list?.length ? `<section class="revs" id="${o.id || 'reviews'}"><h2>${esc(o.title || ctx.T.reviews)}</h2>${mark(r.sample, ctx)}<ul class="rail">${r.list.map(x => `<li>${x.photo ? `<span class="shot">${shot(ctx, x.photo, '', { sizes: '320px' })}</span>` : ''}<blockquote>${esc(x.text)}</blockquote><p>${esc(x.name)}${x.what ? `<small>${esc(x.what)}</small>` : ''}</p></li>`).join('')}</ul>${r.link ? `<a class="lnk" href="${esc(r.link)}" rel="noopener">${esc(r.from)}</a>` : ''}</section>` : ''; };

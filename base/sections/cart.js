@@ -1,0 +1,40 @@
+import { esc, raw, I, money, shot, head, empty, field, person, sendRow, sentView } from '../ctx.js';
+import { dialog } from '../page.js';
+import { $, $$, layers, morph, toast } from '../core/ui.js';
+import { bindForm } from '../core/forms.js';
+import { orderText } from '../core/messages.js';
+/** Корзина и форма заказа. orderFields: [{ name, label, hint, area }] - свои поля сайта, попадают в текст заказа. */
+export const dialogs = ctx => dialog('cart', 'side', ctx.T.cart);
+const lines = (ls, ctx) => ls.map(l => `<li class="ln"><a class="shot" href="#${raw(l.item.id)}" data-act="open" data-id="${raw(l.item.id)}">${shot(ctx, l.item.photos?.[0], l.item.name, { sizes: '96px' })}</a><div><b>${esc(l.item.name)}</b><small>${esc(l.label)}</small><span class="price">${money(l.cost)}</span></div>
+<div class="qty"><button data-act="qty" data-k="${raw(l.key)}" data-q="${l.qty - 1}" aria-label="${l.qty > 1 ? 'Меньше' : 'Убрать'}">${l.qty > 1 ? I.minus : I.close}</button><span aria-label="Количество">${l.qty}</span><button data-act="qty" data-k="${raw(l.key)}" data-q="${l.qty + 1}" aria-label="Больше"${l.qty >= l.max ? ' disabled' : ''}>${I.plus}</button></div></li>`).join('');
+const cost = (p, T) => p == null ? T.byDeal : p ? money(p) : T.free;
+const sum = (t, T) => `${t.promos.map(p => `<div class="promo${p.done ? ' done' : ''}"><span>${esc(p.label)}</span><small>${p.done ? esc(T.promoDone) : esc(p.hint)}</small><i><b style="transform:scaleX(${p.share.toFixed(3)})"></b></i></div>`).join('')}
+<dl class="sum"><div><dt>${esc(T.goods)}</dt><dd>${money(t.goods)}</dd></div>${t.discount ? `<div class="red"><dt>${esc(T.discount)}</dt><dd>−${money(t.discount)}</dd></div>` : ''}${t.way ? `<div class="wayc"><dt>${esc(t.way.label)}</dt><dd>${cost(t.delivery, T)}</dd></div>` : ''}<div class="tot"><dt>${esc(T.total)}</dt><dd>${money(t.total)}</dd></div></dl>`;
+
+export function acts(app) {
+  const { ctx, cfg, cart } = app, { T } = ctx, ways = cfg.delivery || []; let way = ways[0]?.id, form = {}, sent = null;
+  const now = () => ways.find(d => d.id === way), ship = id => cost(cart.totals(id).delivery, T);           // цена доставки сразу с учетом акций
+  function draw() {
+    const d = $('#cart'), y = d.scrollTop, ls = cart.lines();
+    if (sent) { d.innerHTML = head(T.sent, ctx) + sentView({ ...sent, finish: T.finish }, ctx); return; }
+    if (!ls.length) { d.innerHTML = head(T.cart, ctx) + empty(T.cartEmpty, T.cartEmptyText, ctx); return; }
+    d.innerHTML = head(T.cart, ctx) + `<ul class="lns" id="lns">${lines(ls, ctx)}</ul><form id="order" class="frm">
+${ways.length ? `<fieldset class="ways"><legend>${esc(T.how)}</legend>${ways.map(x => `<label><input type="radio" name="way" value="${x.id}"${x.id === way ? ' checked' : ''}><span><b>${esc(x.label)}</b><small>${esc(x.text || x.time)}</small></span><em data-way="${x.id}">${ship(x.id)}</em></label>`).join('')}</fieldset>` : ''}
+${(cfg.orderFields || []).map(f => field(f.name, f.label, { attrs: `placeholder="${raw(f.hint || '')}" maxlength="${f.max || 300}"`, area: f.area })).join('')}${ctx.add('order')}
+${person(ctx)}<div id="addrBox"${now()?.address ? '' : ' hidden'}>${field('address', T.address, { rule: 'address', attrs: `autocomplete="street-address" placeholder="${raw(T.addressHint)}"` })}</div>${field('comment', T.comment, { attrs: `placeholder="${raw(T.commentHint)}"` })}
+<div id="sum">${sum(cart.totals(way), T)}</div>${sendRow(ctx)}</form>`;
+    d.scrollTop = y; const f = $('#order');
+    for (const [k, v] of Object.entries(form)) if (f.elements[k]) f.elements[k].value = v;
+    f.addEventListener('input', e => { if (e.target.name === 'way') { way = e.target.value; $('#addrBox').hidden = !now()?.address; $('#sum').innerHTML = sum(cart.totals(way), T); } else form[e.target.name] = e.target.value; });
+    bindForm(f, (data, c) => {
+      if (!now()?.address) delete data.address;
+      sent = app.send(orderText({ lines: cart.lines(), totals: cart.totals(way), data, extra: (cfg.orderFields || []).map(x => [x.label, data[x.name]]), hello: T.helloOrder }), c); app.onFinish = () => { cart.clear(); toast(T.bye); };
+      morph(() => { draw(); $('#cart').scrollTop = 0; }); $('#cart [data-act="close"]')?.focus();
+    });
+  }
+  const refresh = () => { const ls = cart.lines(); if (!ls.length || !$('#lns')) return draw(); $('#lns').innerHTML = lines(ls, ctx); $('#sum').innerHTML = sum(cart.totals(way), T); for (const e of $$('[data-way]')) e.textContent = ship(e.dataset.way); }; // список и суммы, ввод в форме не сбивается
+  return {
+    cart: () => { draw(); layers.open($('#cart'), { onClose: () => { sent = null; } }); },
+    qty: el => { const k = el.dataset.k; cart.setQty(k, +el.dataset.q); refresh(); $$('#lns [data-act="qty"]').find(b => b.dataset.k === k && !b.disabled)?.focus({ preventScroll: true }); }
+  };
+}

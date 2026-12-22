@@ -4,10 +4,10 @@ import { clamp, esc } from './util.js';
  * Просмотр фото на весь экран: листание, увеличение двумя пальцами, двойным касанием, колесом и щелчком.
  * openViewer(dialog, { srcs: [{ src, w, h, alt }], at: 0, icons, onMove(i) }). Закрывается кнопкой, Escape, "Назад" и смахиванием вниз.
  */
-export function openViewer(d, { srcs, at = 0, icons = {}, onMove, label = 'Фото' }) {
+export function openViewer(d, { srcs, at = 0, icons = {}, onMove, label = 'Фото', words = {} }) {
   const n = srcs.length; let i = clamp(at, 0, n - 1), z = 1, x = 0, y = 0, off = 0, drop = 0;
   d.innerHTML = `<div class="vw" data-vw><div class="vwt">${srcs.map((s, k) => `<figure><img ${k === i ? '' : 'data-'}src="${esc(s.src)}" width="${s.w || ''}" height="${s.h || ''}" alt="${esc(s.alt || '')}" draggable="false"></figure>`).join('')}</div></div>
-<p class="vwn" role="status" aria-label="${esc(label)}"></p>${n > 1 ? `<button class="vwb l" data-step="-1" aria-label="Предыдущее фото">${icons.left || '‹'}</button><button class="vwb r" data-step="1" aria-label="Следующее фото">${icons.right || '›'}</button>` : ''}<button class="vwx" data-shut aria-label="Закрыть фото">${icons.close || '×'}</button>`;
+<p class="vwn" role="status" aria-label="${esc(label)}"></p>${n > 1 ? `<button class="vwb l" data-step="-1" aria-label="${words.prev || 'Предыдущее фото'}">${icons.left || '‹'}</button><button class="vwb r" data-step="1" aria-label="${words.next || 'Следующее фото'}">${icons.right || '›'}</button>` : ''}<button class="vwx" data-shut aria-label="${words.closePhoto || 'Закрыть фото'}">${icons.close || '×'}</button>`;
   const box = $('[data-vw]', d), track = $('.vwt', d), figs = $$('figure', d), img = () => $('img', figs[i]);
   const load = k => { const m = figs[k] && $('img', figs[k]); if (m?.dataset.src) { m.src = m.dataset.src; delete m.dataset.src; } };
   const W = () => box.clientWidth, H = () => box.clientHeight;

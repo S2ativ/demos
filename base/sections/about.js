@@ -1,0 +1,3 @@
+import { esc, shot, mark } from '../ctx.js';
+/** О магазине. about: { photo, title, text, owner, facts: [['Работаем', 'с 2015 года']], sample: true }. Нет данных - секции нет. */
+export const view = (ctx, o) => { const a = ctx.cfg.about; return a ? `<section class="about" id="${o.id || 'about'}"><div class="shot">${shot(ctx, a.photo, a.title || ctx.T.about, { sizes: '(min-width:900px) 50vw, 100vw' })}</div><div class="abt"><h2>${esc(a.title || ctx.T.about)}</h2>${mark(a.sample, ctx)}<p>${esc(a.text)}</p>${a.owner ? `<p class="own">${esc(a.owner)}</p>` : ''}${a.facts ? `<dl>${a.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div></section>` : ''; };

@@ -1,0 +1,3 @@
+.picks{padding-top:var(--sec)}.picks h2{padding:0 var(--g) 18px}.picks li{width:68vw;max-width:340px}.picks li button:not(.lnk){display:block;width:100%;text-align:left}.picks .shot img{aspect-ratio:4/5;object-fit:cover}.wt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 4px 0}.wt strong{font:var(--wd) var(--t4)/1.05 D,R}.wt .go{flex:none}.wt .go svg{align-self:center}
+@media (min-width:900px){.picks h2{padding-bottom:30px}.picks li{flex:1 1 0;width:auto;max-width:none;min-width:300px}.picks .shot img{max-height:calc(100vh - 210px);transition:transform .8s var(--ease)}.wt strong{font-size:var(--t5)}}
+@media (min-width:900px) and (hover:hover){.picks button:hover img{transform:scale(1.03)}}

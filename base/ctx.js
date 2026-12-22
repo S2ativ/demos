@@ -1,0 +1,44 @@
+import { esc as raw, tidy, money, plural } from './core/util.js';
+import { hasFrom, inStock, priceRange } from './core/variants.js';
+import { picture } from './core/ui.js';
+import { names } from './core/messenger.js';
+import { texts } from './texts.js';
+import { I } from './icons.js';
+/**
+ * Общее для сборки страницы и для браузера: настройки, слова, фото, дополнения.
+ * Дополнение (base/addons/* или своя идея сайта idea.js) - объект с любыми из функций:
+ *   card(it, ctx) - строка в карточке каталога;  item(it, ctx) - блок в карточке товара;  note(it, ctx) - подпись в избранном;
+ *   view(ctx, o) - секция на странице { s: 'idea' };  acts(app) - действия по нажатию;  init(app) - запуск в браузере.
+ */
+export { I, raw, money, names, inStock };
+export const esc = s => tidy(raw(s));
+
+export function makeCtx({ config, items, photos, addons = [] }) {
+  const T = { ...texts, ...config.texts }, cfg = { goal: 'cart', what: ['товар', 'товара', 'товаров'], channels: ['whatsapp', 'telegram'], contacts: {}, sections: [], fields: {}, facts: [], ...config };
+  const ctx = {
+    cfg, items, photos, T, addons, scene: null, favs: [], q: '',
+    t: (k, v = {}) => String(T[k] ?? '').replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''),
+    n: n => plural(n, ...cfg.what),
+    add: (hook, ...a) => addons.map(x => x[hook]?.(...a, ctx) || '').join('')
+  };
+  return ctx;
+}
+
+export const price = (it, ctx) => { const r = priceRange(it); return r ? `<span class="price${it.old ? ' sale' : ''}">${hasFrom(it) || it.from ? ctx.T.from + ' ' : ''}${money(r[0])}</span>${it.old ? ` <s>${money(it.old)}</s>` : ''}` : `<span class="price ask">${esc(ctx.T.noPrice)}</span>`; };
+
+/** Фото или, если его нет, спокойная карточка с названием. Пустых рамок не бывает. */
+export const shot = (ctx, name, title, o = {}) => name && (ctx.photos[name] || /^(https?:|data:|\/)/.test(name)) ? picture(ctx.photos, name, { alt: title, ...o }) : nophoto(title, ctx);
+export const nophoto = (title, ctx) => `<span class="nop"><b aria-hidden="true">${esc(title)}</b><small>${esc(ctx.T.noPhoto)}</small></span>`;
+
+export const favBtn = (it, on, ctx) => `<button class="fav" data-act="fav" data-id="${raw(it.id)}" aria-pressed="${!!on}" aria-label="${esc(ctx.T.toFav)}: ${esc(it.name)}">${I.heart}</button>`;
+export const head = (title, ctx) => `<div class="sh"><h2>${esc(title)}</h2><button data-act="close" aria-label="${esc(ctx.T.close)}">${I.close}</button></div>`;
+export const empty = (title, text, ctx) => `<div class="void"><h3>${esc(title)}</h3><p>${esc(text)}</p><button class="btn" data-act="toCatalog">${esc(ctx.T.toCatalog)}</button></div>`;
+
+/* ---- форма ---- */
+export const field = (n, label, { rule, attrs = '', pre = 'f', area } = {}) => { const id = `${pre}-${n}`, a = `id="${id}" name="${n}" ${rule ? `data-rule="${rule}" aria-describedby="${id}-err"` : ''} ${attrs}`; return `<p class="fl"><label for="${id}">${esc(label)}</label>${area ? `<textarea ${a} rows="3"></textarea>` : `<input ${a}>`}<span class="er" id="${id}-err" role="alert"></span></p>`; };
+export const person = (ctx, pre) => field('name', ctx.T.name, { rule: 'name', attrs: 'autocomplete="name"', pre }) + field('phone', ctx.T.phone, { rule: 'phone', attrs: 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"', pre });
+export const sendRow = ctx => `<div class="send">${ctx.cfg.channels.map((c, i) => `<button class="btn${i ? ' line' : ''}" type="submit" value="${c}">${i ? names[c] : ctx.t('send', { to: names[c] })}</button>`).join('')}</div><p class="small">${esc(ctx.T.consent).replace('{link}', `<button type="button" data-act="privacy">${esc(ctx.T.consentLink)}</button>`)}</p>`;
+/** После отправки видно, что именно получит магазин */
+export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t('sentText', { to: names[c] }))}</p><div class="bub">${esc(text).replace(/\n/g, '<br>')}</div>
+<button class="btn" data-act="again" data-c="${c}">${ctx.t('again', { to: names[c] })}</button><button class="btn line" data-act="copy">${I.copy}<span>${esc(ctx.T.copy)}</span></button><p class="small">${esc(ctx.T.sentNote)}</p><button class="lnk" data-act="finish">${esc(finish || ctx.T.done)}</button></div>`;
+export const mark = (sample, ctx) => sample && ctx.cfg.demo ? `<p class="mark">${esc(ctx.T.sample)}</p>` : '';
