@@ -7,6 +7,8 @@ import { calm } from './ui.js';
  *   a - сцена слева от линии, b - справа, x - линия в долях ширины (0..1).
  *   scenes: [{ photo, snow, rain, fog, veil, sun, pane, lamp }] все 0..1. pane - свет из окна медленно идет по стене и предмету, lamp - круг лампы в темноте.
  *   wide - когда брать широкий кадр, aim - где по ширине стоит предмет, wake - сцена загорается из полутьмы за 3 секунды. Где в кадре предмет, записал photo.py
+ * Светлое не пересвечивается: чем ярче точка снимка, тем меньше света ей добавляется (lit).
+ * Рельеф гаснет у самого края вещи (rim): иначе по краю идет темная или светлая обводка.
  * Нет WebGL или просят меньше движения: те же кадры обычными картинками, линия работает.
  */
 const FS = `precision highp float;
@@ -16,18 +18,20 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float flakes(vec2 u,float s,float v,float r,float k,float amt){
   u*=s;u.y-=t*v;u.x+=sin(t*.35+k*2.+u.y*.55)*.35+t*.12*v;vec2 c=floor(u),f=fract(u)-.5;float a=h(c+k*17.);if(a>amt)return 0.;
   vec2 o=vec2(h(c+k*31.),h(c+k*57.))-.5;f-=o*.6;float q=r*(.5+a/amt*.6);return smoothstep(q,q*.25,length(f))*(.45+.55*h(c+k));}
-float drops(vec2 u,float s,float v,float k,float amt){u=vec2(u.x*s+u.y*s*.09,u.y*s*.12-t*v);vec2 c=floor(u),f=fract(u);float a=h(c+k*13.);if(a>amt)return 0.;float o=.15+.7*h(c+k*7.);return smoothstep(.055,.0,abs(f.x-o))*smoothstep(0.,.25,f.y)*smoothstep(.8,.3,f.y);}
+float drops(vec2 u,float s,float v,float k,float amt){u=vec2(u.x*s+u.y*s*.09,u.y*s*.12-t*v);u.y+=h(vec2(floor(u.x),k*3.+1.))*9.;vec2 c=floor(u),f=fract(u);float a=h(c+k*13.);if(a>amt)return 0.;float o=.15+.7*h(c+k*7.);return smoothstep(.055,.0,abs(f.x-o))*smoothstep(0.,.25,f.y)*smoothstep(.8,.3,f.y);}
+vec3 lit(vec3 o,vec3 g){float m=max(o.r,max(o.g,o.b));return o*(1.+(g-1.)*mix(vec3(1.),vec3(smoothstep(.98,.5,m)),step(vec3(1.),g)));}
 vec3 scene(sampler2D p,sampler2D m,vec2 u,vec4 c,vec4 w,vec2 vs){
   float asp=R.x/R.y;vec2 q=u*c.xy+c.zw;float d=texture2D(m,q).g;q-=P*(d-.3)*c.xy;
   vec3 k=texture2D(m,q).rgb,o=texture2D(p,q).rgb;float it=smoothstep(.62,.95,k.r);k.r=smoothstep(.06,.46,k.r);vec2 e=vec2(1.6/900.,0.),y=vec2(0.,1.6/700.);
-  vec2 g=vec2(texture2D(m,q+e).b-texture2D(m,q-e).b,texture2D(m,q+y).b-texture2D(m,q-y).b)*2.6+vec2(texture2D(m,q+e*7.).g-texture2D(m,q-e*7.).g,texture2D(m,q+y*7.).g-texture2D(m,q-y*7.).g)*1.1;
+  vec3 a1=texture2D(m,q+e*7.).rgb,a2=texture2D(m,q-e*7.).rgb,a3=texture2D(m,q+y*7.).rgb,a4=texture2D(m,q-y*7.).rgb;float rim=smoothstep(.7,1.,min(min(a1.r,a2.r),min(a3.r,a4.r)));
+  vec2 g=vec2(texture2D(m,q+e).b-texture2D(m,q-e).b,texture2D(m,q+y).b-texture2D(m,q-y).b)*2.6+vec2(a1.g-a2.g,a3.g-a4.g)*1.1;
   vec3 N=normalize(vec3(-g,1.)),D=normalize(vec3((L.x-u.x)*asp*1.5,(L.y-u.y)*1.5,.5));
-  float r=distance(u*vec2(asp,1.),L*vec2(asp,1.)),f=exp(-r*r*(asp>1.?2.6:3.6)),rel=dot(N,D)-D.z;
+  float r=distance(u*vec2(asp,1.),L*vec2(asp,1.)),f=exp(-r*r*(asp>1.?2.6:3.6)),rel=(dot(N,D)-D.z)*rim;
   vec3 warm=mix(vec3(1.),vec3(1.03,1.,.945),vs.y);
-  o*=mix(vec3(1.),(1.+rel*.9*f*warm)*mix(vec3(1.),warm,f)*(1.+(f-.4)*.26*(.5+vs.y)),it);
+  o=lit(o,mix(vec3(1.),(1.+rel*.9*f*warm)*mix(vec3(1.),warm,f)*(1.+(f-.4)*.26*(.5+vs.y)),it));
   vec2 s=vec2(u.x*asp,u.y);
   if(w.w>0.){float z=t*.018,co=.94,si=.34;vec2 j=vec2(s.x*co+s.y*si-L.x*.22-z*.2,s.y*co-s.x*si*.55+L.y*.12);j.x-=(d-.3)*.1;vec2 q2=vec2(j.x*1.15,j.y*1.5),c2=abs(fract(q2)-.5);float b=.035+.03*n(s*3.);
-    float win=smoothstep(.47,.47-b*2.,c2.x)*smoothstep(.46,.46-b*2.,c2.y);win*=.82+.36*n(s*4.+vec2(t*.22,t*.09))*n(s*9.-vec2(t*.3,0.));o*=mix(vec3(1.),mix(vec3(.74,.77,.84),vec3(1.2,1.13,1.),win),w.w);}
+    float win=smoothstep(.47,.47-b*2.,c2.x)*smoothstep(.46,.46-b*2.,c2.y);win*=.82+.36*n(s*4.+vec2(t*.22,t*.09))*n(s*9.-vec2(t*.3,0.));o=lit(o,mix(vec3(1.),mix(mix(vec3(.74,.77,.84),vec3(.9,.91,.94),k.r),vec3(1.2,1.13,1.),win),w.w));}
   if(w.w<0.){vec2 l2=(u-L)*vec2(asp,1.);float z=exp(-dot(l2,l2)*(asp>1.?2.4:4.2));o*=mix(vec3(1.),mix(vec3(.36,.34,.35),vec3(1.32,1.2,1.02),z),-w.w);}
   if(w.z>0.){float z=n(s*2.2+vec2(t*.05,-t*.015))*.6+n(s*5.+vec2(-t*.07,t*.02))*.4;o=mix(o,T,w.z*z*(1.-k.r*.85)*smoothstep(0.,.5,u.y)*.75);}
   if(vs.x>0.){float z=max(smoothstep(.5,.02,u.x)*step(1.,asp),smoothstep(.2,0.,u.y)*.8)*vs.x;o=mix(o,T,z*(1.-k.r));}
@@ -38,12 +42,12 @@ vec3 scene(sampler2D p,sampler2D m,vec2 u,vec4 c,vec4 w,vec2 vs){
 void main(){vec2 u=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y);float dx=(u.x-X)*R.x/R.y,near=exp(-abs(dx)*26.);bool on=X>.0005&&X<.9995;
   vec2 v=u;if(on)v.x+=sign(dx)*near*.012;vec3 o=u.x<X?scene(pa,ma,v,ca,wa,va):scene(pb,mb,v,cb,wb,vb);
   if(on){o+=near*near*.13*vec3(1.,.97,.9);}
-  o*=1.+G;o+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(o,1.);}`;
+  o=lit(o,vec3(1.+G));o+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(o,1.);}`;
 
 /** Когда брать широкий кадр. Так же написано в <picture> первого экрана. */
 export const WIDE = {
   full: '(min-width:1200px), (min-width:700px) and (max-width:899px), (max-height:500px) and (orientation:landscape)',
-  split: '(min-width:700px) and (max-width:899px), (max-height:500px) and (orientation:landscape)',
+  split: '(min-width:700px), (max-height:500px) and (orientation:landscape)',
   poster: '(min-aspect-ratio:1/1)'
 };
 export function createScene({ stage, photos, scenes, tint = [.95, .96, .97], aim: put = .5, still, wide: media = WIDE.full, wake }) {

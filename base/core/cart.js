@@ -5,12 +5,14 @@ import { list, money } from './util.js';
 const keyOf = (id, sel) => id + (Object.keys(sel).length ? '|' + Object.keys(sel).sort().map(k => `${k}=${sel[k]}`).join('|') : '');
 
 /** Корзина хранит только id, выбор и количество. Цены всегда берутся из каталога заново. */
+/** «размер малый», но «XL» и «42» как есть */
+const low = s => /^[А-ЯЁ][а-яё]+$/.test(s) ? s.toLowerCase() : s;
 export function createCart({ store, catalog, fields, promos = [], delivery = [] }) {
   const rows = () => store.get().cart || [];
   const lines = () => rows().map(r => {
     const item = catalog().get(r.id); if (!item) return null;                 // позицию сняли с продажи
     const v = resolve(item, fields, r.sel); if (v.out || v.missing.length || v.price == null) return null;
-    const label = optionKeys(item, fields).map(k => r.sel[k] != null && `${fields[k].short || fields[k].label.toLowerCase()} ${show({ ...fields[k], kind: 'one' }, r.sel[k])}`).filter(Boolean).join(', ');
+    const label = optionKeys(item, fields).map(k => r.sel[k] != null && `${fields[k].short || fields[k].label.toLowerCase()} ${low(show({ ...fields[k], kind: 'one' }, r.sel[k]))}`).filter(Boolean).join(', ');
     const qty = v.left != null ? Math.min(r.qty, v.left) : r.qty;
     return { key: keyOf(r.id, r.sel), item, sel: r.sel, variant: v.variant, qty, max: v.left ?? 99, price: v.price, old: v.old, cost: v.price * qty, label };
   }).filter(Boolean);
@@ -59,7 +61,7 @@ export function applyPromo(p, lines, goods) {
   if (p.type === 'percent') { const done = goods >= p.from; return { done, share: Math.min(1, goods / p.from), discount: done ? Math.round(base * p.percent / 100) : 0, hint: done ? '' : `Еще ${money(p.from - goods)}` }; }
   if (p.type === 'nth') {
     const k = Math.floor(units.length / p.n), sum = units.slice(units.length - k).reduce((a, b) => a + b, 0);
-    return { done: k > 0, share: Math.min(1, units.length / p.n), discount: Math.round(sum * p.percent / 100), hint: k ? '' : `Добавьте еще ${p.n - units.length}` };
+    return { done: k > 0, share: Math.min(1, units.length / p.n), discount: Math.round(sum * p.percent / 100), hint: k ? '' : p.n - units.length === 1 ? 'Нужна еще одна вещь' : `Нужно еще ${p.n - units.length}` };
   }
   if (p.type === 'sets') {
     const st = p.sets.map(s => ({ ...s, have: lines.filter(l => Object.entries(s.where).every(([k, v]) => String(l.sel[k]) === String(v))).reduce((a, l) => a + l.qty, 0) }));

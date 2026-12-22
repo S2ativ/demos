@@ -1,15 +1,17 @@
-import { esc, raw, I } from '../ctx.js';
+import { esc, raw, I, longest } from '../ctx.js';
 import { $, $$, calm, picture } from '../core/ui.js';
 import { clamp } from '../core/util.js';
 import { createScene, WIDE } from '../core/scene.js';
 /**
  * Первый экран с живой сценой. Не знает, что показывает: погода, цвета, комплектации, до и после - это просто кадры.
  * kind: full - фото на весь экран, текст слева; split - текст и фото рядом, на телефоне текст сверху; poster - вещь в темноте или на своем фоне, снимок без края переходит в цвет сайта (theme.css: --stage).
+ * kind: idea - без сцены и света: первый экран рисует своя идея сайта (idea.js, функция hero). Для слабых фото: они стоят как есть, держат экран цвет, шрифт и польза. Главная кнопка внутри с id="heroGo".
  * control: scale - шкала с отметкой; names - названия; swatch - цвета; line - одна линия между двумя кадрами (до и после).
  * scenes: [{ photo, label, say, go, match, what, color, snow, rain, fog, sun, veil, pane, lamp }]
  *   label - подпись на кнопке, say - то же для чтения вслух, go - текст главной кнопки, match - что показать первым в каталоге { поле: значение }, what - как это назвать («на -8°»).
  */
 export function view(ctx, o) {
+  if (o.kind === 'idea') return `<section class="hero hero-idea" id="hero" data-kind="idea" data-ctl="idea" aria-label="${raw(ctx.cfg.h1)}">${ctx.add('hero', o)}</section>`;
   const { cfg, photos } = ctx, kind = o.kind || 'full', ctl = o.control || 'names', S = cfg.scenes, N = S.length, cur = cfg.start || 0, f = S[cur].photo, step = 8;
   const src = k => photos[k].sizes.map(x => `img/${k}-${x}.webp ${x}w`).join(', '), big = photos[f + '-d'], at = k => (photos[k].at || [.5, .5]).map(v => v * 100 + '%').join(' ');
   const btn = (s, i) => `<button data-act="scene" data-i="${i}" aria-pressed="${ctl !== 'line' && i === cur}" aria-label="${raw(s.say || s.label)}"${s.color ? ` style="--c:${s.color}"` : ''}>${ctl === 'scale' || o.thumbs ? picture(photos, s.photo + '-t', { sizes: '72px', eager: true }).replace(' fetchpriority="high"', '') : ''}${ctl === 'swatch' ? '<i></i>' : ''}<span>${esc(s.label)}</span></button>`;
@@ -17,7 +19,7 @@ export function view(ctx, o) {
   return `<section class="hero hero-${kind}${cfg.dark ? ' dark' : ''}" id="hero" data-kind="${kind}" data-ctl="${ctl}" aria-label="${raw(cfg.h1)}">
 <div class="stage" id="stage"><picture><source media="${WIDE[kind]}" srcset="${src(f + '-d')}" sizes="100vw"><img class="poster" src="img/${f}-m-${photos[f + '-m'].sizes[0]}.webp" srcset="${src(f + '-m')}" sizes="100vw" alt="${raw(cfg.alt)}" fetchpriority="high" width="${big.w}" height="${big.h}" style="object-position:${at(f + '-m')}"></picture>
 <div class="flat" aria-hidden="true"></div><canvas aria-hidden="true"></canvas><div class="edge" id="edge" aria-hidden="true"><i>${I.drag}</i></div></div>
-<div class="desk"><h1 style="--lw:${Math.max(...esc(cfg.h1).replace(/&nbsp;/g, '\u00a0').split(' ').map(w => w.length))}">${esc(cfg.h1)}</h1>${o.text ? `<p class="lead">${esc(o.text)}</p>` : ''}
+<div class="desk"><h1 style="--lw:${longest(cfg.h1)}">${esc(cfg.h1)}</h1>${o.text ? `<p class="lead">${esc(o.text)}</p>` : ''}
 <div class="act">${ctrl}<a class="btn" href="#catalog" data-act="heroGo" id="heroGo">${esc(S[cur].go || ctx.T.toCatalog)}</a></div>
 ${cfg.facts.length ? `<p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : ''}<p class="sr" role="status" id="heroSay"></p></div></section>`;
 }
@@ -28,6 +30,7 @@ export const acts = app => ({
 });
 
 export function init(app) {
+  if ($('#hero').dataset.kind === 'idea') { app.hero = { go() {}, stop() {}, now: {} }; return; }
   const { cfg, photos } = app.ctx, root = $('#hero'), stage = $('#stage'), ctl = $('#ctl'), edge = $('#edge'), S = cfg.scenes, N = S.length, kind = root.dataset.kind, scale = root.dataset.ctl === 'scale', line = root.dataset.ctl === 'line' && N === 2;
   const land = cfg.land ?? cfg.start ?? 0; let cur = calm() ? land : cfg.start || 0, raf = 0, busy = false, X0 = .5, turn = 0;   // turn: кто последний начал движение, тот и ведет линию
   const view = createScene({ stage, photos, scenes: S, tint: cfg.tint, wide: WIDE[kind], aim: kind === 'split' ? .5 : kind === 'poster' ? .72 : .66, wake: cfg.wake });

@@ -4,9 +4,9 @@ const sizes = (list, out = [], color) => list.map(size => ({ size, ...(color && 
 const w = ['40', '42', '44', '46', '48'], m = ['46', '48', '50', '52', '54'];
 
 export const items = [
-  { id: 'mayak', name: 'Дождевик «Маяк»', section: W, price: 8900, photos: ['mayak-1', 'mayak-2', 'mayak-3', 'mayak-4'], badge: 'Новое',
-    text: 'Швы проклеены, капюшон держится на ветру. Видно за квартал.',
-    fields: { type: 'Плащи', warm: [8, 20], weather: ['дождь', 'ветер'], cloth: 'Полиэстер с пропиткой', length: 'До середины бедра' }, variants: sizes(w, ['40'], 'Желтый') },
+  { id: 'mayak', name: 'Дождевик «Маяк»', section: W, price: 8900, photos: ['mayak-0', 'mayak-1', 'mayak-2', 'mayak-4'], badge: 'Новое',
+    text: 'Швы проклеены, капюшон держится на ветру. Яркий, вас видно на дороге.',
+    fields: { type: 'Плащи', warm: [8, 20], weather: ['дождь', 'ветер'], cloth: 'Полиэстер с пропиткой', length: 'До колена' }, variants: sizes(w, ['40'], 'Желтый') },
   { id: 'skvoznyak', name: 'Тренч «Сквозняк»', section: W, price: 16900, old: 19900, photos: ['trench-1', 'trench-2', 'trench-3', 'trench-4', 'trench-5'],
     text: 'Свободный, под него влезает толстый свитер. Пояс можно потерять, силуэт останется.',
     fields: { type: 'Плащи', warm: [5, 17], weather: ['ветер', 'дождь'], cloth: 'Плотный хлопок', length: 'До колена' }, variants: sizes(w, ['48'], 'Песочный') },
