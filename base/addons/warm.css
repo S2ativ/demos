@@ -1,0 +1,3 @@
+.warm{position:relative;height:4px;background:#d5d9dc;align-self:center}.warm i{position:absolute;inset:0;background:var(--ink)}.warm b{position:absolute;top:-5px;width:4px;height:14px;margin-left:-2px;background:var(--accent)}
+.warmt{font:700 var(--t3)/1 D;display:flex;justify-content:space-between}.warmt u{display:none}
+.wv{background:var(--pale);padding:18px 14px 14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.wv .warmt{gap:8px}.wv .warmt u{display:block;width:12px;height:2px;background:currentColor;align-self:center}.wv p{grid-column:1/-1;font-weight:600}

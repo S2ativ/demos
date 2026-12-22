@@ -1,11 +1,12 @@
 import { calm } from './ui.js';
 /**
- * Живая сцена из обычных фото: свет ходит по складкам, снег и дождь идут за человеком и перед ним, планы чуть расходятся.
- * Кадры готовит base/tools/photo.py (mode: scene): <имя>-d для компьютера, <имя>-m для телефона, рядом карта глубины.
+ * Живая сцена из обычных фото: свет ходит по складкам, снег и дождь идут за предметом и перед ним, планы чуть расходятся.
+ * Кадры готовит base/tools/photo.py (mode: hero): <имя>-d для компьютера, <имя>-m для телефона, рядом карта глубины.
  *
- * createScene({ stage, photos, scenes, view }) -> { set({ a, b, x }), light(x, y), need(i), ready }
+ * createScene({ stage, photos, scenes, wide, aim, wake }) -> { set({ a, b, x }), light(x, y), need(i), ready }
  *   a - сцена слева от линии, b - справа, x - линия в долях ширины (0..1).
- *   scenes: [{ photo: 's15', snow: 0..1, rain: 0..1, fog: 0..1, veil: 0..1, sun: 0..1, }] - где в кадре вещь, записал photo.py
+ *   scenes: [{ photo, snow, rain, fog, veil, sun, pane, lamp }] все 0..1. pane - свет из окна медленно идет по стене и предмету, lamp - круг лампы в темноте.
+ *   wide - когда брать широкий кадр, aim - где по ширине стоит предмет, wake - сцена загорается из полутьмы за 3 секунды. Где в кадре предмет, записал photo.py
  * Нет WebGL или просят меньше движения: те же кадры обычными картинками, линия работает.
  */
 const FS = `precision highp float;
@@ -25,6 +26,9 @@ vec3 scene(sampler2D p,sampler2D m,vec2 u,vec4 c,vec4 w,vec2 vs){
   vec3 warm=mix(vec3(1.),vec3(1.03,1.,.945),vs.y);
   o*=mix(vec3(1.),(1.+rel*.9*f*warm)*mix(vec3(1.),warm,f)*(1.+(f-.4)*.26*(.5+vs.y)),it);
   vec2 s=vec2(u.x*asp,u.y);
+  if(w.w>0.){float z=t*.018,co=.94,si=.34;vec2 j=vec2(s.x*co+s.y*si-L.x*.22-z*.2,s.y*co-s.x*si*.55+L.y*.12);j.x-=(d-.3)*.1;vec2 q2=vec2(j.x*1.15,j.y*1.5),c2=abs(fract(q2)-.5);float b=.035+.03*n(s*3.);
+    float win=smoothstep(.47,.47-b*2.,c2.x)*smoothstep(.46,.46-b*2.,c2.y);win*=.82+.36*n(s*4.+vec2(t*.22,t*.09))*n(s*9.-vec2(t*.3,0.));o*=mix(vec3(1.),mix(vec3(.74,.77,.84),vec3(1.2,1.13,1.),win),w.w);}
+  if(w.w<0.){vec2 l2=(u-L)*vec2(asp,1.);float z=exp(-dot(l2,l2)*(asp>1.?2.4:4.2));o*=mix(vec3(1.),mix(vec3(.36,.34,.35),vec3(1.32,1.2,1.02),z),-w.w);}
   if(w.z>0.){float z=n(s*2.2+vec2(t*.05,-t*.015))*.6+n(s*5.+vec2(-t*.07,t*.02))*.4;o=mix(o,T,w.z*z*(1.-k.r*.85)*smoothstep(0.,.5,u.y)*.75);}
   if(vs.x>0.){float z=max(smoothstep(.5,.02,u.x)*step(1.,asp),smoothstep(.2,0.,u.y)*.8)*vs.x;o=mix(o,T,z*(1.-k.r));}
   if(w.x>0.){float b=flakes(s,26.,.9,.16,1.,.5*w.x)+flakes(s,17.,1.1,.17,2.,.45*w.x);o=mix(o,vec3(1.),min(b,1.)*(1.-k.r)*.85);
@@ -37,9 +41,13 @@ void main(){vec2 u=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y);float dx=(u.x-
   o*=1.+G;o+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(o,1.);}`;
 
 /** Когда брать широкий кадр. Так же написано в <picture> первого экрана. */
-export const WIDE = '(min-width:1200px), (min-width:700px) and (max-width:899px), (max-height:500px) and (orientation:landscape)';
-export function createScene({ stage, photos, scenes, tint = [.95, .96, .97], aim: put = .5, still }) {
-  const N = scenes.length, wide = matchMedia(WIDE), key = i => `${scenes[i].photo}-${wide.matches ? 'd' : 'm'}`;
+export const WIDE = {
+  full: '(min-width:1200px), (min-width:700px) and (max-width:899px), (max-height:500px) and (orientation:landscape)',
+  split: '(min-width:700px) and (max-width:899px), (max-height:500px) and (orientation:landscape)',
+  poster: '(min-aspect-ratio:1/1)'
+};
+export function createScene({ stage, photos, scenes, tint = [.95, .96, .97], aim: put = .5, still, wide: media = WIDE.full, wake }) {
+  const N = scenes.length, wide = matchMedia(media), key = i => `${scenes[i].photo}-${wide.matches ? 'd' : 'm'}`;
   const st = { a: 0, b: 0, x: 1 }, box = stage.querySelector('.flat'), cv = stage.querySelector('canvas');
   const url = (i, w) => { const p = photos[key(i)], s = p.sizes; return `img/${key(i)}-${s.find(v => v >= w) || s.at(-1)}.webp`; };
   const px = () => stage.clientWidth * Math.min(devicePixelRatio || 1, 2) * (wide.matches ? 1 : 1.05);
@@ -80,8 +88,9 @@ export function createScene({ stage, photos, scenes, tint = [.95, .96, .97], aim
     return tex.get(k).p;
   }
   /** Кадр заполняет экран так, чтобы вещь стояла на месте put по ширине, а не там, куда попадет */
-  const cover = (e, at = [.5, .5]) => { const s = Math.max(cv.width / e.w, cv.height / e.h) * 1.025, w = cv.width / (e.w * s), h = cv.height / (e.h * s), c = (v, m) => Math.min(m, Math.max(0, v)); return [w, h, c(at[0] - w * (cv.width / cv.height > 1.2 && innerWidth >= 1200 ? put : .5), 1 - w), (1 - h) * .25]; };
+  const cover = (e, at = [.5, .5]) => { const s = Math.max(cv.width / e.w, cv.height / e.h) * 1.025, w = cv.width / (e.w * s), h = cv.height / (e.h * s), c = (v, m) => Math.min(m, Math.max(0, v)); return [w, h, c(at[0] - w * (side() ? put : .5), 1 - w), (1 - h) * .25]; };
 
+  const side = () => cv.width / cv.height > (innerWidth < 900 ? 1.5 : 1.2);                 // вещь сбоку от текста, а не над ним
   let q = 1, slow = 0, seen = true, last = 0, born = 0, L = [.15, .3], P = [0, 0];
   const size = () => { const r = Math.min(devicePixelRatio || 1, wide.matches ? 1.5 : 2) * q, w = Math.round(stage.clientWidth * r), h = Math.round(stage.clientHeight * r); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } };
   function frame(now) {
@@ -91,13 +100,13 @@ export function createScene({ stage, photos, scenes, tint = [.95, .96, .97], aim
     const dt = last ? now - last : 16; last = now; born ||= now; const a = (now - born) / 1000;
     if (a > 1 && q > .7 && !stage.dataset.sharp) { slow = dt > 30 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24) { q = q > .8 ? .8 : .66; slow = 0; } }  // слабый телефон: меньше точек, та же плавность
     size();
-    const free = now > held, tx = free ? .5 + Math.sin(a * .42 - 1.2) * .42 : aim[0], ty = free ? .38 + Math.sin(a * .27) * .16 : aim[1], e = 1 - Math.exp(-dt / (free ? 700 : 130));
+    const free = now > held, lamp = scenes[st.x > .5 ? st.a : st.b].lamp, tx = free ? (lamp && side() ? put : .5) + Math.sin(a * .42 - 1.2) * (lamp ? .15 : .42) : aim[0], ty = free ? .38 + Math.sin(a * .27) * .16 : aim[1], e = 1 - Math.exp(-dt / (free ? 700 : 130));
     L[0] += (tx - L[0]) * e; L[1] += (ty - L[1]) * e;
     P[0] += ((L[0] - .5) * -.022 + Math.sin(a * .5) * .003 - P[0]) * .06; P[1] += ((L[1] - .4) * -.01 + Math.sin(a * .37) * .003 - P[1]) * .06;
-    const S = i => { const s = scenes[i]; return [[s.snow || 0, s.rain || 0, s.fog || 0, 0], [s.veil || 0, s.sun ?? .5]]; }, [wa, va] = S(st.a), [wb, vb] = S(st.b);
+    const S = i => { const s = scenes[i]; return [[s.snow || 0, s.rain || 0, s.fog || 0, s.lamp ? -s.lamp : s.pane || 0], [s.veil || 0, s.sun ?? .5]]; }, [wa, va] = S(st.a), [wb, vb] = S(st.b);
     [A.photo, A.map, B.photo, B.map].forEach((o, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, o); });
     gl.uniform4fv(U.ca, cover(A, photos[key(st.a)].at)); gl.uniform4fv(U.cb, cover(B, photos[key(st.b)].at)); gl.uniform4fv(U.wa, wa); gl.uniform4fv(U.wb, wb); gl.uniform2fv(U.va, va); gl.uniform2fv(U.vb, vb);
-    gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2fv(U.L, L); gl.uniform2fv(U.P, P); gl.uniform1f(U.X, st.x); gl.uniform1f(U.t, a); gl.uniform1f(U.G, 0);
+    gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2fv(U.L, L); gl.uniform2fv(U.P, P); gl.uniform1f(U.X, st.x); gl.uniform1f(U.t, a); gl.uniform1f(U.G, wake ? -wake * Math.max(0, 1 - a / 2.8) ** 2 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('on');
   }
   requestAnimationFrame(frame);

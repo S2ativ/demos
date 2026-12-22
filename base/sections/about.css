@@ -1,0 +1,2 @@
+.about{padding-top:var(--sec);display:grid;gap:20px}.about .shot img{aspect-ratio:3/2;object-fit:cover}.abt{padding:0 var(--g);display:grid;gap:14px;align-content:center;justify-items:start}.own{font-weight:650}.abt dl{display:flex;flex-wrap:wrap;gap:12px 34px;padding-top:4px}.abt dt{color:var(--mute);font-size:var(--t1)}.abt dd{font:var(--wd) var(--t4)/1.1 D,R}
+@media (min-width:900px){.about{grid-template-columns:7fr 5fr;gap:0}.about .shot img{aspect-ratio:auto;height:min(76vh,680px)}.abt{padding:0 60px;gap:20px}}

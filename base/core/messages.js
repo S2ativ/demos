@@ -3,12 +3,12 @@ const join = a => a.filter(x => x != null && x !== false).join('\n').replace(/[\
 const person = d => [d.name && `Имя: ${d.name}`, d.phone && `Телефон: ${d.phone}`, d.address && `Адрес: ${d.address}`, d.comment && `Комментарий: ${d.comment}`];
 
 /** Текст заказа из корзины */
-export const orderText = ({ lines, totals, data = {}, hello = 'Здравствуйте! Хочу заказать:' }) => join([
+export const orderText = ({ lines, totals, data = {}, extra = [], hello = 'Здравствуйте! Хочу заказать:' }) => join([
   hello, '',
   ...lines.map((l, i) => `${i + 1}. ${l.item.name}${l.label ? ', ' + l.label : ''}${l.qty > 1 ? ` x ${l.qty}` : ''} - ${money(l.cost)}`), '',
   totals.discount > 0 && `Скидка: ${money(totals.discount)}`,
   totals.way && `${totals.way.label}: ${totals.delivery == null ? 'стоимость уточнить' : totals.delivery ? money(totals.delivery) : 'бесплатно'}`,
-  `Итого: ${money(totals.total)}`, '', ...person(data)]);
+  `Итого: ${money(totals.total)}`, '', ...extra.map(([k, v]) => v && `${k}: ${v}`), ...person(data)]);
 
 /** Заявка на дорогую вещь: kind { label: 'Хочу записаться на тест-драйв' }, items - одна или несколько позиций */
 export const inquiryText = ({ kind, items = [], brief, data = {}, when, extra = [] }) => join([

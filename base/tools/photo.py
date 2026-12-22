@@ -372,7 +372,10 @@ def frames(im, path, p):
         up = max(0, top * h - y0) if not cut else max(0, h - H, top * h - (y0 - (H - h)))  # над головой нет места под шапку сайта: продлеваем фон вверх
         if cut and up:
             h = min(H - y0, H) / (1 - top); w = h * ratio; up = max(0, h - H)
-        y = max(0, min(y0 - top * h, H - h)) if not cut else max(0, H - h); cx = (x0 + x1) / 2; x = cx - at * w; b = min(H, y + h - up)
+        y = max(0, min(y0 - top * h, H - h)) if not cut else max(0, H - h); cx = (x0 + x1) / 2; x = cx - at * w
+        if x1 > W * .985: x = min(x, W - w) if w <= W or x0 > W * .015 else x          # вещь обрезана краем снимка: этот край кадра не продлеваем, иначе виден срез
+        elif x0 < W * .015: x = max(x, 0)
+        b = min(H, y + h - up)
         l, r = max(0, -x), max(0, x + w - W); c = [max(0, x) / W, y / H, min(W, x + w) / W, b / H]; cw = (c[2] - c[0]) * W
         return {'crop': c, 'pad': [l / cw, r / cw], 'up': up / (b - y), 'fill': fill}
     out['d'] = crop(1.72, p.get('big', 1.02 if tall and not cut else .86), .12, p.get('at', .62))

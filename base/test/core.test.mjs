@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createCatalog, toggle } from '../core/catalog.js';
 import { validate, specs, brief } from '../core/fields.js';
@@ -95,4 +96,12 @@ test('таблица: варианты по строкам, отрезок, ск
   assert.equal(it[0].variants.length, 3); assert.equal(it[0].variants[2].stock, 0); assert.deepEqual(priceRange(it[0]), [20000, 22000]);
   assert.match(sheetUrl('https://docs.google.com/spreadsheets/d/e/2PACX-abc/pubhtml'), /2PACX-abc\/pub\?gid=0&single=true&output=csv/);
   assert.equal(validate(coats, wear).length, 0); assert.equal(validate([{ id: 1, name: 'x', fields: { zzz: 1 } }], wear).length, 1);
+});
+
+const files = d => readdirSync(new URL('../' + d, import.meta.url)).filter(f => /\.(js|css)$/.test(f)).map(f => (d ? d + '/' : '') + f), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+test('база не знает нишу: ни одного слова про одежду, цветы или машины', () => {
+  for (const f of [...files(''), ...files('core'), ...files('sections')]) { const m = read(f).match(/[^\n]{0,30}(одежд|куртк|пальто|пухов|шуб|свитер|помер[и]|меряйте|примерк|надеть|жарко|холодно|погод[аыу]|градус|букет|цветок|пробег)[^\n]{0,20}/i); if (m && !(f === 'core/fields.js' || f === 'core/booking.js' || f === 'sections/hero.js' && /погода, цвета/.test(m[0]))) assert.fail(`${f}: ${m[0]}`); }
+});
+test('размер текста берется только из восьми ступеней', () => {
+  for (const f of [...files(''), ...files('core'), ...files('sections'), ...files('addons')].filter(f => f.endsWith('.css'))) for (const m of read(f).matchAll(/font-size:([^;}]+)|font:([^;}]+)/g)) { const v = m[1] || m[2]; assert.ok(/var\(--t[1-8]\)|inherit/.test(v) || (f === 'sections/hero.css' && /^min\(/.test(v)), `${f}: ${m[0]}`); }
 });

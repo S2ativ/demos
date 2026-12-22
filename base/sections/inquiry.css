@@ -1,0 +1,2 @@
+.ask1{padding:var(--sec) var(--g) 0;display:grid;gap:18px}.ask1>div{display:grid;gap:12px;align-content:start}.ask1 .frm,.ask1 .sent{padding:0}.about1{padding:0 var(--g);font-weight:600}.pickone input{position:absolute;opacity:0}.pickone label{position:relative;cursor:pointer}.pickone input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+@media (min-width:900px){.ask1{grid-template-columns:5fr 6fr;gap:80px}}
