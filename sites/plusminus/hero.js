@@ -10,14 +10,14 @@ export function initHero(cfg, { photos, count, label, deg, onSettle }) {
   const root = $('#hero'), stage = $('#stage'), ruler = $('#ruler'), edge = $('#edge'), S = cfg.scenes, N = S.length;
   const idx = t => S.reduce((b, s, i) => Math.abs(s.t - t) < Math.abs(S[b].t - t) ? i : b, 0);
   let cur = calm() ? idx(cfg.land) : idx(cfg.start), raf = 0, busy = false;
-  const view = createScene({ stage, photos, scenes: S, tint: cfg.tint });
+  const view = createScene({ stage, photos, scenes: S, tint: cfg.tint, aim: .66 });
 
   const pin = p => { ruler.style.setProperty('--at', (p + .5) / N * 100 + '%'); const k = Math.round(p); $$('[data-act="scene"]', ruler).forEach((b, i) => b.setAttribute('aria-pressed', i === k)); };
   /** Сцены a (слева) и b (справа), линия на x */
-  function wipe(a, b, x, p) { const on = x > .001 && x < .999; edge.style.transform = `translate3d(${x * stage.clientWidth}px,0,0)`; edge.classList.toggle('on', on); view.set({ a, b, x }); pin(p); if (on) view.light(x, .42, 500); }
+  function wipe(a, b, x, p) { const on = x > .001 && x < .999; edge.style.transform = `translate3d(${x * stage.clientWidth}px,0,0)`; edge.classList.toggle('on', on); view.set({ a, b, x }); pin(p); }
   const rest = () => { view.set({ a: cur, b: cur, x: 1 }); edge.classList.remove('on'); pin(cur); };
   function settle(byUser) {
-    rest(); busy = false; const s = S[cur], n = count(s.t); $('#heroGo').textContent = `Смотреть ${label(n)} на ${deg(s.t)}`;
+    rest(); busy = false; const s = S[cur], n = count(s.t); $('#heroGo').textContent = `Что надеть на ${deg(s.t)}`;
     if (byUser) $('#heroSay').textContent = `${deg(s.t)}. Подходит ${label(n)}`;
     onSettle(s.t, byUser); [cur - 1, cur + 1].forEach(i => S[i] && view.need(i));
   }
@@ -38,7 +38,7 @@ export function initHero(cfg, { photos, count, label, deg, onSettle }) {
   let d = null, block = 0;
   const X = e => clamp((e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth, 0, 1), Y = e => clamp((e.clientY - stage.getBoundingClientRect().top) / stage.clientHeight, 0, 1);
   stage.addEventListener('pointermove', e => { if (!d && !busy && e.pointerType === 'mouse') view.light(X(e), Y(e)); });
-  stage.addEventListener('pointerdown', e => { if (e.button) return; stop(); if (busy) { cancelAnimationFrame(raf); settle(); } d = { id: e.pointerId, x: e.clientX, y: e.clientY }; view.light(X(e), Y(e), 4000); });
+  stage.addEventListener('pointerdown', e => { if (e.button) return; stop(); if (busy) { cancelAnimationFrame(raf); settle(); } d = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
   stage.addEventListener('pointermove', e => {
     if (!d || d.id !== e.pointerId) return;
     if (!d.on) {
@@ -79,5 +79,5 @@ export function initHero(cfg, { photos, count, label, deg, onSettle }) {
   })();
   function idle() { const all = () => S.forEach((_, i) => view.need(i)); 'requestIdleCallback' in window ? requestIdleCallback(all, { timeout: 4000 }) : setTimeout(all, 1500); }
 
-  return { go, stop, set(v) { const i = idx(v); if (S[i].t !== v) return; stop(); cancelAnimationFrame(raf); cur = i; view.need(i).then(() => { rest(); }); $('#heroGo').textContent = `Смотреть ${label(count(v))} на ${deg(v)}`; pin(i); } };
+  return { go, stop, get t() { return S[cur].t; }, set(v) { const i = idx(v); if (S[i].t !== v) return; stop(); cancelAnimationFrame(raf); cur = i; view.need(i).then(() => { rest(); }); $('#heroGo').textContent = `Что надеть на ${deg(v)}`; pin(i); } };
 }

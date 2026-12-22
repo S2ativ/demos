@@ -46,6 +46,8 @@ await Promise.all([['phone', 390, 844, true], ['desktop', 1440, 900, false], ['s
   try {
     await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(500);
     if (!await page.locator('meta[name=robots][content*=noindex]').count()) say('нет noindex');
+    for (const m of ['og:title', 'og:description', 'og:image']) if (!await page.locator(`meta[property="${m}"]`).count()) say('нет ' + m);
+    if (name === 'desktop') { const r = await ctx.request.get(new URL('og.jpg', url).href), t = r.ok() ? await r.body() : null; if (!t || t.length > 300e3) say('нет картинки для ссылки или она тяжелее 300 КБ'); }
     await shot('0'); await page.waitForTimeout(name === 'calm' ? 300 : 3600); await shot('1');
     const H = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < H; y += height * .8) { await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(60); }
