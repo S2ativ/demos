@@ -11,6 +11,8 @@ export const config = {
   preload: ['fonts/display.woff2', 'fonts/text.woff2'],
   demo: 'Демо-версия, s2web, не официальный сайт',            // пустая строка убирает метку
   og: { photo: 's-8-d' },                                      // картинка для ссылки в мессенджере
+  // Боевой сайт: впишите адрес, например 'https://site.ru/'. Пусто - демо. Номер счетчика Метрики и данные продавца в демо не попадают
+  live: '', metrika: '', shop: { type: 'ClothingStore', city: 'Казань', hours: '', seller: '' },
   note: 'Цены, наличие и температуры примерные',
   name: 'плюс-минус', sign: '±',
   addons: ['warm'],

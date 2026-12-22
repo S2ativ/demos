@@ -5,7 +5,7 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Делегирование: act({ open: (el, e) => ... }) ловит клики по [data-act="open"] */
 export function act(map, root = document) {
-  root.addEventListener('click', e => { const el = e.target.closest('[data-act]'); const f = el && map[el.dataset.act]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el, e); } });
+  root.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el?.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey)) return; const f = el && map[el.dataset.act]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el, e); } });
 }
 
 /** Плавная смена экрана. mark() расставляет view-transition-name до и после, cleanup убирает. */
@@ -84,8 +84,8 @@ export function reveal(root = document) {
 
 /** Лента фото со scroll-snap: счетчик и стрелки. onMove(i) */
 export function gallery(box, onMove) {
-  const n = box.children.length; let i = 0;
-  const upd = () => { const k = Math.round(box.scrollLeft / Math.max(1, box.clientWidth)); if (k !== i) { i = k; onMove?.(i, n); } };
+  const n = box.children.length, at = k => box.children[k].offsetLeft - box.children[0].offsetLeft; let i = 0;   // фото бывают уже экрана, тогда рядом видно следующее
+  const upd = () => { const x = box.scrollLeft, k = x > 2 && x >= box.scrollWidth - box.clientWidth - 2 ? n - 1 : [...box.children].reduce((b, _, j) => Math.abs(at(j) - x) < Math.abs(at(b) - x) ? j : b, 0); if (k !== i) { i = k; onMove?.(i, n); } };
   box.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
-  return { go: k => box.scrollTo({ left: box.clientWidth * Math.max(0, Math.min(n - 1, k)), behavior: calm() ? 'auto' : 'smooth' }), step: d => { const k = i + d; box.scrollTo({ left: box.clientWidth * ((k + n) % n), behavior: calm() ? 'auto' : 'smooth' }); } };
+  return { go: (k, fast) => box.scrollTo({ left: at(Math.max(0, Math.min(n - 1, k))), behavior: fast || calm() ? 'instant' : 'smooth' }) };
 }

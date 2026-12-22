@@ -11,6 +11,7 @@ import { root } from './serve.mjs';
 const [site, note] = process.argv.slice(2), git = (a, cwd = root) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
 if (!site || !note || !existsSync(join(root, 'sites', site, 'site.js'))) { console.error('node base/tools/publish.mjs <сайт> "что нового"'); process.exit(1); }
 if ((await import(join(root, 'sites', site, 'site.js'))).config.trial) { console.error('Это пробный сайт (trial: true), в main он не попадает'); process.exit(1); }
+if ((await import(join(root, 'sites', site, 'site.js'))).config.live) { console.error('Включен боевой режим (live). В main лежат демо. Боевую папку live/' + site + ' выложи на хостинг клиента, а для демо очисти live'); process.exit(1); }
 if (git(['status', '--porcelain'])) { console.error('Сначала закоммить изменения'); process.exit(1); }
 const node = a => spawnSync(process.execPath, a, { cwd: root, stdio: 'inherit' }).status;
 if (node(['base/tools/check.mjs', site])) { console.error('Проверка не прошла, в main не вливаю'); process.exit(1); }

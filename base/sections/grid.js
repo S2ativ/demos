@@ -1,16 +1,16 @@
 import { esc, raw, I, inStock, price, shot, favBtn } from '../ctx.js';
 import { $, $$, layers, morph } from '../core/ui.js';
 /**
- * Каталог. kind: wall - стена вплотную; columns - свободные колонки со сдвигом, фото в своих пропорциях; shelves - полки по разделам, листаются вбок.
+ * Каталог. kind: wall - стена вплотную; columns - на телефоне две колонки со сдвигом, шире - три ровные, последний товар дополняет ряд своим описанием; shelves - полки по разделам, листаются вбок.
  * card: plain - подпись под фото; tag - цена ярлыком на фото; row - фото сбоку, текст рядом.
  * Показывает по o.step штук (24), остальное по кнопке. Подходящее к выбору с первого экрана стоит первым, спрятать остальное можно только нажатием.
  */
 const STEP = 24, opt = ctx => ctx.cfg.page.find(o => o.s === 'grid') || {};
-export function card(it, i, n, ctx, o) {
+export function card(it, i, n, ctx, o, last) {
   const kind = o.card || 'plain', big = o.kind !== 'shelves' && o.big !== false && kind !== 'row' && i % 9 === 0 && n > 3, ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
-  return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="#${raw(it.id)}" data-act="open" data-id="${raw(it.id)}">
+  return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}">
 <span class="shot">${shot(ctx, it.photos?.[0], it.name, { sizes })}${ok ? it.badge ? `<em>${esc(it.badge)}</em>` : '' : `<em class="no">${esc(ctx.T.noStock)}</em>`}</span>
-<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${ctx.add('card', it)}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
+<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${ctx.add('card', it)}${last && it.text ? `<span class="last1">${esc(it.text)}</span>` : ''}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
 }
 const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p><button class="btn" data-act="reset">${ctx.t('showAll', { n: ctx.items.length })}</button></div>`;
 /** plain: обычная сетка вместо полок, когда ищут или фильтруют */
@@ -18,7 +18,7 @@ export function list(items, ctx, o, shown = STEP, plain) {
   if (!items.length) return nothing(ctx);
   if (o.kind === 'shelves' && !plain) return ctx.cfg.sections.map(s => [s, items.filter(i => [].concat(i.section || []).includes(s.id))]).filter(([, l]) => l.length).map(([s, l]) => `<section class="shelf" aria-labelledby="sh-${s.id}"><div class="shh"><h3 id="sh-${s.id}">${esc(s.label)}</h3>${l.length > 4 ? `<button class="lnk" data-act="shelf" data-s="${s.id}">${ctx.t('shelfAll', { n: l.length })}</button>` : ''}</div><ul class="rail" tabindex="-1">${l.slice(0, 12).map((it, i) => card(it, i, l.length, ctx, o)).join('')}</ul></section>`).join('');
   const rest = items.length - shown, kind = o.kind === 'shelves' ? 'wall' : o.kind || 'wall';
-  return `<ul class="grid grid-${kind}" style="--cols:${o.cols || 4}">${items.slice(0, shown).map((it, i) => card(it, i, items.length, ctx, o)).join('')}</ul>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
+  return `<ul class="grid grid-${kind}" style="--cols:${o.cols || 4}">${items.slice(0, shown).map((it, i, l) => card(it, i, items.length, ctx, o, kind === 'columns' && i === l.length - 1)).join('')}</ul>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
 }
 
 export function view(ctx, o) {

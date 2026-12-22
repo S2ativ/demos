@@ -5,7 +5,7 @@ import { bindForm } from '../core/forms.js';
 import { orderText } from '../core/messages.js';
 /** Корзина и форма заказа. orderFields: [{ name, label, hint, area }] - свои поля сайта, попадают в текст заказа. */
 export const dialogs = ctx => dialog('cart', 'side', ctx.T.cart);
-const lines = (ls, ctx) => ls.map(l => `<li class="ln"><a class="shot" href="#${raw(l.item.id)}" data-act="open" data-id="${raw(l.item.id)}">${shot(ctx, l.item.photos?.[0], l.item.name, { sizes: '96px' })}</a><div><b>${esc(l.item.name)}</b><small>${esc(l.label)}</small><span class="price">${money(l.cost)}</span></div>
+const lines = (ls, ctx) => ls.map(l => `<li class="ln"><a class="shot" href="${raw(ctx.href(l.item))}" data-act="open" data-id="${raw(l.item.id)}">${shot(ctx, l.item.photos?.[0], l.item.name, { sizes: '96px' })}</a><div><b>${esc(l.item.name)}</b><small>${esc(l.label)}</small><span class="price">${money(l.cost)}</span></div>
 <div class="qty"><button data-act="qty" data-k="${raw(l.key)}" data-q="${l.qty - 1}" aria-label="${l.qty > 1 ? 'Меньше' : 'Убрать'}">${l.qty > 1 ? I.minus : I.close}</button><span aria-label="Количество">${l.qty}</span><button data-act="qty" data-k="${raw(l.key)}" data-q="${l.qty + 1}" aria-label="Больше"${l.qty >= l.max ? ' disabled' : ''}>${I.plus}</button></div></li>`).join('');
 const cost = (p, T) => p == null ? T.byDeal : p ? money(p) : T.free;
 const sum = (t, T) => `${t.promos.map(p => `<div class="promo${p.done ? ' done' : ''}"><span>${esc(p.label)}</span><small>${p.done ? esc(T.promoDone) : esc(p.hint)}</small><i><b style="transform:scaleX(${p.share.toFixed(3)})"></b></i></div>`).join('')}

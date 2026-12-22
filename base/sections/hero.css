@@ -41,3 +41,5 @@
 }
 @media (min-width:1200px) and (min-height:501px) and (max-height:800px){.hero-full .ctl-scale img{height:60px}.hero-full .ticks{top:71px}.hero-full .pin{top:68px}}
 @media (min-width:1200px){.hero-full.dark .desk h1,.hero-full.dark .lead,.hero-full.dark .facts,.hero-full.dark .ctl button{color:#fff}}
+/* меню лежит на фото: под ним тень того же цвета, что и сцена */
+@media (min-width:900px){.hero-poster.dark .stage::before{content:"";position:absolute;inset:0 0 auto;height:150px;z-index:1;background:linear-gradient(var(--stage) 30%,transparent);opacity:.8;pointer-events:none}}

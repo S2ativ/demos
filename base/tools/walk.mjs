@@ -26,7 +26,7 @@ export async function walk({ page, shot, ok, opened, mobile, name }) {
   const opts = i => Object.entries(C.fields).filter(([k, f]) => f.option && new Set((i.variants || []).map(v => v[k]).filter(v => v != null)).size > 1).map(([k]) => k), seen = await page.evaluate(() => [...document.querySelectorAll('#list .card')].map(c => c.dataset.id));
   const good = items.filter(i => alive(i) && seen.includes(String(i.id)) && (i.price != null || i.variants?.some(v => v.price != null))), it = good.find(i => opts(i).length && i.variants.some(v => v.stock === 0)) || good.find(i => opts(i).length) || good[0], keys = opts(it), way = i => (i.variants || []).find(v => v.stock !== 0), open = async i => { await $(`#list .card[data-id="${i.id}"] > a`).first().click(); await pause(650); };
   const pickAll = async i => { for (const k of opts(i)) { await $(`#opt-${k} button[data-v="${way(i)[k]}"]`).click(); await pause(120); } };
-  await open(it); ok(await isOpen('#item'), 'карточка не открылась'); ok(decodeURIComponent(page.url()).endsWith('#' + it.id), 'у карточки нет адреса'); await shot('товар');
+  await open(it); ok(await isOpen('#item'), 'карточка не открылась'); ok(decodeURIComponent(page.url()).endsWith(C.live ? `/${it.id}/` : '#' + it.id), 'у карточки нет адреса'); await shot('товар');
   if (it.photos?.length) {
     await $('#gal [data-act="view"]').first().click(); await pause(500); ok(await isOpen('#view'), 'фото не открылось на весь экран'); if (it.photos.length > 1) { await page.keyboard.press('ArrowRight'); await pause(400); ok(/^2 /.test(await say('#view .vwn')), 'фото не листается'); }
     const w = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('#view img')].map(i => i.getBoundingClientRect().width))), a = await w(); if (mobile) for (let t = 0; t < 3 && await w() <= a * 1.5; t++) { await pause(500); await page.touchscreen.tap(150, 260); await page.touchscreen.tap(150, 260); await pause(500); } // на загруженной машине касания доходят с опозданием, человек тоже повторил бы
@@ -62,6 +62,6 @@ export async function walk({ page, shot, ok, opened, mobile, name }) {
   await $('#list .card .fav').first().click(); await $('.icons [data-act="favs"]').click(); await pause(500); ok(await $('#favs .ln').count() === 1, 'избранное'); await shot('избранное'); await page.goBack(); await pause(400);
 
   /* прямая ссылка: человек ничего не выбирал, карточка говорит нейтрально */
-  const last = items.at(-1); await page.goto(page.url().split('#')[0] + '#' + encodeURIComponent(last.id)); await page.reload(); await pause(900); ok(await isOpen('#item') && (await say('#item h2')).length > 0, 'прямая ссылка не открывает карточку'); await shot('прямая-ссылка');
+  const last = items.at(-1); await page.goto(page.url().split('#')[0] + '#' + encodeURIComponent(last.id)); await page.reload(); await pause(900); ok(await isOpen('#item') && (await say('#item .ttl')).length > 0, 'прямая ссылка не открывает карточку'); await shot('прямая-ссылка');
   await page.keyboard.press('Escape'); await pause(500); ok(await count() === total && !await $('[data-act="only"]').count(), 'после прямой ссылки каталог уже отфильтрован');
 }

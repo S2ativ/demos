@@ -1,5 +1,5 @@
 /** Наборы товаров, на которых ломаются сайты. Проверка собирает сайт с каждым и смотрит, что все держится. */
-const copy = x => JSON.parse(JSON.stringify(x)), site = (s, f) => { const c = copy({ config: s.config, items: s.items }); f(c); return c; };
+const copy = x => JSON.parse(JSON.stringify(x)), site = (s, f) => { const c = copy({ config: s.config, items: s.items }); f(c); if (!c.keep) delete c.config.live; delete c.keep; return c; };
 export const datasets = {
   two: s => site(s, c => { c.items = c.items.slice(0, 2); }),
   many: s => site(s, c => { c.items = Array.from({ length: 228 }, (_, i) => { const it = copy(c.items[i % c.items.length]); return { ...it, id: `n${i}`, name: `${it.name} ${i + 1}` }; }); }),
@@ -18,4 +18,8 @@ export const goals = {
     c.inquiry = { when: true, kinds: [{ id: 'see', label: 'Посмотреть', text: 'Хочу посмотреть' }, { id: 'count', label: 'Рассчитать', text: 'Рассчитайте, пожалуйста' }] }; put(c, 'hero', { kind: 'split', control: 'line' }); put(c, 'grid', { kind: 'wall', card: 'row' }); put(c, 'inquiry', {}); }),
   booking: s => site(s, ({ config: c, items }) => { c.goal = 'booking'; delete c.delivery; delete c.promos; c.page = c.page.filter(x => x.s !== 'delivery'); c.fields.min = { label: 'Длится', kind: 'number', unit: 'мин' }; items.forEach((it, i) => { delete it.variants; it.price ??= 1000; it.fields = { ...it.fields, min: 30 + i % 4 * 30 }; });
     c.booking = { minutes: 'min', schedule: Object.fromEntries(['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(d => [d, ['10:00', '20:00']])), masters: [{ id: 'a', name: 'Первый мастер', note: 'пример' }, { id: 'b', name: 'Второй мастер', note: 'пример', off: ['вт'] }] }; put(c, 'hero', { control: 'names' }); put(c, 'grid', { kind: 'columns', card: 'tag', cols: 3 }); put(c, 'booking', { sample: true }); })
+};
+/** Боевой режим на проверочном адресе: контакты и счетчик ненастоящие, наружу ничего не уходит */
+export const lives = {
+  live: s => site(s, c => { c.keep = true; const k = c.config; Object.assign(k, { live: 'https://shop.example/magazin/', metrika: 12345678, note: '', shop: { type: 'Store', city: 'Казань', hours: 'Mo-Su 10:00-21:00', ...k.shop, seller: 'ИП Проверка, ОГРНИП 000000000000000' } }); k.contacts = { whatsapp: '79000000000', telegram: 'example_shop', phone: '+7 900 000-00-00', address: 'Садовая, 12', hours: k.contacts.hours, map: '' }; })
 };

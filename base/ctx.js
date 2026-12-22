@@ -15,9 +15,12 @@ export const esc = s => tidy(raw(s));
 
 export function makeCtx({ config, items, photos, addons = [] }) {
   const T = { ...texts, ...config.texts }, cfg = { goal: 'cart', what: ['товар', 'товара', 'товаров'], channels: ['whatsapp', 'telegram'], contacts: {}, sections: [], fields: {}, facts: [], ...config };
+  hushed = !!cfg.live; const own = new Set(items.map(i => String(i.id)));
   const ctx = {
-    cfg, items, photos, T, addons, scene: null, favs: [], q: '',
+    cfg, items, photos, T, addons, scene: null, favs: [], q: '', page: null,                    // page: товар, если это его отдельная страница (боевой режим)
     t: (k, v = {}) => String(T[k] ?? '').replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''),
+    /** Адрес товара: в демо #id, в боевом режиме своя страница */
+    href: it => cfg.live && own.has(String(it.id)) ? `${it.id}/` : `#${it.id}`,
     n: n => plural(n, ...cfg.what),
     add: (hook, ...a) => addons.map(x => x[hook]?.(...a, ctx) || '').join('')
   };
@@ -35,10 +38,12 @@ export const head = (title, ctx) => `<div class="sh"><h2>${esc(title)}</h2><butt
 export const empty = (title, text, ctx) => `<div class="void"><h3>${esc(title)}</h3><p>${esc(text)}</p><button class="btn" data-act="toCatalog">${esc(ctx.T.toCatalog)}</button></div>`;
 
 /* ---- форма ---- */
-export const field = (n, label, { rule, attrs = '', pre = 'f', area } = {}) => { const id = `${pre}-${n}`, a = `id="${id}" name="${n}" ${rule ? `data-rule="${rule}" aria-describedby="${id}-err"` : ''} ${attrs}`; return `<p class="fl"><label for="${id}">${esc(label)}</label>${area ? `<textarea ${a} rows="3"></textarea>` : `<input ${a}>`}<span class="er" id="${id}-err" role="alert"></span></p>`; };
+/** hush: в боевом режиме поля и текст сообщения закрыты от Метрики, даже если вебвизор включат в ее настройках */
+let hushed = false; const hush = c => hushed ? c : '';
+export const field = (n, label, { rule, attrs = '', pre = 'f', area } = {}) => { const id = `${pre}-${n}`, a = `id="${id}"${hush(' class="ym-disable-keys ym-hide-content"')} name="${n}" ${rule ? `data-rule="${rule}" aria-describedby="${id}-err"` : ''} ${attrs}`; return `<p class="fl"><label for="${id}">${esc(label)}</label>${area ? `<textarea ${a} rows="3"></textarea>` : `<input ${a}>`}<span class="er" id="${id}-err" role="alert"></span></p>`; };
 export const person = (ctx, pre) => field('name', ctx.T.name, { rule: 'name', attrs: 'autocomplete="name"', pre }) + field('phone', ctx.T.phone, { rule: 'phone', attrs: 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"', pre });
 export const sendRow = ctx => `<div class="send">${ctx.cfg.channels.map((c, i) => `<button class="btn${i ? ' line' : ''}" type="submit" value="${c}">${i ? names[c] : ctx.t('send', { to: names[c] })}</button>`).join('')}</div><p class="small">${esc(ctx.T.consent).replace('{link}', `<button type="button" data-act="privacy">${esc(ctx.T.consentLink)}</button>`)}</p>`;
 /** После отправки видно, что именно получит магазин */
-export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t('sentText', { to: names[c] }))}</p><div class="bub">${esc(text).replace(/\n/g, '<br>')}</div>
+export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t('sentText', { to: names[c] }))}</p><div class="bub${hush(' ym-hide-content')}">${esc(text).replace(/\n/g, '<br>')}</div>
 <button class="btn" data-act="again" data-c="${c}">${ctx.t('again', { to: names[c] })}</button><button class="btn line" data-act="copy">${I.copy}<span>${esc(ctx.T.copy)}</span></button><p class="small">${esc(ctx.T.sentNote)}</p><button class="lnk" data-act="finish">${esc(finish || ctx.T.done)}</button></div>`;
 export const mark = (sample, ctx) => sample && ctx.cfg.demo ? `<p class="mark">${esc(ctx.T.sample)}</p>` : '';

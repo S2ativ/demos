@@ -5,7 +5,7 @@ export const links = ctx => { const { cfg } = ctx; return (cfg.sections.length >
 export const logo = cfg => `${cfg.sign ? `<span class="sign" aria-hidden="true">${cfg.sign}</span>` : ''}<span>${esc(cfg.name)}</span>`;
 export function view(ctx, o) {
   const { cfg, T } = ctx, cart = cfg.goal === 'cart';
-  return `<header class="top top-${o.kind || 'line'}${cfg.dark ? ' lit' : ''}" id="top"><a class="logo" href="#hero" data-act="home" aria-label="${raw(cfg.name)}, на главную">${logo(cfg)}</a>
+  return `<header class="top top-${o.kind || 'line'}${cfg.dark && !ctx.page ? ' lit' : ''}" id="top"><a class="logo" href="${ctx.page ? './' : '#hero'}" data-act="home" aria-label="${raw(cfg.name)}, на главную">${logo(cfg)}</a>
 <nav class="nav" aria-label="${esc(T.nav)}">${links(ctx)}</nav>
 <div class="icons"><button data-act="find" aria-label="${esc(T.search)}">${I.search}</button><button data-act="favs" aria-label="${esc(T.favs)}">${I.heart}<span class="dot" id="favN" hidden></span></button>${cart ? `<button data-act="cart" id="bag" aria-label="${esc(T.cart)}">${I.bag}<span class="dot" id="bagN" hidden></span></button>` : ''}</div></header>`;
 }
