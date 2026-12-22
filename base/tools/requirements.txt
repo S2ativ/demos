@@ -1,0 +1,6 @@
+onnxruntime
+numpy
+pillow
+opencv-python-headless
+fonttools
+brotli

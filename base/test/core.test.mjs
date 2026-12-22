@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCatalog, toggle } from '../core/catalog.js';
+import { validate, specs, brief } from '../core/fields.js';
+import { near } from '../core/search.js';
+import { options, resolve, priceRange, preselect } from '../core/variants.js';
+import { createStore } from '../core/store.js';
+import { createCart } from '../core/cart.js';
+import { orderText, inquiryText, bookingText } from '../core/messages.js';
+import { links } from '../core/messenger.js';
+import { rules, formatPhone } from '../core/forms.js';
+import { days, times, mastersFor } from '../core/booking.js';
+import { compare, toggleLimited } from '../core/compare.js';
+import { parseCSV, rowsToItems, sheetUrl } from '../core/source.js';
+
+const wear = { size: { label: 'Размер', kind: 'many', option: true, filter: true }, color: { label: 'Цвет', kind: 'one', option: true, filter: true }, warm: { label: 'Тепло при', kind: 'span', unit: '°', sign: true, filter: true }, cloth: { label: 'Ткань', kind: 'one', filter: true, card: true } };
+const coats = [
+  { id: 1, name: 'Пальто «Мост»', section: ['w'], price: 20000, fields: { warm: [-5, 7], cloth: 'Шерсть' }, variants: [{ size: '42', color: 'Серый' }, { size: '44', color: 'Серый', stock: 0 }, { size: '44', color: 'Черный', price: 22000, stock: 1 }] },
+  { id: 2, name: 'Пуховик короткий', section: ['w', 'm'], price: 15000, old: 18000, fields: { warm: [-15, -2], cloth: 'Нейлон' }, variants: [{ size: '44', color: 'Черный' }] },
+  { id: 3, name: 'Плащ', section: ['m'], price: 9000, stock: 0, fields: { warm: [5, 17], cloth: 'Хлопок' } }
+];
+const cars = { year: { label: 'Год', kind: 'number', plain: true, filter: true, sort: ['Сначала новее'], card: true, better: 'more' }, km: { label: 'Пробег', kind: 'number', unit: 'км', filter: true, card: true, better: 'less' }, gear: { label: 'Коробка', kind: 'one', filter: true }, credit: { label: 'Можно в кредит', kind: 'flag', filter: true } };
+const garage = [{ id: 'a', name: 'BMW 320d', price: 3e6, fields: { year: 2019, km: 80000, gear: 'Автомат', credit: true } }, { id: 'b', name: 'Audi Q5', price: 4e6, fields: { year: 2021, km: 40000, gear: 'Робот' } }];
+
+test('фильтры строятся из полей любой ниши', () => {
+  const c = createCatalog({ items: garage, fields: cars });
+  assert.deepEqual(c.facets({}).map(f => [f.key, f.type]), [['price', 'range'], ['year', 'range'], ['km', 'range'], ['gear', 'options'], ['credit', 'options']]);
+  assert.deepEqual(c.query({ filters: { km: [null, 50000] } }).items.map(i => i.id), ['b']);
+  assert.deepEqual(c.query({ filters: { credit: true } }).items.map(i => i.id), ['a']);
+  assert.deepEqual(c.query({ sort: 'year-desc' }).items.map(i => i.id), ['b', 'a']);
+  assert.equal(brief(garage[0], cars), '2019, 80\u00a0000\u00a0км');
+  assert.equal(specs(garage[1], cars).length, 3);
+});
+test('отрезок: точка внутри, проданное в конце, счетчики без своего фильтра', () => {
+  const c = createCatalog({ items: coats, fields: wear });
+  assert.deepEqual(c.query({ filters: { warm: -3 } }).items.map(i => i.id), [1, 2]);
+  assert.deepEqual(c.query({ sort: 'price-asc' }).items.map(i => i.id), [2, 1, 3]);
+  const size = c.facets({ filters: { size: ['42'] } }).find(f => f.key === 'size');
+  assert.deepEqual(size.options.map(o => [o.value, o.count, o.on]), [['42', 1, true], ['44', 2, false]]);
+  assert.equal(c.query({ filters: { size: ['44'], color: ['Серый'] } }).total, 0 + 1); // размер и цвет есть, но в разных вариантах - позицию не прячем
+  assert.deepEqual(toggle({ size: ['42'] }, 'size', '42').size, []);
+});
+test('поиск: ё, окончания, опечатка, раскладка', () => {
+  const c = createCatalog({ items: coats, fields: wear }), f = q => c.query({ q }).items.map(i => i.id);
+  assert.deepEqual(f('пуховики'), [2]); assert.deepEqual(f('пухавик'), [2]); assert.deepEqual(f('gfkmnj'), [1]); assert.deepEqual(f('шерсть пальто'), [1]); assert.deepEqual(f('самовар'), []);
+  assert.ok(near('плащ', 'палщ'));
+});
+test('варианты: наличие, цена, автовыбор', () => {
+  assert.deepEqual(priceRange(coats[0]), [20000, 22000]);
+  const o = options(coats[0], wear, { color: 'Серый' }).find(x => x.key === 'size');
+  assert.deepEqual(o.values.map(v => [v.value, v.out]), [['42', false], ['44', true]]);
+  assert.equal(resolve(coats[0], wear, { size: '44', color: 'Черный' }).price, 22000);
+  assert.deepEqual(resolve(coats[0], wear, { size: '44' }).missing, ['color']);
+  assert.equal(resolve(coats[0], wear, { size: '44', color: 'Серый' }).out, true);
+  assert.deepEqual(preselect(coats[1], wear), { size: '44', color: 'Черный' });
+});
+test('корзина: остаток, акции, доставка, текст', () => {
+  const c = createCatalog({ items: coats, fields: wear }), store = createStore({});
+  const cart = createCart({ store, catalog: () => c, fields: wear, promos: [{ type: 'free-delivery', from: 30000, ways: ['c'] }, { type: 'nth', n: 2, percent: 10 }], delivery: [{ id: 'c', label: 'Курьер', price: 400 }] });
+  assert.equal(cart.add(1, { size: '44', color: 'Черный' }), true);
+  assert.equal(cart.add(1, { color: 'Черный', size: '44' }), false); // остался один
+  assert.equal(cart.totals('c').delivery, 400);
+  cart.add(2, { size: '44', color: 'Черный' });
+  const t = cart.totals('c');
+  assert.deepEqual([t.goods, t.discount, t.delivery, t.total, cart.count()], [37000, 1500, 0, 35500, 2]);
+  const text = orderText({ lines: cart.lines(), totals: t, data: { name: 'Анна', phone: '+7 900 000-00-00' } });
+  assert.match(text, /1\. Пальто «Мост», размер 44, цвет Черный - 22 000 ₽/); assert.match(text, /Скидка: 1 500 ₽/); assert.match(text, /Курьер: бесплатно/); assert.match(text, /Имя: Анна/);
+  cart.setQty(cart.lines()[0].key, 0); assert.equal(cart.count(), 1);
+  store.set({ cart: [{ id: 'gone', sel: {}, qty: 1 }] }); assert.equal(cart.count(), 0);
+});
+test('заявка и запись', () => {
+  assert.match(inquiryText({ kind: { label: 'Хочу записаться на тест-драйв' }, items: [garage[0]], brief: i => brief(i, cars), data: { name: 'Олег' }, when: 'завтра, 12:00' }), /BMW 320d \(2019, 80 000 км\) - 3 000 000 ₽[\s\S]*Удобное время: завтра, 12:00/);
+  assert.match(bookingText({ services: [{ name: 'Стрижка', price: 1500 }, { name: 'Цвет', price: 6000, from: true }], when: 'завтра' }), /Вместе: от 7 500 ₽[\s\S]*Подтвердите/);
+  const sch = { пн: ['10:00', '20:00'], вт: ['10:00', '20:00'], ср: ['10:00', '20:00'], чт: ['10:00', '20:00'], пт: ['10:00', '20:00'], сб: ['11:00', '18:00'], вс: null };
+  const d = days({ schedule: sch, off: ['вт'], now: new Date(2026, 11, 21, 18, 10), length: 90 }); // понедельник, вечер
+  assert.equal(d[0].closed, true); assert.equal(d[1].closed, true); assert.equal(d[2].slots[0], '10:00'); assert.equal(d[6].closed, true);
+  assert.deepEqual(times({ open: ['10:00', '12:00'], length: 60 }), ['10:00', '10:30', '11:00']);
+  assert.equal(mastersFor([{ id: 1, services: ['x'] }, { id: 2 }], [{ id: 'y' }]).length, 1);
+});
+test('сравнение', () => {
+  const r = compare(garage, cars);
+  assert.equal(r.find(x => x.key === 'km').cells[1].best, true); assert.equal(r.find(x => x.key === 'price').cells[0].best, true);
+  assert.equal(toggleLimited([1, 2, 3], 4).full, true);
+});
+test('телефон, ссылки', () => {
+  assert.equal(rules.phone('8 900 123-45-67'), ''); assert.match(rules.phone('900'), /не хватает/);
+  assert.equal(formatPhone('89001234567'), '+7 900 123-45-67'); assert.equal(formatPhone('+375291234567'), '+375291234567');
+  assert.equal(links.whatsapp('8 (900) 123-45-67', 'а б'), 'https://wa.me/79001234567?text=%D0%B0%20%D0%B1');
+  assert.match(links.telegram('@shop', 'x'), /t\.me\/shop\?text=x/); assert.match(links.telegram('', 'x'), /share\/url/);
+});
+test('таблица: варианты по строкам, отрезок, скрытие, ошибки', () => {
+  const csv = 'id;Название;Раздел;Цена;Размер;Цвет;Тепло при;Ткань;Остаток;Показывать\r\n1;"Пальто ""Мост""";Женское;20 000 ₽;42, 44;Серый;−5 .. 7;Шерсть;;\r\n1;;;22000;46;Серый;;;0;\r\n9;Скрытое;;1;;;;;;нет\r\n';
+  const it = rowsToItems(parseCSV(csv), wear, [{ id: 'w', label: 'Женское' }]);
+  assert.equal(it.length, 1); assert.equal(it[0].name, 'Пальто "Мост"'); assert.deepEqual(it[0].section, ['w']); assert.deepEqual(it[0].fields.warm, [-5, 7]);
+  assert.equal(it[0].variants.length, 3); assert.equal(it[0].variants[2].stock, 0); assert.deepEqual(priceRange(it[0]), [20000, 22000]);
+  assert.match(sheetUrl('https://docs.google.com/spreadsheets/d/e/2PACX-abc/pubhtml'), /2PACX-abc\/pub\?gid=0&single=true&output=csv/);
+  assert.equal(validate(coats, wear).length, 0); assert.equal(validate([{ id: 1, name: 'x', fields: { zzz: 1 } }], wear).length, 1);
+});

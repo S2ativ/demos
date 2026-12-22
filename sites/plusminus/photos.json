@@ -1,0 +1,271 @@
+{
+ "defaults": {
+  "ratio": "3:4",
+  "focus": [
+   0.5,
+   0.48
+  ]
+ },
+ "photos": {
+  "h15": {
+   "src": "pexels:7578335",
+   "ratio": "3:4",
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "cut": true
+  },
+  "h8": {
+   "src": "pexels:7760026",
+   "ratio": "3:4",
+   "focus": [
+    0.5,
+    0.42
+   ],
+   "cut": true
+  },
+  "h0": {
+   "src": "pexels:19454629",
+   "ratio": "3:4",
+   "focus": [
+    0.5,
+    0.42
+   ],
+   "cut": true
+  },
+  "h-8": {
+   "src": "pexels:7494686",
+   "ratio": "3:4",
+   "focus": [
+    0.5,
+    0.42
+   ],
+   "cut": true
+  },
+  "h-20": {
+   "src": "pexels:11274805",
+   "ratio": "3:4",
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "cut": true
+  },
+  "mayak-1": {
+   "src": "pexels:7578331"
+  },
+  "mayak-2": {
+   "src": "pexels:7578335"
+  },
+  "mayak-3": {
+   "src": "pexels:7578329"
+  },
+  "mayak-4": {
+   "src": "pexels:7578334"
+  },
+  "trench-1": {
+   "src": "pexels:7760016",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  "trench-2": {
+   "src": "pexels:7760024",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  "trench-3": {
+   "src": "pexels:7760019"
+  },
+  "trench-4": {
+   "src": "pexels:7760018"
+  },
+  "trench-5": {
+   "src": "pexels:7760027"
+  },
+  "shirt-1": {
+   "src": "pexels:7161409"
+  },
+  "shirt-2": {
+   "src": "pexels:7161411",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  "shirt-3": {
+   "src": "pexels:7161413",
+   "focus": [
+    0.5,
+    0.4
+   ]
+  },
+  "denim-1": {
+   "src": "pexels:6948650"
+  },
+  "moto-1": {
+   "src": "pexels:15161528"
+  },
+  "moto-2": {
+   "src": "pexels:15161530"
+  },
+  "camel-1": {
+   "src": "pexels:19169202"
+  },
+  "camel-2": {
+   "src": "pexels:19169240"
+  },
+  "camel-3": {
+   "src": "pexels:19169209"
+  },
+  "pine-1": {
+   "src": "pexels:19099687"
+  },
+  "pine-2": {
+   "src": "pexels:19099690",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  "pine-3": {
+   "src": "pexels:19099685"
+  },
+  "prof-1": {
+   "src": "pexels:19454629"
+  },
+  "prof-2": {
+   "src": "pexels:19454627"
+  },
+  "olive-1": {
+   "src": "pexels:19454628"
+  },
+  "olive-2": {
+   "src": "pexels:19454630"
+  },
+  "pilot-1": {
+   "src": "pexels:34778044"
+  },
+  "pilot-2": {
+   "src": "pexels:34778039"
+  },
+  "pilot-3": {
+   "src": "pexels:34778038"
+  },
+  "fox-1": {
+   "src": "pexels:13431101"
+  },
+  "fox-2": {
+   "src": "pexels:13431100"
+  },
+  "fox-3": {
+   "src": "pexels:13431104"
+  },
+  "drift-1": {
+   "src": "pexels:7494686"
+  },
+  "drift-2": {
+   "src": "pexels:7494681"
+  },
+  "drift-3": {
+   "src": "pexels:7494671"
+  },
+  "drift-4": {
+   "src": "pexels:7494677"
+  },
+  "drift-5": {
+   "src": "pexels:7494685"
+  },
+  "collar-1": {
+   "src": "pexels:36018377"
+  },
+  "bear-1": {
+   "src": "pexels:9563822"
+  },
+  "bear-2": {
+   "src": "pexels:9563824"
+  },
+  "bear-3": {
+   "src": "pexels:9563823"
+  },
+  "milk-1": {
+   "src": "pexels:10955935"
+  },
+  "milk-2": {
+   "src": "pexels:10955931"
+  },
+  "pole-1": {
+   "src": "pexels:11274799"
+  },
+  "pole-2": {
+   "src": "pexels:11274805"
+  },
+  "pole-3": {
+   "src": "pexels:11274802"
+  },
+  "quilt-1": {
+   "src": "pexels:6211660",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  "quilt-2": {
+   "src": "pexels:6211655",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  "monday-1": {
+   "src": "pexels:6211656",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  "monday-2": {
+   "src": "pexels:6211654"
+  },
+  "w-rain": {
+   "src": "pexels:7578329",
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "cut": true,
+   "ratio": "4:5"
+  },
+  "w-wind": {
+   "src": "pexels:7760016",
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "cut": true,
+   "ratio": "4:5"
+  },
+  "w-snow": {
+   "src": "pexels:11274802",
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "cut": true,
+   "ratio": "4:5"
+  },
+  "coal-1": {
+   "src": "pexels:10955939"
+  },
+  "coal-2": {
+   "src": "pexels:10955938"
+  },
+  "coal-3": {
+   "src": "pexels:10955934"
+  }
+ }
+}
