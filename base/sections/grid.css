@@ -23,15 +23,27 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 @media (max-width:899px){
 .grid:has(.card-row){grid-template-columns:1fr;padding:0 var(--g)}
 .card.big{grid-column:1/-1}.big .shot img{aspect-ratio:auto;height:calc(50vh - 112px);object-fit:cover;object-position:50% 24%}.big .nop{aspect-ratio:auto;height:calc(50vh - 112px)}.big .cap{padding:12px var(--g) 0;grid-template-columns:1fr auto;column-gap:16px}.big .nm{font:var(--wd) var(--t4)/1 D,R;-webkit-line-clamp:2}.big .pr{justify-content:end;align-content:start}.big .cap>:nth-child(n+3){grid-column:1/-1}
-.grid-columns{padding:0 var(--g)}.grid-columns .card:nth-child(even):not(.big){margin-top:28px;margin-bottom:-28px}.grid-columns .big .cap{padding:12px 0 0}
+.grid-columns{padding:0 var(--g)}.grid-columns .big .cap{padding:12px 0 0}
 }
 @media (min-width:700px) and (max-width:899px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.big .shot img,.big .nop{height:calc(46vh - 112px)}.shelf .card{width:27vw}.grid:has(.card-row){grid-template-columns:1fr 1fr}}
 @media (min-width:900px){
 .cat{padding-top:72px}.tools{padding-top:24px}.find{max-width:460px}.tool{margin-left:auto}.res{padding-bottom:22px}.none,.void{padding-top:30px}.shelf{padding-top:36px}.shelf+.shelf{padding-top:72px}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cap{padding:13px 14px 0}.shelf .card{width:clamp(220px,22.4vw,380px)}
-.grid-columns{padding:0 var(--g);align-items:start}.grid-columns .card .shot img{height:auto;aspect-ratio:auto;max-height:calc(100vh - 190px)}.grid-columns .card:nth-child(3n+2){margin-top:90px;margin-bottom:-90px}.grid-columns+.more{padding-top:120px}
+
 .grid:has(.card-row){grid-template-columns:repeat(2,minmax(0,1fr));padding:0 var(--g)}
 }
 @media (min-width:1200px){.grid-wall{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}}
 @media (max-height:500px) and (orientation:landscape){.tools{padding-top:8px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.card.big{grid-column:auto}.card .shot img,.big .shot img{height:auto;max-height:calc(100vh - 150px)}.shelf .card{width:24vw}}
 @media (hover:hover){.card>a:hover .shot img{transform:scale(1.035)}.card-tag .shot img{transition:none}.card-tag>a:hover .shot img{transform:none;filter:brightness(1.05)}}
+/* columns шире телефона: ровные три колонки без пустот. Не хватило товаров на последний ряд - последний занимает его целиком, рядом с фото его описание */
+.last1{display:none}
+@media (max-width:599px){.grid-columns .card:nth-child(even):not(.big){margin-top:28px;margin-bottom:-28px}}
+@media (min-width:600px){
+.grid-columns{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 var(--g)}.grid-columns .card:nth-child(n){grid-column:auto;margin:0}.grid-columns .card .shot img,.grid-columns .card .nop{aspect-ratio:var(--ratio);height:auto}
+.grid-columns .card:nth-child(n) .cap{padding:12px 0 0;grid-template-columns:1fr}.grid-columns .card:nth-child(n) .pr{justify-content:start}.grid-columns .card:nth-child(n) .nm{font-size:var(--t3)}
+.grid-columns .card:last-child:nth-child(3n+2){grid-column:span 2;--in:2}.grid-columns .card:last-child:nth-child(3n+1){grid-column:span 3;--in:3}
+.grid-columns .card:last-child:not(:nth-child(3n))>a{display:grid;grid-template-columns:calc((100% - var(--gap)*(var(--in) - 1))/var(--in)) 1fr;gap:var(--gap);align-items:stretch;height:auto}
+.grid-columns .card:last-child:not(:nth-child(3n)) .cap{align-content:center;gap:16px;padding:20px;background:var(--pale);border-radius:var(--r)}.grid-columns .card:last-child:not(:nth-child(3n)) .nm{font-size:var(--t5)}.grid-columns .card:last-child:not(:nth-child(3n)) .last1{display:block;max-width:30em;line-height:1.4}
+.grid-columns .card:last-child:nth-child(3n+2) .fav{right:calc((100% + var(--gap))/2 + 2px)}.grid-columns .card:last-child:nth-child(3n+1) .fav{right:calc((100% + var(--gap))*2/3 + 2px)}
+}
+@media (min-width:1200px){.grid-columns .card:last-child:not(:nth-child(3n)) .cap{padding:20px 48px}}

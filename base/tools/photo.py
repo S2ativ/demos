@@ -310,12 +310,23 @@ def extend(a, l, r, how, m=None):
     return np.clip(out, 0, 255).astype('uint8')
 
 
+def solid(m):
+    """Бирка, пряжка, белая нашивка внутри вещи: маска их пропускает, и они серели бы вместе с фоном. Закрытые дырки меньше 8% вещи возвращаем вещи."""
+    a = (m > 128).astype('uint8'); n, lab, st, _ = cv2.connectedComponentsWithStats(1 - a, connectivity=4); h, w = m.shape; add = np.zeros_like(a)
+    for i in range(1, n):
+        x, y, bw, bh, s = st[i]
+        if x > 0 and y > 0 and x + bw < w and y + bh < h and s < a.sum() * .08: add[lab == i] = 255
+    k = max(1, w // 400) * 2 + 1
+    return np.maximum(m, cv2.GaussianBlur(cv2.dilate(add, np.ones((k, k), 'uint8')), (0, 0), 1.2))
+
+
 def scene(im, path, p):
     """Кадр и карта глубины для живой сцены."""
     a = smooth_fill(np.asarray(im).copy(), p.get('clean', []))
     al = alpha_of(im, path, p); m = (al * 255).astype('uint8')
     sk = np.zeros_like(m) if p.get('people') is False else (skin(im, path, al) * 255).astype('uint8')
     if p.get('mask', 'both') == 'none': m[:] = 0
+    elif p.get('dim'): m = solid(m)
     x0, y0, x1, y1 = box(im, p); a, m, sk = a[y0:y1, x0:x1], m[y0:y1, x0:x1], sk[y0:y1, x0:x1]
     for q in p.get('nomask', []):  # соседние предметы, попавшие в маску
         h, w = m.shape; m[int(q[1] * h):int(q[3] * h), int(q[0] * w):int(q[2] * w)] = 0
@@ -373,7 +384,8 @@ def frames(im, path, p):
         if cut and up:
             h = min(H - y0, H) / (1 - top); w = h * ratio; up = max(0, h - H)
         y = max(0, min(y0 - top * h, H - h)) if not cut else max(0, H - h); cx = (x0 + x1) / 2; x = cx - at * w
-        if x1 > W * .985: x = min(x, W - w) if w <= W or x0 > W * .015 else x          # вещь обрезана краем снимка: этот край кадра не продлеваем, иначе виден срез
+        if fill == 'dark': pass                                                        # в полутьме срез гаснет сам, вещь стоит там, где ей место
+        elif x1 > W * .985: x = min(x, W - w) if w <= W or x0 > W * .015 else x          # вещь обрезана краем снимка: этот край кадра не продлеваем, иначе виден срез
         elif x0 < W * .015: x = max(x, 0)
         b = min(H, y + h - up)
         l, r = max(0, -x), max(0, x + w - W); c = [max(0, x) / W, y / H, min(W, x + w) / W, b / H]; cw = (c[2] - c[0]) * W

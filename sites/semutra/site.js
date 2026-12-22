@@ -11,6 +11,8 @@ export const config = {
   preload: ['fonts/display.woff2', 'fonts/text.woff2'],
   demo: 'Демо-версия, s2web, не официальный сайт',
   og: { photo: 'h1-d' },
+  // Боевой сайт: впишите адрес, например 'https://site.ru/'. Пусто - демо. Номер счетчика Метрики и данные продавца в демо не попадают
+  live: '', metrika: '', shop: { type: 'Florist', city: 'Казань', hours: '', seller: '' },
   note: 'Цены, наличие и сроки примерные',
   name: 'Семь утра',
   h1: 'Цветы, срезанные в семь утра',

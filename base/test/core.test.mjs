@@ -1,3 +1,4 @@
+import { itemData, prepare, robots, sitemap } from '../tools/live.mjs';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -99,6 +100,15 @@ test('таблица: варианты по строкам, отрезок, ск
 });
 
 const files = d => readdirSync(new URL('../' + d, import.meta.url)).filter(f => /\.(js|css)$/.test(f)).map(f => (d ? d + '/' : '') + f), read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+test('боевой режим: чего не хватает, говорит до сборки, а в демо ничего боевого нет', () => {
+  const site = (config, items = [{ id: 'a-1', name: 'Вещь', price: 100 }]) => ({ config: { page: [{ s: 'reviews' }, { s: 'grid' }], channels: ['whatsapp'], contacts: { whatsapp: '79001234567', address: 'Садовая, 1' }, reviews: { sample: true, list: [{}] }, demo: 'Демо', ...config }, items });
+  const d = prepare(site({ live: '', metrika: 12345678, shop: { seller: 'x' } })); assert.equal(d.config.demo, 'Демо'); assert.ok(!('metrika' in d.config) && !('live' in d.config) && !('shop' in d.config) && d.config.reviews);
+  const l = prepare(site({ live: 'https://a.ru/', metrika: '12345678' })); assert.deepEqual(l.errors, []); assert.equal(l.config.demo, ''); assert.equal(l.config.metrika, 12345678); assert.ok(!l.config.reviews && l.config.page.length === 1, 'придуманные отзывы не попадают на боевой сайт');
+  for (const bad of [{ live: 'a.ru' }, { live: 'https://a.ru/x' }, { live: 'https://a.ru/', contacts: {} }, { live: 'https://a.ru/', metrika: 'код' }, { live: 'https://a.ru/', contacts: { whatsapp: '7', address: 'Садовая (адрес примерный)' } }]) assert.ok(prepare(site(bad)).errors.length, JSON.stringify(bad));
+  assert.equal(prepare(site({ live: 'https://a.ru/' }, ['A', 'a', 'вещь', 'img', '../x'].map(id => ({ id, name: id })))).errors.length, 4);
+  const it = { id: 'a-1', name: '</script><b>', variants: [{ price: 5 }, { price: 7, stock: 0 }] }, t = itemData(l.config, it, {}), g = JSON.parse(t.match(/>(.*)<\/script>$/)[1])['@graph'][0]; assert.deepEqual([g.offers.lowPrice, g.offers.highPrice, g.offers.availability], [5, 7, 'https://schema.org/InStock']); assert.equal(t.split('</script>').length, 2);
+  assert.match(sitemap(l.config, l.items), /<loc>https:\/\/a\.ru\/a-1\/<\/loc>/); assert.match(robots(l.config), /Sitemap: https:\/\/a\.ru\/sitemap\.xml/);
+});
 test('база не знает нишу: ни одного слова про одежду, цветы или машины', () => {
   for (const f of [...files(''), ...files('core'), ...files('sections')]) { const m = read(f).match(/[^\n]{0,30}(одежд|куртк|пальто|пухов|шуб|свитер|помер[и]|меряйте|примерк|надеть|жарко|холодно|погод[аыу]|градус|букет|цветок|пробег)[^\n]{0,20}/i); if (m && !(f === 'core/fields.js' || f === 'core/booking.js' || f === 'sections/hero.js' && /погода, цвета/.test(m[0]))) assert.fail(`${f}: ${m[0]}`); }
 });

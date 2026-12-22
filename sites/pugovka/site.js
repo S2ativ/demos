@@ -1,16 +1,18 @@
 import { items, SIZES } from './items.js';
 export { items };
-const lamp = (label, photo, color, tone) => ({ label, photo, color, lamp: .8, sun: .6, go: 'Выбрать куртку', what: `цвет: ${label.toLowerCase()}` , ...(tone && { match: { tone } }) });
+const lamp = (label, photo, color, tone) => ({ label, photo, color, lamp: .5, sun: .6, go: 'Выбрать куртку', what: `цвет: ${label.toLowerCase()}` , ...(tone && { match: { tone } }) });
 
 export const config = {
   id: 'pugovka', trial: true,                                    // пробный сайт: publish.mjs не пустит его в main
   title: 'Пуговка - куртки детям на рост 98-140',
   description: 'Детские пуховики и куртки. Отметьте рост ребенка, покажем, что будет впору и на вырост.',
-  color: '#14110f',
+  color: '#57331b',
   icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#ffc936"/><g fill="#1b1a38"><circle cx="11" cy="11" r="3"/><circle cx="21" cy="11" r="3"/><circle cx="11" cy="21" r="3"/><circle cx="21" cy="21" r="3"/></g></svg>',
   preload: ['fonts/display.woff2', 'fonts/text.woff2'],
   demo: 'Демо-версия, s2web, не официальный сайт',
   og: { photo: 'h-raspberry-d', dark: true },
+  // Боевой сайт: впишите адрес, например 'https://site.ru/'. Пусто - демо. Номер счетчика Метрики и данные продавца в демо не попадают
+  live: '', metrika: '', shop: { type: 'ClothingStore', city: 'Казань', hours: '', seller: '' },
   note: 'Цены, размеры и наличие примерные',
   name: 'пуговка',
   h1: 'Куртки, чтобы гулять до темноты', dark: true, tint: [.09, .07, .06],

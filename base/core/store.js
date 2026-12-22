@@ -6,6 +6,8 @@ export function createStore(initial, { key, pick } = {}) {
   if (key) try { Object.assign(state, JSON.parse(localStorage.getItem(key)) || {}); } catch { /* приватный режим */ }
   return {
     get: () => state,
+    /** Перечитать: эти же данные поменяла другая страница сайта */
+    sync() { const prev = state; try { state = { ...state, ...JSON.parse(localStorage.getItem(key)) }; } catch { return; } subs.forEach(f => f(state, prev)); },
     set(patch) {
       const prev = state;
       state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };

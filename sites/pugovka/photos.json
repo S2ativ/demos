@@ -3,22 +3,26 @@
   "h-raspberry": {
    "mode": "hero",
    "src": "toys/img/raspberry.jpg",
-   "dim": 0.3
+   "dim": 0.5,
+   "shade": "#875029"
   },
   "h-red": {
    "mode": "hero",
    "src": "toys/img/red.jpg",
-   "dim": 0.3
+   "dim": 0.5,
+   "shade": "#875029"
   },
   "h-wine": {
    "mode": "hero",
    "src": "toys/img/wine.jpg",
-   "dim": 0.3
+   "dim": 0.5,
+   "shade": "#875029"
   },
   "h-mocha": {
    "mode": "hero",
    "src": "toys/img/mocha.jpg",
-   "dim": 0.3
+   "dim": 0.5,
+   "shade": "#875029"
   },
   "red": {
    "src": "toys/img/red.jpg",
