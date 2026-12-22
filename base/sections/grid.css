@@ -17,7 +17,7 @@ input[type=search]::-webkit-search-cancel-button{width:44px;height:44px;-webkit-
 /* tag: цена ярлыком на фото */
 .card-tag .cap{padding:10px 0 0}.card-tag .shot{overflow:visible;background:none}.card-tag .shot img,.card-tag .nop{border-radius:var(--r)}.card-tag .nm{font:var(--wd) var(--t3)/1.12 D,R}.card-tag .shot em{top:10px;bottom:auto;border-radius:0 var(--rb) var(--rb) 0}
 /* row: фото сбоку, текст рядом */
-.card-row>a{display:grid;grid-template-columns:42% 1fr;align-items:stretch;background:var(--pale);border-radius:var(--r);overflow:hidden}.card-row .shot{border-radius:0}.card-row .shot img,.card-row .nop{height:100%;min-height:150px}.card-row .cap{padding:16px 48px 16px 16px;align-content:space-between}.card-row .nm{font:var(--wd) var(--t4)/1.05 D,R}.card-row .fav{color:var(--ink)}.card-row .fav svg{fill:none}
+.card-row>a{display:grid;grid-template-columns:42% 1fr;align-items:stretch;background:var(--pale);border-radius:var(--r);overflow:hidden}.card-row .shot{border-radius:0}.card-row .shot img,.card-row .nop{height:100%;min-height:150px}.card-row .cap{padding:16px 48px 16px 16px;align-content:start;gap:10px}.card-row .nm{font:var(--wd) var(--t4)/1.05 D,R}.card-row .fav{color:var(--ink)}.card-row .fav svg{fill:none}
 /* полки по разделам */
 .shelf{padding-top:22px}.shelf+.shelf{padding-top:40px}.shh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:0 var(--g) 14px}.shh h3{font-size:var(--t5)}.shelf .card{width:min(42vw,300px)}
 @media (max-width:899px){

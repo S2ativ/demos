@@ -1,0 +1,8 @@
+@font-face{font-family:D;src:url(fonts/display.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:T;src:url(fonts/text.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:H;src:url(fonts/hand.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--ink:#17281e;--bg:#edf2ee;--pale:#dde6df;--mute:#4f6156;--soft:#5d7065;--rule:#c5d2c9;--edge:#93a89a;--accent:#b01650;--accent-text:#a31248;--btn:#1c3b2c;--btn-ink:#fff;--btn-hover:#2a5540;--band:#1c3b2c;--band-ink:#edf2ee;--foot:#f7c9d6;--field:#fff;--stage:#dfe6e0;
+--wd:400;--lh:1;--ls:-.015em;--rb:28px;--gap:14px;--gapy:36px;--ratio:4/5}
+@media (min-width:900px){:root{--gap:34px;--gapy:70px;--t6:72px;--t7:72px}}
+.find,.fl input,.fl textarea{border-radius:14px}.shot em{background:var(--accent);color:#fff}.card-tag .shot em{border-radius:0 20px 20px 0;padding:6px 14px 7px 12px}
+.logo{letter-spacing:0}.wordmark{letter-spacing:-.02em}

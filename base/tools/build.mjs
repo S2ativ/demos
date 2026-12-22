@@ -14,9 +14,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validate } from '../core/fields.js';
 import { esc } from '../core/util.js';
 import { og } from './og.mjs';
+import { credits } from './credits.mjs';
 import { makeCtx } from '../ctx.js';
 import { page } from '../page.js';
-import { datasets } from './datasets.mjs';
+import { datasets, goals } from './datasets.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2), oi = args.indexOf('--out'), out = oi < 0 ? root : resolve(args.splice(oi, 2)[1]);
@@ -28,7 +29,7 @@ if (!names.length) { console.error('Укажи сайт: node base/tools/build.m
 for (const name of names) {
   if (out === root && protectedDirs.includes(name)) throw new Error(`Папку ${name} трогать нельзя: ссылка уже у клиента`);
   const src = join(root, 'sites', name), dst = join(out, name);
-  const site = await import(pathToFileURL(join(src, 'site.js'))), { config, items } = data0 ? datasets[data0](site) : site;
+  const site = await import(pathToFileURL(join(src, 'site.js'))), { config, items } = data0 ? { ...datasets, ...goals }[data0](site) : site;
   const windows = { cart: ['cart'], inquiry: ['inquiry'], booking: ['booking'] }[config.goal || 'cart'];
   const parts = [...new Set(['top', ...config.page.map(o => o.s).filter(s => s !== 'idea'), 'item', ...windows, 'favs', 'filters', 'privacy', ...(config.compare ? ['compare'] : [])])];
   const more = [...(config.addons || []).map(a => join(root, 'base/addons', a)), ...(existsSync(join(src, 'idea.js')) ? [join(src, 'idea')] : [])], at = p => JSON.stringify(p);
@@ -62,6 +63,7 @@ ${(config.preload || []).map(f => `<link rel="preload" href="${f}" as="font" typ
   await Promise.all([writeFile(join(dst, 'index.html'), doc), writeFile(join(dst, 'app.js'), J),
     cp(join(src, 'fonts'), join(dst, 'fonts'), { recursive: true }),
     data0 ? symlink(join(src, 'img'), join(dst, 'img')) : cp(join(src, 'img'), join(dst, 'img'), { recursive: true, filter: f => !f.endsWith('photos.json') })]);
+  if (!data0) await credits(src);
   if (!data0) await og({ root, src, dst, config, photos, css: C });
   console.log(`${name}: ${items.length} позиций, html ${(doc.length / 1024).toFixed(0)} КБ, js ${(J.length / 1024).toFixed(0)} КБ`);
 }

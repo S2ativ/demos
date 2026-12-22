@@ -1,9 +1,84 @@
-{"defaults": {"mode": "photo"},
-"photos": {
-"h1": {"mode": "hero", "src": "pexels:19142360"}, "h2": {"mode": "hero", "src": "pexels:7498862"}, "h3": {"mode": "hero", "src": "pexels:38295054"}, "h4": {"mode": "hero", "src": "pexels:28871333"},
-"anturium": {"src": "pexels:19142360"}, "evkalipt": {"src": "pexels:7498862"}, "pion-rose": {"src": "pexels:38295054"}, "yarmarka": {"src": "pexels:28871333"},
-"pion-cream": {"src": "pexels:17229903"}, "pion-white": {"src": "pexels:32064426"}, "pion-mix": {"src": "pexels:14415006"}, "pion-dark": {"src": "pexels:37815494"},
-"ran-cream": {"src": "pexels:36534296"}, "ran-pink": {"src": "pexels:6341413"}, "ran-white": {"src": "pexels:15956089"}, "ran-many": {"src": "pexels:37242065"},
-"tulip-orange": {"src": "pexels:7358298"}, "tulip-coral": {"src": "pexels:7663219"}, "orange": {"src": "pexels:34654814"}, "yellow": {"src": "pexels:4466651"}, "gypso": {"src": "pexels:3147131"}, "gort": {"src": "pexels:18703646"},
-"hall": {"src": "pexels:37309559", "ratio": "3:2"}
-}}
+{
+ "defaults": {
+  "mode": "photo"
+ },
+ "photos": {
+  "h1": {
+   "mode": "hero",
+   "src": "pexels:19142360"
+  },
+  "h2": {
+   "mode": "hero",
+   "src": "pexels:7498862"
+  },
+  "h3": {
+   "mode": "hero",
+   "src": "pexels:36534296"
+  },
+  "h4": {
+   "mode": "hero",
+   "src": "pexels:28871333"
+  },
+  "anturium": {
+   "src": "pexels:19142360"
+  },
+  "evkalipt": {
+   "src": "pexels:7498862"
+  },
+  "pion-rose": {
+   "src": "pexels:38295054"
+  },
+  "yarmarka": {
+   "src": "pexels:28871333"
+  },
+  "pion-cream": {
+   "src": "pexels:17229903"
+  },
+  "pion-white": {
+   "src": "pexels:32064426"
+  },
+  "pion-mix": {
+   "src": "pexels:14415006"
+  },
+  "pion-dark": {
+   "src": "pexels:37815494"
+  },
+  "ran-cream": {
+   "src": "pexels:36534296"
+  },
+  "ran-pink": {
+   "src": "pexels:6341413"
+  },
+  "ran-white": {
+   "src": "pexels:15956089"
+  },
+  "ran-many": {
+   "src": "pexels:37242065"
+  },
+  "tulip-orange": {
+   "src": "pexels:7358298"
+  },
+  "tulip-coral": {
+   "src": "pexels:7663219"
+  },
+  "orange": {
+   "src": "pexels:34654814"
+  },
+  "yellow": {
+   "src": "pexels:4466651"
+  },
+  "gypso": {
+   "src": "pexels:3147131"
+  },
+  "hall": {
+   "src": "pexels:37309559",
+   "ratio": "3:2"
+  },
+  "pion-cream-2": {
+   "src": "pexels:19816127"
+  },
+  "pion-white-2": {
+   "src": "pexels:32583293"
+  }
+ }
+}

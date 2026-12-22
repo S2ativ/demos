@@ -4,7 +4,7 @@ import { clamp } from '../core/util.js';
 import { createScene, WIDE } from '../core/scene.js';
 /**
  * Первый экран с живой сценой. Не знает, что показывает: погода, цвета, комплектации, до и после - это просто кадры.
- * kind: full - фото на весь экран, текст слева; split - текст и фото рядом, на телефоне текст сверху; poster - кадр на весь экран и на телефоне, текст внизу.
+ * kind: full - фото на весь экран, текст слева; split - текст и фото рядом, на телефоне текст сверху; poster - вещь в темноте или на своем фоне, снимок без края переходит в цвет сайта (theme.css: --stage).
  * control: scale - шкала с отметкой; names - названия; swatch - цвета; line - одна линия между двумя кадрами (до и после).
  * scenes: [{ photo, label, say, go, match, what, color, snow, rain, fog, sun, veil, pane, lamp }]
  *   label - подпись на кнопке, say - то же для чтения вслух, go - текст главной кнопки, match - что показать первым в каталоге { поле: значение }, what - как это назвать («на -8°»).
@@ -29,8 +29,8 @@ export const acts = app => ({
 
 export function init(app) {
   const { cfg, photos } = app.ctx, root = $('#hero'), stage = $('#stage'), ctl = $('#ctl'), edge = $('#edge'), S = cfg.scenes, N = S.length, kind = root.dataset.kind, scale = root.dataset.ctl === 'scale', line = root.dataset.ctl === 'line' && N === 2;
-  const land = cfg.land ?? cfg.start ?? 0; let cur = calm() ? land : cfg.start || 0, raf = 0, busy = false, X0 = .5;
-  const view = createScene({ stage, photos, scenes: S, tint: cfg.tint, wide: WIDE[kind], aim: kind === 'full' ? .66 : .5, wake: cfg.wake });
+  const land = cfg.land ?? cfg.start ?? 0; let cur = calm() ? land : cfg.start || 0, raf = 0, busy = false, X0 = .5, turn = 0;   // turn: кто последний начал движение, тот и ведет линию
+  const view = createScene({ stage, photos, scenes: S, tint: cfg.tint, wide: WIDE[kind], aim: kind === 'split' ? .5 : kind === 'poster' ? .72 : .66, wake: cfg.wake });
 
   const pin = p => { ctl?.style.setProperty('--at', (p + .5) / N * 100 + '%'); if (!line) { const k = Math.round(p); $$('[data-act="scene"]').forEach((b, i) => b.setAttribute('aria-pressed', i === k)); } };
   /** Сцены a (слева) и b (справа), линия на x */
@@ -39,7 +39,7 @@ export function init(app) {
   function settle(byUser) {
     rest(); busy = false; if (line) return; const s = S[cur]; if (s.go) $('#heroGo').textContent = s.go;
     [cur - 1, cur + 1].forEach(i => S[i] && view.need(i)); if (!byUser) return;
-    if (s.match) { app.ctx.scene = s; for (const k of Object.keys(s.match)) if (app.st.filters[k] != null) app.st = { ...app.st, filters: { ...app.st.filters, [k]: s.match[k] } }; app.draw(true); }
+    if (s.match) { app.ctx.scene = s; for (const k of Object.keys(s.match)) if (app.st.filters[k] != null) app.st = { ...app.st, filters: { ...app.st.filters, [k]: s.match[k] } }; app.draw($('#list').getBoundingClientRect().top < innerHeight); } // плавная смена списка на миг глушит касания, поэтому только когда список виден
     $('#heroSay').textContent = (s.say || s.label) + (s.match ? `. ${app.ctx.n(app.cat.query({ filters: s.match }).total)}` : '');
   }
   function run(from, to, ms, step, done) {
@@ -50,8 +50,8 @@ export function init(app) {
   const slideLine = (x, ms, done) => run(X0, x, ms, v => { X0 = v; rest(); }, done);
   async function to(i, ms, byUser) {
     if (line) { busy = true; return slideLine(i ? .06 : .94, ms, () => { busy = false; }); }
-    if (i === cur) return settle(byUser); const was = cur, cold = i > cur, a = Math.min(i, cur), b = Math.max(i, cur); busy = true; cur = i;
-    await Promise.all([view.need(was), view.need(i)]); if (cur !== i) return;
+    if (i === cur) return settle(byUser); const was = cur, cold = i > cur, a = Math.min(i, cur), b = Math.max(i, cur); busy = true; cur = i; const my = ++turn;
+    await Promise.all([view.need(was), view.need(i)]); if (my !== turn) return;
     run(0, 1, ms, k => wipe(a, b, cold ? 1 - k : k, was + (i - was) * k), () => settle(byUser));
   }
   const go = (i, byUser) => { stop(); if (busy) { cancelAnimationFrame(raf); rest(); } to(i, 900, byUser); };
@@ -60,7 +60,7 @@ export function init(app) {
   let d = null, block = 0;
   const X = e => clamp((e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth, 0, 1), Y = e => clamp((e.clientY - stage.getBoundingClientRect().top) / stage.clientHeight, 0, 1);
   stage.addEventListener('pointermove', e => { if (!d && !busy && e.pointerType === 'mouse') view.light(X(e), Y(e)); });
-  if (N > 1) stage.addEventListener('pointerdown', e => { if (e.button) return; stop(); if (busy) { cancelAnimationFrame(raf); settle(); } d = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  if (N > 1) stage.addEventListener('pointerdown', e => { if (e.button) return; stop(); turn++; if (busy) { cancelAnimationFrame(raf); settle(); } d = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
   stage.addEventListener('pointermove', e => {
     if (!d || d.id !== e.pointerId) return;
     if (!d.on) {
@@ -83,7 +83,7 @@ export function init(app) {
   /* палец на шкале: отметка под ним, кадр меняется в той же доле */
   if (scale) {
     let r = null; const part = p => { const a = Math.min(Math.floor(p), N - 2); wipe(a, a + 1, 1 - (p - a), p); return a; };
-    ctl.addEventListener('pointerdown', e => { if (!e.button) { stop(); r = { id: e.pointerId, x: e.clientX }; } });
+    ctl.addEventListener('pointerdown', e => { if (!e.button) { stop(); turn++; r = { id: e.pointerId, x: e.clientX }; } });
     ctl.addEventListener('pointermove', e => { if (!r || r.id !== e.pointerId) return; if (!r.on) { if (Math.abs(e.clientX - r.x) < 6) return; r.on = true; cancelAnimationFrame(raf); busy = true; ctl.setPointerCapture?.(r.id); } const b = ctl.getBoundingClientRect(); r.p = clamp((e.clientX - b.left) / b.width * N - .5, 0, N - 1); const a = part(r.p); view.need(a); view.need(a + 1); });
     const rup = e => { if (!r || r.id !== e.pointerId) return; const g = r; r = null; if (!g.on) return; block = performance.now(); cur = Math.round(g.p); run(g.p, cur, 240, part, () => settle(true)); };
     ctl.addEventListener('pointerup', rup); ctl.addEventListener('pointercancel', rup); ctl.addEventListener('dragstart', e => e.preventDefault());

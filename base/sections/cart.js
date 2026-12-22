@@ -12,7 +12,7 @@ const sum = (t, T) => `${t.promos.map(p => `<div class="promo${p.done ? ' done' 
 <dl class="sum"><div><dt>${esc(T.goods)}</dt><dd>${money(t.goods)}</dd></div>${t.discount ? `<div class="red"><dt>${esc(T.discount)}</dt><dd>−${money(t.discount)}</dd></div>` : ''}${t.way ? `<div class="wayc"><dt>${esc(t.way.label)}</dt><dd>${cost(t.delivery, T)}</dd></div>` : ''}<div class="tot"><dt>${esc(T.total)}</dt><dd>${money(t.total)}</dd></div></dl>`;
 
 export function acts(app) {
-  const { ctx, cfg, cart } = app, { T } = ctx, ways = cfg.delivery || []; let way = ways[0]?.id, form = {}, sent = null;
+  const { ctx, cfg, cart } = app, { T } = ctx, ways = cfg.delivery || []; const form = app.form = {}; let way = ways[0]?.id, sent = null;  // form живет только в памяти, дополнение может заранее вписать свое поле
   const now = () => ways.find(d => d.id === way), ship = id => cost(cart.totals(id).delivery, T);           // цена доставки сразу с учетом акций
   function draw() {
     const d = $('#cart'), y = d.scrollTop, ls = cart.lines();

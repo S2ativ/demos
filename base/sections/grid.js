@@ -36,13 +36,14 @@ export { fits };
 let shown = STEP; const key = app => `shown:${app.cfg.id}`;
 export function draw(app, anim) {
   const { ctx, cat, st } = app, o = opt(ctx), paint = () => {
-    ctx.q = st.q; if (app.fresh) { shown = STEP; app.fresh = false; try { sessionStorage.removeItem(key(app)); } catch { /* нет */ } }
+    ctx.q = st.q; const fresh = app.fresh; if (app.fresh) { shown = STEP; app.fresh = false; try { sessionStorage.removeItem(key(app)); } catch { /* нет */ } }
     const s = ctx.scene, r = cat.query(st), act = cat.active(st), mk = s?.match && Object.keys(s.match)[0], only = mk && st.filters[mk] != null && String([].concat(st.filters[mk])) === String([].concat(s.match[mk])), chips = act.filter(a => !(only && a.key === mk)), some = act.length > 0 || !!st.q || !!st.section;
     $('#catN').textContent = ctx.n(r.total); $('#catFor').textContent = only && act.length === [].concat(s.match[mk]).length ? s.what : some ? ctx.T.found : ctx.T.inShop;
     $('#list').innerHTML = list(byScene(app, r.items), ctx, o, shown, some || st.sort !== 'default' || !!s?.match);
     $('#chips').innerHTML = `${s?.match ? `<button data-act="only" aria-pressed="${!!only}">${esc(only ? s.what : ctx.t('only', { what: s.what }))}${only ? ' ' + I.close : ''}</button>` : ''}${cat.sections.length > 1 ? `<button data-act="section" data-s="all" aria-pressed="${!st.section}">${esc(ctx.T.all)}</button>${cat.sections.map(x => `<button data-act="section" data-s="${x.id}" aria-pressed="${st.section === x.id}">${esc(x.label)}</button>`).join('')}` : ''}${chips.map(a => `<button class="on" data-act="unfilter" data-k="${a.key}" data-v="${raw(Array.isArray(a.value) || cat.fields[a.key].kind === 'span' ? '' : a.value)}" aria-label="Убрать: ${esc(a.label)}">${esc(a.label)} ${I.close}</button>`).join('')}`;
     $('#res').innerHTML = some && r.total ? `<button data-act="reset">${ctx.t('showAll', { n: cat.items.length })}</button>` : s?.match && st.sort === 'default' ? esc(ctx.t('sortedFor', { what: s.what })) : '';
     $('#filN').hidden = !chips.length; $('#filN').textContent = chips.length; if ($('#q').value !== st.q) $('#q').value = st.q;
+    if (fresh && $('#list').getBoundingClientRect().top < 0) $('#catalog').scrollIntoView({ behavior: 'instant' });   // искали из середины списка: он стал другим, показываем его начало
   };
   const cls = document.documentElement.classList;
   if (anim && !layers.size) morph(paint, { before: () => cls.add('vt-list'), done: () => cls.remove('vt-list') }); else paint();
