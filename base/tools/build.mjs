@@ -11,6 +11,8 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validate } from '../core/fields.js';
+import { esc } from '../core/util.js';
+import { og } from './og.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2), oi = args.indexOf('--out'), out = oi < 0 ? root : resolve(args.splice(oi, 2)[1]);
@@ -33,12 +35,15 @@ for (const name of names) {
   const J = js.outputFiles[0].text, C = css.outputFiles[0].text;
   const data = JSON.stringify({ config, items, photos }).replace(/</g, '\\u003c');
   const ver = createHash('sha1').update(J + C + data).digest('hex').slice(0, 8);
+  const url = config.url || `https://s2ativ.github.io/demos/${name}/`;                  // мессенджерам нужен полный адрес картинки
   const html = page({ config, items, photos });
   // Подсказка браузеру, что важнее всего на первом экране
   const doc = `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
-<title>${config.title}</title><meta name="description" content="${config.description}"><meta name="theme-color" content="${config.color}">
+<title>${esc(config.title)}</title><meta name="description" content="${esc(config.description)}">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="${esc(url)}"><meta property="og:site_name" content="${esc(config.name)}"><meta property="og:title" content="${esc(config.title)}"><meta property="og:description" content="${esc(config.description)}"><meta property="og:image" content="${esc(url)}og.jpg?v=${ver}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="${config.color}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(config.icon)}">
 ${(config.preload || []).map(f => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join('')}
 <style>${C}</style></head><body>${html}
@@ -47,5 +52,6 @@ ${(config.preload || []).map(f => `<link rel="preload" href="${f}" as="font" typ
   await Promise.all([writeFile(join(dst, 'index.html'), doc), writeFile(join(dst, 'app.js'), J),
     cp(join(own, 'fonts'), join(dst, 'fonts'), { recursive: true }),
     cp(join(src, 'img'), join(dst, 'img'), { recursive: true, filter: f => !f.endsWith('photos.json') })]);
+  await og({ root, src, dst, config, photos, css: C });
   console.log(`${name}: ${items.length} позиций, html ${(doc.length / 1024).toFixed(0)} КБ, js ${(J.length / 1024).toFixed(0)} КБ`);
 }

@@ -8,8 +8,11 @@
   photo  хороший снимок: кадрирование, размеры.
   shelf  слабый снимок (сторис, вешалка). Исходный фон остается. "obj": [x0,y0,x1,y1] - рамка вещи в долях кадра:
          по ней все вещи получаются одного размера и на одной высоте. Свет выравнивается слегка, цвет не меняется.
-  scene  кадр для живого первого экрана (base/core/scene.js). Рядом с фото пишет карту <имя>-map.webp:
-         R фигура, G глубина, B складки. По ней сцена двигает свет, снег и планы. Цвет вещи не меняется.
+  hero   кадры первого экрана без ручной работы: достаточно {"mode": "hero", "src": ...}. Скрипт сам находит вещь,
+         кадрирует ее для компьютера (<имя>-d), телефона (<имя>-m) и миниатюры (<имя>-t), продлевает фон и пишет карты.
+         "dim": 0.3 для слабых снимков: фон уходит в тень. "m": другой исходник для телефона, "at": где вещь по ширине (0..1).
+  scene  то же, но кадр задан руками. Рядом с фото пишет карту <имя>-map.webp:
+         R: 0 фон, половина - лицо, волосы и кожа (свет на них не попадает), полная - сама вещь. G глубина, B складки. По ней сцена двигает свет, снег и планы. Цвет вещи не меняется.
          "crop" кадр, "pad": [слева, справа] продлить фон ("fill": edge ровная стена, mirror лес, dark темнота),
          "clean": [[x0,y0,x1,y1]] убрать мелочь с ровного фона, "dim": 0.3 увести слабый фон в тень.
   lift   вещь на ровном фоне. Только если она целиком в кадре и вырезалась чисто: сверить с исходником глазами.
@@ -110,6 +113,34 @@ def pick(im, path, keep, drop, grow):
     if grow:
         m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow * 2 + 1,) * 2))
     return cv2.GaussianBlur(m, (0, 0), 1.2)
+
+
+def skin(im, path, a):
+    """Лицо, волосы, руки: на них живой свет не попадает. MediaPipe, лицензия Apache 2.0."""
+    ys, xs = np.where(a > .5)
+    if not len(xs):
+        return np.zeros(a.shape, np.float32)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+
+    def make():
+        from ai_edge_litert.interpreter import Interpreter
+        net = Interpreter(fetch('https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',
+                                os.path.join(MODELS, 'selfie_multiclass.tflite')))
+        net.allocate_tensors(); i, o = net.get_input_details()[0]['index'], net.get_output_details()[0]['index']; rgb = np.asarray(im)
+
+        def run(cx, cy, s):
+            k = 256 / s; M = np.float32([[k, 0, 128 - cx * k], [0, k, 128 - cy * k]])
+            c = cv2.warpAffine(rgb, M, (256, 256), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
+            net.set_tensor(i, (c[None] / 255.).astype(np.float32)); net.invoke(); z = net.get_tensor(o)[0]
+            e = np.exp(z - z.max(-1, keepdims=True)); e /= e.sum(-1, keepdims=True)
+            return cv2.warpAffine(e[..., 1:4].sum(-1), M, im.size, flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+        w, h = x1 - x0, y1 - y0; near = min(w, h)
+        m = np.maximum(run((x0 + x1) / 2, (y0 + y1) / 2, max(w, h) * 1.1), run((x0 + x1) / 2, y0 + near * .3, near))
+        return Image.fromarray((m.clip(0, 1) * 255).astype('uint8'))
+    m = np.asarray(cached(path, f'skin{x0}-{y0}-{x1}-{y1}', make)).astype(np.float32) / 255
+    g = max(3, int(max(x1 - x0, y1 - y0) / 90))  # с запасом: край капюшона и воротник у лица тоже без света
+    m = cv2.dilate((m > .3).astype('uint8'), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (g * 2 + 1,) * 2)).astype(np.float32)
+    return cv2.GaussianBlur(m, (0, 0), g * .8)
 
 
 def alpha_of(im, path, p):
@@ -245,10 +276,22 @@ def smooth_fill(a, boxes):
     return a
 
 
-def extend(a, l, r, how):
+def extend(a, l, r, how, m=None):
     """Продлевает фон в стороны, чтобы человеку хватило воздуха на широком экране."""
     if how == 'mirror':
         return cv2.copyMakeBorder(a, 0, 0, l, r, cv2.BORDER_REFLECT_101)
+    if how == 'soft':  # сложный фон: дальше от снимка он уходит в расфокус. Человека перед этим убираем, чтобы не отразился
+        h, w = a.shape[:2]; k = 360 / w; s = (360, max(1, round(h * k)))
+        hole = cv2.dilate(cv2.resize(m, s, interpolation=cv2.INTER_AREA), np.ones((15, 15), 'uint8')); hole = (hole > 20).astype('uint8') * 255
+        b = cv2.GaussianBlur(cv2.inpaint(cv2.resize(a, s, interpolation=cv2.INTER_AREA), hole, 7, cv2.INPAINT_TELEA), (0, 0), 3)
+        L, R = round(l * k) + 1, round(r * k) + 1; n = min(359, max(L, R)); b = cv2.copyMakeBorder(b, 0, 0, L, R, cv2.BORDER_REFLECT_101)
+        b1, b2 = cv2.GaussianBlur(b, (0, 0), 7), cv2.GaussianBlur(b, (0, 0), 26)
+        up = lambda z: cv2.resize(z[:, 1:-1] if min(L, R) > 1 else z, (w + l + r, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+        x = np.arange(w + l + r, dtype=np.float32); far = np.maximum(l - x, x - l - w).clip(0) / max(l, r, 1); far = np.clip(far * 1.6, 0, 1)[None, :, None]
+        o = up(b1) * (1 - far) + up(b2) * far + np.random.default_rng(4).normal(0, 1.6, (h, w + l + r, 1))
+        e = w * .16; t = np.minimum(np.where(l, (x - l) / e, 1), np.where(r, (l + w - x) / e, 1)).clip(0, 1); t = (t * t * (3 - 2 * t))[None, :, None]
+        base = np.zeros_like(o); base[:, l:l + w] = a; keep = np.zeros((h, w + l + r, 1), np.float32); keep[:, l:l + w, 0] = m / 255.
+        t = np.maximum(t, keep); return np.clip(base * t + o * (1 - t), 0, 255).astype('uint8')
     if how == 'dark':
         return cv2.copyMakeBorder(a, 0, 0, l, r, cv2.BORDER_REPLICATE)
     n = max(8, a.shape[1] // 40); g = np.random.default_rng(2)
@@ -262,24 +305,28 @@ def extend(a, l, r, how):
     out = np.hstack([L, a, R]).astype(np.float32); s = n * 3
     for i in range(s):  # мягкий стык
         t = i / s
-        if l: out[:, l + i] = out[:, l + i] * t + L[:, -1 - (i % n)] * (1 - t)
-        if r: out[:, l + a.shape[1] - 1 - i] = out[:, l + a.shape[1] - 1 - i] * t + R[:, i % n] * (1 - t)
+        if l: out[:, l + i] = out[:, l + i] * t + L[:, -1 - (i % min(n, L.shape[1]))] * (1 - t)
+        if r: out[:, l + a.shape[1] - 1 - i] = out[:, l + a.shape[1] - 1 - i] * t + R[:, i % min(n, R.shape[1])] * (1 - t)
     return np.clip(out, 0, 255).astype('uint8')
 
 
 def scene(im, path, p):
     """Кадр и карта глубины для живой сцены."""
     a = smooth_fill(np.asarray(im).copy(), p.get('clean', []))
-    m = (alpha_of(im, path, p) * 255).astype('uint8')
+    al = alpha_of(im, path, p); m = (al * 255).astype('uint8')
+    sk = np.zeros_like(m) if p.get('people') is False else (skin(im, path, al) * 255).astype('uint8')
     if p.get('mask', 'both') == 'none': m[:] = 0
-    x0, y0, x1, y1 = box(im, p); a, m = a[y0:y1, x0:x1], m[y0:y1, x0:x1]
+    x0, y0, x1, y1 = box(im, p); a, m, sk = a[y0:y1, x0:x1], m[y0:y1, x0:x1], sk[y0:y1, x0:x1]
     for q in p.get('nomask', []):  # соседние предметы, попавшие в маску
         h, w = m.shape; m[int(q[1] * h):int(q[3] * h), int(q[0] * w):int(q[2] * w)] = 0
     if a.shape[1] < 1000 and p.get('mode') == 'scene':
-        k = 1000 / a.shape[1]; f = lambda z: cv2.resize(z, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC); a, m = f(a), f(m)
+        k = 1000 / a.shape[1]; f = lambda z: cv2.resize(z, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC); a, m, sk = f(a), f(m), f(sk)
+    if p.get('up'):
+        u = round(p['up'] * a.shape[0]); T = lambda z: z.swapaxes(0, 1)
+        a = np.ascontiguousarray(T(extend(np.ascontiguousarray(T(a)), u, 0, p.get('fill', 'edge'), np.ascontiguousarray(T(m))))); m, sk = (cv2.copyMakeBorder(z, u, 0, 0, 0, cv2.BORDER_CONSTANT) for z in (m, sk))
     W = a.shape[1]; l, r = (round(v * W) for v in p.get('pad', [0, 0]))
     if l or r:
-        a = extend(a, l, r, p.get('fill', 'edge')); m = cv2.copyMakeBorder(m, 0, 0, l, r, cv2.BORDER_CONSTANT)
+        a = extend(a, l, r, p.get('fill', 'edge'), m); m, sk = (cv2.copyMakeBorder(z, 0, 0, l, r, cv2.BORDER_CONSTANT) for z in (m, sk))
     h, w = m.shape
     soft = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), 'uint8'), iterations=max(1, w // 220)), (0, 0), w / 60) / 255.
     if p.get('dim'):  # слабый фон в тень: вещь остается своего цвета
@@ -299,13 +346,45 @@ def scene(im, path, p):
     deep = np.clip(soft * .75 + np.linspace(0, .25, h)[:, None], 0, 1) * 255
     k = 900 / w
     small = lambda z: cv2.resize(z.astype(np.float32), (900, round(h * k)), interpolation=cv2.INTER_AREA)
-    return Image.fromarray(a), Image.fromarray(np.dstack([small(m), small(deep), small(fold)]).clip(0, 255).astype('uint8'))
+    return Image.fromarray(a), Image.fromarray(np.dstack([small(m * (1 - sk / 510.)), small(deep), small(fold)]).clip(0, 255).astype('uint8'))
+
+
+def frames(im, path, p):
+    """Кадры первого экрана из одного снимка: где вещь и сколько вокруг воздуха, решает скрипт."""
+    if not p.get('keep'):  # вещь на стойке: точка в самой толстой части вещи отделяет ее от вешалки и соседей
+        a0 = (np.asarray(matte(im, path)) > 128).astype('uint8')
+        if p.get('dim') and a0.any():
+            z = cv2.distanceTransform(a0, cv2.DIST_L2, 5); y, x = np.unravel_index(z.argmax(), z.shape); p = {**p, 'keep': [[round(x / im.width, 3), round(y / im.height, 3)]]}
+    a = alpha_of(im, path, p); W, H = im.size; k, lab, st, _ = cv2.connectedComponentsWithStats((a > .5).astype('uint8'))
+    if k > 2:  # птица или змей в стороне кадр не раздвигают
+        a = a * (np.isin(lab, [i for i in range(k) if i == 0 or st[i, 4] > st[1:, 4].max() * .15]))
+    ys, xs = np.where(a > .5)
+    x0, x1, y0, y1 = (xs.min(), xs.max() + 1, ys.min(), ys.max() + 1) if len(xs) else (W * .2, W * .8, H * .1, H * .9)
+    fw, fh = x1 - x0, y1 - y0; cut = y1 > H * .985; tall = fh > fw * 2
+    rgb = np.asarray(im).astype(np.float32); n = max(8, W // 40)  # ровный ли фон у краев: стену продлеваем цветом, сложный фон уводим в расфокус
+    line = [z.mean(axis=1).mean(axis=1) for z in (rgb[:, :n], rgb[:, -n:])]
+    rough = max(np.mean(np.abs(v - cv2.GaussianBlur(v[:, None].astype(np.float32), (0, 0), H / 25)[:, 0]) > 4) for v in line)
+    fill = p.get('fill') or ('dark' if p.get('dim') else 'edge' if rough < .12 else 'soft'); out = {}
+
+    def crop(ratio, size, top, at):
+        """size - доля высоты под вещь, top - воздух сверху, at - середина вещи по ширине. Возвращает crop и pad в долях."""
+        h = min(H, max(fh / size, fw / (.86 * ratio) if ratio < 1 else 0)); w = h * ratio
+        up = max(0, top * h - y0) if not cut else max(0, h - H, top * h - (y0 - (H - h)))  # над головой нет места под шапку сайта: продлеваем фон вверх
+        if cut and up:
+            h = min(H - y0, H) / (1 - top); w = h * ratio; up = max(0, h - H)
+        y = max(0, min(y0 - top * h, H - h)) if not cut else max(0, H - h); cx = (x0 + x1) / 2; x = cx - at * w; b = min(H, y + h - up)
+        l, r = max(0, -x), max(0, x + w - W); c = [max(0, x) / W, y / H, min(W, x + w) / W, b / H]; cw = (c[2] - c[0]) * W
+        return {'crop': c, 'pad': [l / cw, r / cw], 'up': up / (b - y), 'fill': fill}
+    out['d'] = crop(1.72, p.get('big', 1.02 if tall and not cut else .86), .12, p.get('at', .62))
+    out['m'] = crop(.74, .82, .14, .5)
+    out['t'] = {'crop': [max(0, ((x0 + x1) / 2 - fw * .52) / W), max(0, (y0 - fh * .03) / H), min(1, ((x0 + x1) / 2 + fw * .52) / W), min(1, (y0 + fw * 1.04) / H)]}
+    return p, out
 
 
 def warm(conf, only):
     """Сначала все маски одной моделью, потом другой: модель не перезагружается на каждом фото."""
     todo = [{**conf.get('defaults', {}), **p} for n, p in conf['photos'].items() if not only or n in only]
-    todo = [(p, *source(p['src'], p.get('from', 2200))) for p in todo if p.get('cut') or p.get('mode') in ('lift', 'scene')]
+    todo = [(p, *source(p['src'], p.get('from', 2200))) for p in todo if p.get('cut') or p.get('mode') in ('lift', 'scene', 'hero')]
     for p, im, path in todo:
         if p.get('mask', 'both') != 'pick':
             matte(im, path)
@@ -324,6 +403,26 @@ def main():
 
     warm(conf, only)
 
+    def hero(name, p, im, path):
+        q, fr = frames(im, path, p)
+        if p['src'].startswith('pexels:') and 'from' not in p:  # вещь в кадре мелкая: берем исходник крупнее, чтобы хватило на большой экран
+            c = fr['d']; w = (c['crop'][2] - c['crop'][0]) * im.width * (1 + sum(c['pad']))
+            if w < 1700:
+                p = {**p, 'from': round(min(4600, 2200 * 1900 / w))}; im, path = source(p['src'], p['from']); q, fr = frames(im, path, p)
+        for k, f in fr.items():
+            i2, p2, q2, f2 = im, path, q, f
+            if k == 'm' and p.get('m'):
+                i2, p2 = source(p['m'], p.get('from', 2200)); q2, f2 = frames(i2, p2, {**p, 'keep': None}); f2 = f2['m']
+            conf2 = {**q2, **f2, 'mode': 'scene'}; n = f'{name}-{k}'
+            if k == 't':
+                x0, y0, x1, y1 = box(i2, conf2); pic = light(i2, q2).crop((x0, y0, x1, y1)); e = {'w': pic.width, 'h': pic.height, 'sizes': save(pic, out, n, [200], 78)}
+            else:
+                pic, mp = scene(i2, p2, conf2)
+                r = np.asarray(mp)[..., 0] > 60; yy, xx = np.where(r); at = [round(float((xx.min() + xx.max()) / 2 / r.shape[1]), 3), round(float((yy.min() + yy.max()) / 2 / r.shape[0]), 3)] if len(xx) else [.5, .5]
+                e = {'w': pic.width, 'h': pic.height, 'sizes': save(pic, out, n, [1000, 1900] if k == 'd' else [800, 1300], p.get('quality', 72)), 'map': 1, 'at': at}
+                mp.save(os.path.join(out, f'{n}-map.webp'), quality=82, method=4)
+            c = pic.resize((1, 1), Image.BOX).getpixel((0, 0)); e['color'] = '#%02x%02x%02x' % c; man[n] = e; print(n, e, flush=True)
+
     def one(name, p):
         if only and name not in only:
             return
@@ -332,6 +431,8 @@ def main():
             if f.startswith(name + '-') and f[len(name) + 1:].replace('cut-', '').split('.')[0].isdigit():
                 os.remove(os.path.join(out, f))
         im, path = source(p['src'], p.get('from', 2200))
+        if p.get('mode') == 'hero':
+            return hero(name, p, im, path)
         b = box(im, p); q = p.get('quality', 74); widths = p.get('widths', [480, 900, 1500])
         mode = p.get('mode', 'photo')
         if mode == 'scene':
@@ -369,9 +470,13 @@ def main():
         for r in [pool.submit(one, n, p) for n, p in conf['photos'].items()]:
             r.result()
     if os.path.exists(mf):  # рядом мог работать второй запуск
-        man = {**json.load(open(mf)), **{k: v for k, v in man.items() if not only or k in only}}
-    man = {k: man[k] for k in conf['photos'] if k in man}
+        man = {**json.load(open(mf)), **{k: v for k, v in man.items() if not only or k in only or k[:-2] in only}}
+    ok = {n for k, p in conf['photos'].items() for n in ([f'{k}-{x}' for x in 'dmt'] if {**base, **p}.get('mode') == 'hero' else [k])}
+    man = {k: v for k, v in man.items() if k in ok}
     json.dump(man, open(mf, 'w'), ensure_ascii=False, indent=0)
+    good = {'photos.json'} | {f'{n}-{w}.webp' for n, e in man.items() for w in e['sizes'] + [f'cut-{x}' for x in e.get('cut', [])] + (['map'] if e.get('map') else [])}
+    for f in set(os.listdir(out)) - good:  # от прошлых версий ничего не остается
+        os.remove(os.path.join(out, f))
 
 
 if __name__ == '__main__':

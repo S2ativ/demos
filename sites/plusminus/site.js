@@ -10,6 +10,7 @@ export const config = {
   icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e8391d"/><path d="M7 11h18M16 4v14M7 25h18" stroke="#fff" stroke-width="5"/></svg>',
   preload: ['fonts/display.woff2', 'fonts/text.woff2'],
   demo: 'Демо-версия, s2web, не официальный сайт',            // пустая строка убирает метку
+  og: { photo: 's-8-d' },                                      // картинка для ссылки в мессенджере
   note: 'Цены, наличие и температуры примерные',
   name: 'плюс-минус',
   h1: 'Верхняя одежда на любую погоду',
@@ -32,22 +33,21 @@ export const config = {
   },
   sizeHint: 'Размеры российские. Сомневаетесь между двумя - берите больший, под низ наденете свитер.',
 
-  // Первый экран. photo - кадр с вырезанной фигурой; либо cut + bg - вещь без модели на ровном цвете
-  // Первый экран. photo: кадры <имя>-d и <имя>-m, thumb: снимок на шкале. snow, rain, fog - погода в сцене, sun - теплота света, veil - светлая дымка под текстом
+  // Первый экран. photo: имя кадра из photos.json (mode: hero), остальное готовит скрипт. snow, rain, fog - погода в сцене, sun - теплота света, veil - светлая дымка под текстом
   start: 15, land: -8, alt: 'Человек в верхней одежде на улице',
   scenes: [
-    { t: 15, photo: 's15', thumb: 't15', rain: .55, sun: .3, focus: [.5, .7] },
-    { t: 8, photo: 's8', thumb: 't8', sun: .6, focus: [.5, .4] },
-    { t: 0, photo: 's0', thumb: 't0', fog: .35, sun: .5, veil: .8, focus: [.7, .3] },
-    { t: -8, photo: 's-8', thumb: 't-8', snow: .4, sun: .35, focus: [.4, .35] },
-    { t: -20, photo: 's-20', thumb: 't-20', snow: 1, fog: .5, sun: .1, veil: .75, focus: [.5, .4] }
+    { t: 15, photo: 's15', rain: .55, sun: .3 },
+    { t: 8, photo: 's8', sun: .6 },
+    { t: 0, photo: 's0', fog: .35, sun: .5, veil: .8 },
+    { t: -8, photo: 's-8', snow: .4, sun: .35 },
+    { t: -20, photo: 's-20', snow: 1, fog: .5, sun: .1, veil: .75 }
   ],
   weather: {
-    title: 'Градусы - еще не все',
+    title: 'Выберите по погоде',
     list: [
-      { id: 'дождь', photo: 'w-rain', text: 'Не промокнет' },
-      { id: 'ветер', photo: 'w-wind', text: 'Не продует' },
-      { id: 'снег', photo: 'w-snow', text: 'Можно и в сугроб' }
+      { id: 'дождь', photo: 'w-rain', text: 'Не промокает' },
+      { id: 'ветер', photo: 'w-wind', text: 'Защита от ветра' },
+      { id: 'снег', photo: 'w-snow', text: 'Теплое на снег' }
     ]
   },
 
