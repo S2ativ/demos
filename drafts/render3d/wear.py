@@ -20,7 +20,9 @@ def rusty(name,base,rough,metal,amount,scale=3,col='#634737'):
 FL=pl.location.z
 # ---------- колодки: новая толщина и почти голая пластина
 def padset(worn):
-    lin=mat('lin%d'%worn,hexc('#4a443f' if not worn else '#4d4640'),.92 if not worn else .72); bump(lin,34,.9,.02,8); pt=rusty('plt%d'%worn,'#24272b',.45,.4,.22 if worn else .0,4) if worn else mat('plt0',hexc('#24272b'),.42,.4)
+    lin=mat('lin%d'%worn,hexc('#75695f' if not worn else '#6d6259'),.92 if not worn else .72); bump(lin,34,.9,.02,8)
+    tc=node(lin,'ShaderNodeTexCoord'); vz=node(lin,'ShaderNodeTexVoronoi'); vz.inputs['Scale'].default_value=22; wire(lin,tc.outputs['Object'],vz.inputs['Vector']); rr=node(lin,'ShaderNodeValToRGB'); rr.color_ramp.elements[0].position=.10; rr.color_ramp.elements[0].color=(*hexc('#b9875f'),1); rr.color_ramp.elements[1].position=.17; rr.color_ramp.elements[1].color=(*hexc('#75695f' if not worn else '#6d6259'),1); wire(lin,vz.outputs['Distance'],rr.inputs[0]); wire(lin,rr.outputs[0],bsdf(lin).inputs['Base Color'])
+    pt=rusty('plt%d'%worn,'#24272b',.45,.4,.22 if worn else .0,4) if worn else mat('plt0',hexc('#24272b'),.42,.4)
     orr=mat('pp%d'%worn,hexc('#ff4a12'),.35)
     T=.085 if worn else .36; out=[]
     A=pi/2; W=.56
@@ -73,7 +75,7 @@ def springs(broken):
     return base+out
 for name in o_['jobs']:
     kind,w=name.rsplit('-',1); worn=w=='old'; key=name
-    if kind=='pads': objs=padset(worn); cam_at((.04,0,-2.44),o_.get('az',24),o_.get('el',40),17,o_.get('lens',172)); pl.location.z=0
+    if kind=='pads': objs=padset(worn); cam_at((0,-.10,-1.75),o_.get('az',0),o_.get('el',58),17,o_.get('lens',185)); pl.location.z=0
     if kind=='disc': objs=rotors(worn); P['rotor'].rotation_euler=(0,math.radians(12),math.radians(0)); P['rotor'].location=(0,0,0); cam_at((0,0,0),-30,10,15.5,112); pl.location.z=1.55
     if kind=='spring': objs=springs(worn); cam_at((.34,.95,3.72),14,6,15,112); pl.location.z=0
     show(objs); bpy.context.view_layer.update(); f=o_['dir']+'/'+name+'.png'; os.makedirs(o_['dir'],exist_ok=True)
