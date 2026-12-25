@@ -33,3 +33,7 @@
 .sp div{grid-template-columns:minmax(0,6.4em) minmax(0,1fr)}.sp dd{overflow-wrap:break-word}@media (min-width:900px) and (max-width:1279px){.opt .even button{font-size:var(--t2)}}
 @media (min-width:900px) and (max-width:1439px){.buy .btn{padding:8px 12px;font-size:var(--t3)}}
 .hint.done{color:var(--ink);font-weight:650;font-size:var(--t2)}
+/* услуга без фото: без пустой рамки, крестик не ложится на название */
+.iw.bare{display:block}.bare .ib{padding-top:74px}.buy.solo{grid-template-columns:1fr}.like li>a>span:first-child:not(.shot){font-weight:600}
+.item:has(.bare) .like ul{display:grid;gap:0;overflow:visible}.item:has(.bare) .like li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-height:60px;padding:10px 0;border-top:1.5px solid var(--rule)}
+@media (min-width:900px){.item.slim{width:min(620px,100vw);margin-left:auto;--g:36px}.item.slim[open]{animation:sideD .38s var(--ease)}.item.slim .ib{max-width:none;padding-left:var(--g);padding-right:var(--g)}.item.slim .ib .ttl{font-size:var(--t5);padding-right:40px}.item.slim .x{right:14px;top:14px}}

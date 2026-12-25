@@ -1,0 +1,17 @@
+import { esc, shot, mark } from '../ctx.js';
+import { $$, calm } from '../core/ui.js';
+/**
+ * Работы { s: 'works', title, text }. works: { sample, list: [{ before, after, text, note }, { photo, text, note }] }.
+ * Есть before и after - линию тянут пальцем, один раз она двигается сама. Пара снимается с одного места: разные ракурсы показывай двумя обычными фото.
+ * «До» из чужих или затемненных снимков не делаем: это обман. Нет настоящей пары - обычные фото.
+ */
+const pair = (ctx, x) => `<div class="ba" style="--x:50%">${shot(ctx, x.after, `${x.text}: ${ctx.T.after}`, { sizes: '(min-width:900px) 48vw, 100vw' })}<div class="b4">${shot(ctx, x.before, `${x.text}: ${ctx.T.before}`, { sizes: '(min-width:900px) 48vw, 100vw' })}</div><span class="l">${esc(ctx.T.before)}</span><span class="r">${esc(ctx.T.after)}</span><i></i><input type="range" min="0" max="100" value="50" aria-label="${esc(x.text)}: ${esc(ctx.T.slide)}"></div>`;
+export const view = (ctx, o) => { const w = ctx.cfg.works; return w?.list?.length ? `<section class="works" id="${o.id || 'works'}"><h2>${esc(o.title || ctx.T.works)}</h2>${o.text ? `<p class="lead">${esc(o.text)}</p>` : ''}${mark(w.sample, ctx)}<ul class="${w.list.some(x => x.before) ? 'pairs' : 'rail'}">${w.list.map(x => `<li>${x.before ? pair(ctx, x) : `<span class="shot">${shot(ctx, x.photo, x.text, { sizes: '(min-width:900px) 30vw, 76vw' })}</span>`}<p>${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</p></li>`).join('')}</ul></section>` : ''; };
+export function init() {
+  for (const f of $$('.works .ba')) {
+    const r = f.querySelector('input'), set = v => { v = Math.max(0, Math.min(100, v)); f.style.setProperty('--x', v + '%'); r.value = v; }; let mine = false;
+    const move = e => { const b = f.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); };
+    f.addEventListener('pointerdown', e => { mine = true; f.setPointerCapture(e.pointerId); move(e); }); f.addEventListener('pointermove', e => { if (f.hasPointerCapture(e.pointerId)) move(e); }); r.addEventListener('input', () => { mine = true; set(+r.value); });
+    if (!calm()) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); const t0 = performance.now(); requestAnimationFrame(function go(t) { if (mine) return; const k = Math.min(1, Math.max(0, (t - t0) / 1900)); set(92 - 42 * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(go); }); }, { threshold: .4 }).observe(f);
+  }
+}

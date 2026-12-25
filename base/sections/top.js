@@ -7,9 +7,9 @@ export function view(ctx, o) {
   const { cfg, T } = ctx, cart = cfg.goal === 'cart';
   return `<header class="top top-${o.kind || 'line'}${cfg.dark && !ctx.page ? ' lit' : ''}" id="top"><a class="logo" href="${ctx.page ? './' : '#hero'}" data-act="home" aria-label="${raw(cfg.name)}, на главную">${logo(cfg)}</a>
 <nav class="nav" aria-label="${esc(T.nav)}">${links(ctx)}</nav>
-<div class="icons"><button data-act="find" aria-label="${esc(T.search)}">${I.search}</button><button data-act="favs" aria-label="${esc(T.favs)}">${I.heart}<span class="dot" id="favN" hidden></span></button>${cart ? `<button data-act="cart" id="bag" aria-label="${esc(T.cart)}">${I.bag}<span class="dot" id="bagN" hidden></span></button>` : ''}</div></header>`;
+<div class="icons"><button data-act="find" aria-label="${esc(T.search)}">${I.search}</button>${cfg.favs === false ? '' : `<button data-act="favs" aria-label="${esc(T.favs)}">${I.heart}<span class="dot" id="favN" hidden></span></button>`}${cart ? `<button data-act="cart" id="bag" aria-label="${esc(T.cart)}">${I.bag}<span class="dot" id="bagN" hidden></span></button>` : ''}</div></header>`;
 }
 export function badge(app) {
-  const f = app.store.get().favs.length, n = app.cart.count(), b = $('#bagN'); $('#favN').hidden = !f; $('#favN').textContent = f;
+  const f = app.store.get().favs.length, n = app.cart.count(), b = $('#bagN'); if ($('#favN')) { $('#favN').hidden = !f; $('#favN').textContent = f; }
   if (b) { b.hidden = !n; b.textContent = n; $('#bag').setAttribute('aria-label', app.ctx.T.cart + (n ? `, ${app.ctx.n(n)}` : '')); }
 }

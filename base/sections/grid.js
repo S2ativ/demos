@@ -1,7 +1,9 @@
 import { esc, raw, I, inStock, price, shot, favBtn } from '../ctx.js';
 import { $, $$, layers, morph } from '../core/ui.js';
+import { brief } from '../core/fields.js';
 /**
  * Каталог. kind: wall - стена вплотную; columns - на телефоне две колонки со сдвигом, шире - три ровные; shelves - полки по разделам, листаются вбок.
+ * price - прайс строками по разделам: название, поля с card: true, цена. Для услуг, фото не нужны.
  * card: plain - подпись под фото; tag - цена ярлыком на фото; row - фото сбоку, текст рядом.
  * Последний неполный ряд закрывает плитка «Не нашли?» (fill): подписи у всех товаров одинаковые, дырок нет ни на какой ширине.
  * Крупной на телефоне бывает только вещь, которую можно купить, не чаще одной на 8 (bigs).
@@ -10,6 +12,7 @@ import { $, $$, layers, morph } from '../core/ui.js';
 const STEP = 24, opt = ctx => ctx.cfg.page.find(o => o.s === 'grid') || {};
 /** Какие размеры есть, одной строкой под ценой: { s: 'grid', range: 'size' } */
 const range = (it, ctx, o) => { const f = o.range && ctx.cfg.fields[o.range], v = f ? [...new Set((it.variants || []).filter(x => x.stock !== 0).map(x => String(x[o.range])))].sort((a, b) => f.order.indexOf(a) - f.order.indexOf(b)) : []; return v.length ? `<small class="rng">${esc(f.label)} ${esc(v.length > 1 ? `${v[0]}-${v.at(-1)}` : v[0])}</small>` : ''; };
+const line = (it, ctx) => { const b = brief(it, ctx.cfg.fields), ok = inStock(it); return `<li class="card card-line${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}"><span class="cap"><span class="nm">${esc(it.name)}</span>${b || !ok ? `<span class="sm">${esc(ok ? b : ctx.T.noStock)}</span>` : ''}</span><span class="pr">${price(it, ctx)}</span>${I.right}</a></li>`; };
 export function card(it, ctx, o, big) {
   const kind = o.card || 'plain', ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
   return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}">
@@ -18,7 +21,7 @@ export function card(it, ctx, o, big) {
 }
 /** Какие карточки крупные на телефоне: в наличии, с начала ряда, не чаще одной на 8. Лишнюю убираем, чтобы последний ряд был полным. */
 export function bigs(items, o) {
-  if (o.kind === 'shelves' || o.big === false || o.card === 'row' || items.length < 4) return new Set();
+  if (o.kind === 'shelves' || o.kind === 'price' || o.big === false || o.card === 'row' || items.length < 4) return new Set();
   const out = []; let cells = 0, since = 8;
   items.forEach((it, i) => { if (since >= 8 && cells % 2 === 0 && inStock(it)) { out.push(i); cells += 2; since = 0; } else { cells++; since++; } });
   if (cells % 2 && out.length) out.pop(); return new Set(out);
@@ -36,6 +39,10 @@ const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', 
 export function list(items, ctx, o, shown = STEP, plain) {
   if (!items.length) return nothing(ctx);
   let k = 0; if (o.kind === 'shelves' && !plain) return ctx.cfg.sections.map(s => [s, items.filter(i => [].concat(i.section || []).includes(s.id))]).filter(([, l]) => l.length).map(([s, l]) => `<section class="shelf" aria-labelledby="sh-${s.id}"><div class="shh"><h3 id="sh-${s.id}">${esc(s.label)}</h3>${l.length > 4 ? `<button class="lnk" data-act="shelf" data-s="${s.id}">${ctx.t('shelfAll', { n: l.length })}</button>` : ''}</div><ul class="rail" tabindex="-1">${l.slice(0, 12).map((it, i) => card(it, ctx, o)).join('')}${l.length < 4 ? tile(ctx, {}, o.fills?.[k++]) : ''}</ul></section>`).join('');
+  if (o.kind === 'price') {
+    const l = items.slice(0, shown), rest = items.length - shown, ul = l => `<ul class="grid grid-price">${l.map(it => line(it, ctx)).join('')}</ul>`, S = ctx.cfg.sections, seen = new Set(), own = s => l.filter(i => !seen.has(i) && [].concat(i.section || []).includes(s.id) && seen.add(i));
+    return `<div class="pgs">${plain || S.length < 2 ? ul(l) : S.map(s => [s, own(s)]).filter(([, l]) => l.length).map(([s, l]) => `<section class="pg" aria-labelledby="pg-${s.id}"><h3 id="pg-${s.id}">${esc(s.label)}</h3>${ul(l)}</section>`).join('')}</div>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
+  }
   const rest = items.length - shown, kind = o.kind === 'shelves' ? 'wall' : o.kind || 'wall', p = { ...o, kind }, l = items.slice(0, shown), b = bigs(l, p);
   return `<ul class="grid grid-${kind}" style="--cols:${o.cols || 4}">${l.map((it, i) => card(it, ctx, p, b.has(i))).join('')}${rest > 0 ? '' : fill(l.length, b.size, ctx, p)}</ul>${rest > 0 ? `<div class="more"><button class="btn line" data-act="more">${ctx.t('more', { n: Math.min(rest, STEP) })}</button></div>` : ''}`;
 }

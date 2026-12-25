@@ -1,7 +1,7 @@
 import { esc as raw, tidy, money, plural } from './core/util.js';
 import { hasFrom, inStock, priceRange } from './core/variants.js';
 import { picture } from './core/ui.js';
-import { names } from './core/messenger.js';
+import { names, pasted } from './core/messenger.js';
 import { texts } from './texts.js';
 import { I } from './icons.js';
 /**
@@ -47,6 +47,6 @@ export const field = (n, label, { rule, attrs = '', pre = 'f', area } = {}) => {
 export const person = (ctx, pre) => field('name', ctx.T.name, { rule: 'name', attrs: 'autocomplete="name"', pre }) + field('phone', ctx.T.phone, { rule: 'phone', attrs: 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"', pre });
 export const sendRow = ctx => `<div class="send">${ctx.cfg.channels.map((c, i) => `<button class="btn${i ? ' line' : ''}" type="submit" value="${c}">${i ? ctx.t('sendAlso', { to: names[c] }) : ctx.t('send', { to: names[c] })}</button>`).join('')}</div>${ctx.T.payNote ? `<p class="small pay">${esc(ctx.T.payNote)}</p>` : ''}<p class="small">${esc(ctx.T.consent).replace(/\{link\}(\.?)/, (_, d) => `<span class="nw"><button type="button" data-act="privacy">${esc(ctx.T.consentLink)}</button>${d}</span>`)}</p>`;
 /** После отправки видно, что именно получит магазин */
-export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t('sentText', { to: names[c] }))}</p><div class="bub${hush(' ym-hide-content')}">${esc(text).replace(/\n/g, '<br>')}</div>
+export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t(pasted(c) ? 'sentPaste' : 'sentText', { to: names[c] }))}</p><div class="bub${hush(' ym-hide-content')}">${esc(text).replace(/\n/g, '<br>')}</div>
 <button class="btn" data-act="again" data-c="${c}">${ctx.t('again', { to: names[c] })}</button><button class="btn line" data-act="copy">${I.copy}<span>${esc(ctx.T.copy)}</span></button><p class="small">${esc(ctx.T.sentNote)}</p><button class="lnk" data-act="finish">${esc(finish || ctx.T.done)}</button></div>`;
 export const mark = (sample, ctx) => sample && ctx.cfg.demo ? `<p class="mark">${esc(ctx.T.sample)}</p>` : '';
