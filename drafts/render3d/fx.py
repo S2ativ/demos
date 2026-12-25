@@ -1,7 +1,7 @@
 import cv2,glob,os,sys,numpy as np
 from PIL import Image
 S='/home/claude/demos/sites/'; O='/home/claude/bl/out/'
-def webp(im,p,q=80,m=5): im.save(p,quality=q,method=m,alpha_quality=95)
+def webp(im,p,q=80,m=5): im.save(p,quality=q,method=m,alpha_quality=70 if 'mask' in p else 95)
 def soft(im):
     # тень сходит на нет к краям картинки, сами детали не трогаем
     a=np.asarray(im.convert('RGBA')).copy(); h,w=a.shape[:2]; x=np.arange(w)/w; y=np.arange(h)/h
@@ -19,9 +19,9 @@ def big():
     f=O+'big/036.png'
     if os.path.exists(f): webp(soft(Image.open(f)),S+'garazh/fx/big.webp',82)
 def masks():
-    a=np.asarray(Image.open(O+'auto-id-0.png').convert('RGB')).astype(float); b=np.asarray(Image.open(O+'auto-id-1.png').convert('RGB')).astype(float)
+    a=np.asarray(Image.open(O+'bigid-0.png').convert('RGB')).astype(float); b=np.asarray(Image.open(O+'bigid-1.png').convert('RGB')).astype(float)
     for n,(im,c) in dict(pads=(a,0),rotor=(a,1),strut=(a,2),spring=(b,0),hub=(b,1),wheel=(b,2)).items():
-        m=np.clip(im[...,c]*1.05,0,255).astype(np.uint8); r=np.zeros(m.shape+(4,),np.uint8); r[...,3]=m; webp(Image.fromarray(r).resize((1400,1175),Image.LANCZOS),S+'garazh/fx/mask-%s.webp'%n,50)
+        m=np.clip((im[...,c]-26)*1.28,0,255).astype(np.uint8); r=np.zeros(m.shape+(4,),np.uint8); r[...,3]=m; webp(Image.fromarray(r).resize((1536,1289),Image.LANCZOS),S+'garazh/fx/mask-%s.webp'%n,50,6)
 def flat(src,dst,bg,size=None,crop=None,fade=None):
     im=Image.open(src); im=fade(im) if fade else im; c=Image.new('RGB',im.size,bg); c.paste(im,(0,0),im)
     if crop: c=c.crop(crop)
