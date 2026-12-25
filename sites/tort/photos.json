@@ -1,6 +1,7 @@
 {
  "defaults": {
-  "mode": "photo"
+  "mode": "photo",
+  "quality": 88
  },
  "photos": {
   "malina": {

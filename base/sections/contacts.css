@@ -1,6 +1,7 @@
-.cont{padding:var(--sec) var(--g) 56px;display:grid;gap:18px}.cont p{font-size:var(--t3)}.fb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fb .btn{padding:8px 12px}
-@media (min-width:900px){.cont{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px 40px;align-items:end}.cont h2{grid-row:span 2}.fb{max-width:440px}}
+.cont{padding:var(--sec) var(--g) 56px;display:grid;gap:22px}.cont p{font-size:var(--t3)}.fb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fb .btn{padding:8px 12px}
+@media (min-width:900px){.cont{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px 40px;align-items:end}.cont h2{grid-row:span 2}.fb{max-width:460px}.cont .lnk.big{margin-top:-4px}}
 @media (max-width:359px){.fb{grid-template-columns:1fr}}
 @media (min-width:1200px){.cont h2{font-size:min(var(--t8),(55vw - 23px - 1.1667*var(--g))/(var(--lw)*var(--cw)))}}
 /* после вопросов отступ один, а не два подряд */
 .faq+.cont{padding-top:0}
+@media (max-width:599px){.fb{grid-template-columns:1fr}}

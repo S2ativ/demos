@@ -38,7 +38,7 @@ export function similar(it, items, fields) {
   return items.filter(x => x.id !== it.id && inStock(x)).map(x => [far(x), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 /** Готовая разметка для отдельной страницы товара, ее пишет сборка */
-export const still = (it, ctx) => { const sel = preselect(it, ctx.cfg.fields); return render(it, ctx, { sel, r: resolve(it, ctx.cfg.fields, sel), like: similar(it, ctx.items, ctx.cfg.fields).slice(0, 4) }); };
+export const still = (it, ctx) => { const sel = preselect(it, ctx.cfg.fields, ctx.want?.values); return render(it, ctx, { sel, r: resolve(it, ctx.cfg.fields, sel), like: similar(it, ctx.items, ctx.cfg.fields).slice(0, 4) }); };
 
 export function acts(app) {
   const { ctx, cfg } = app, { T } = ctx; let cur = null, sel = {}, gal = null, ix = 0, ph = 0;
@@ -58,7 +58,7 @@ export function acts(app) {
   }
   const card = () => $$('#list .card').find(c => c.dataset.id === String(cur?.id))?.querySelector('.shot img'), name = (e, v) => { if (e) e.style.viewTransitionName = v; };
   addEventListener('resize', () => { if (cur && (ctx.page || $('#item').open)) fit(); });
-  app.showPage = () => { cur = app.cat.get(ctx.page) || ctx.items.find(i => String(i.id) === ctx.page); sel = preselect(cur, cfg.fields); draw(); };
+  app.showPage = () => { cur = app.cat.get(ctx.page) || ctx.items.find(i => String(i.id) === ctx.page); sel = preselect(cur, cfg.fields, ctx.want?.values); draw(); };
   app.openItem = (id, from) => {
     const it = app.cat.get(id); if (!it) return; if (ctx.page) { location.href = ctx.href(it); return; } cur = it; app.seen?.(it); sel = preselect(it, cfg.fields, ctx.want?.values);
     const d = $('#item'), src = from?.querySelector?.('.shot img, img');

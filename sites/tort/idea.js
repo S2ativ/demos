@@ -7,11 +7,11 @@ import { kg, need } from './items.js';
  * Один раз число растет само. Уменьшение движения: сразу готовый торт, ползунок работает.
  */
 const pad = n => String(n).padStart(2, '0');
-const calc = (cfg, items, n) => { const w = need(n), it = items.find(x => x.id === cfg.guests.item) || items[0], v = it.variants?.find(x => x.weight === kg(w)); return { w, go: v?.price ? `Заказать за ${money(v.price)}` : 'Заказать торт', each: Math.round(w * 1000 / n / 10) * 10 }; };
+const calc = (cfg, items, n) => { const w = need(n), it = items.find(x => x.id === cfg.guests.item) || items[0], v = it.variants?.find(x => x.weight === kg(w)); return { w, name: it.name, in: [].concat(it.fields?.inside || []).join(', '), go: v?.price ? `Заказать за ${money(v.price)}` : 'Заказать торт', each: Math.round(w * 1000 / n / 10) * 10 }; };
 export default {
   hero: (o, ctx) => { const { cfg, items } = ctx, G = cfg.guests, n = G.start, c = calc(cfg, items, n); return `<div class="hh"><p class="kind">${esc(cfg.kind)}</p><h1>${esc(cfg.h1)}</h1></div>
 <div class="ck" id="ck"><img class="on" src="fx/${pad(n)}.webp" alt="Торт, разрезанный по числу гостей" width="1240" height="980" fetchpriority="high"><img alt="" width="1240" height="980" hidden></div>
-<div class="gs"><label class="gn" for="gr"><b id="gN">${n}</b> <span id="gW">${word(n, ...G.names)}</span></label>
+<div class="gs"><p class="gt"><b>${esc(c.name)}</b>${esc(c.in.toLowerCase())}</p><label class="gn" for="gr"><b id="gN">${n}</b> <span id="gW">${word(n, ...G.names)}</span></label>
 <div class="rl" style="--p:${((n - G.min) / (G.max - G.min) * 100).toFixed(2)}%"><button data-act="less" aria-label="На гостя меньше">−</button><input id="gr" type="range" min="${G.min}" max="${G.max}" value="${n}" aria-label="Сколько гостей"><button data-act="plus" aria-label="На гостя больше">+</button></div>
 <p class="gi" role="status"><b id="gK">${kg(c.w)}</b><span id="gE">по ${c.each} г каждому</span></p>
 <div class="gb"><button class="btn" id="heroGo" data-act="cake">${c.go}</button><button class="lnk" data-act="all">Все торты</button></div><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
@@ -21,7 +21,7 @@ export default {
     let n = G.start, mine = false, top = a, back = b;
     const load = i => F[i] ||= (() => { const m = new Image(); m.src = `fx/${pad(i)}.webp`; return m.decode().then(() => { F[i] = m; return m; }, () => null); })();
     const face = i => { const m = F[i]; if (!m || m.then) { load(i)?.then?.(() => n === i && face(i)); return; } if (top.src === m.src) return; back.src = m.src; back.hidden = false; back.classList.add('on'); top.classList.remove('on'); [top, back] = [back, top]; };
-    const show = i => { n = i; const c = calc(cfg, app.cat.items, i); $('#gN').textContent = i; $('#gW').textContent = word(i, ...G.names); $('#gK').textContent = kg(c.w); $('#gE').textContent = `по ${c.each} г каждому`; $('#heroGo').textContent = c.go; r.value = i; r.parentElement.style.setProperty('--p', (i - G.min) / (G.max - G.min) * 100 + '%'); face(i); };
+    const show = i => { n = i; const c = calc(cfg, app.cat.items, i); $('#gN').textContent = i; $('#gW').textContent = word(i, ...G.names); $('#gK').textContent = kg(c.w); $('#gE').textContent = `по ${c.each} г каждому`; $('#heroGo').textContent = c.go; r.value = i; const end = i >= G.max, al = $('.gb .lnk'); $('.rl [data-act="less"]').disabled = i <= G.min; $('.rl [data-act="plus"]').disabled = end; al.textContent = end ? 'Гостей больше?' : 'Все торты'; al.dataset.act = end ? 'ask' : 'all'; r.parentElement.style.setProperty('--p', (i - G.min) / (G.max - G.min) * 100 + '%'); face(i); };
     const wish = () => app.wish({ weight: kg(need(n)) }, `Цены на ${n} ${word(n, 'гостя', 'гостей', 'гостей')}, торт ${kg(need(n))}`);
     this.set = (i, now) => { i = Math.max(G.min, Math.min(G.max, i)); mine = true; if (i !== n || now) show(i); clearTimeout(this.t); this.t = setTimeout(wish, now ? 0 : 160); };
     this.n = () => n; this.wish = () => { clearTimeout(this.t); wish(); };

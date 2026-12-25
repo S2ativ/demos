@@ -20,7 +20,7 @@ export function makeCtx({ config, items, photos, addons = [] }) {
   const T = { ...texts, ...config.texts }, cfg = { goal: 'cart', what: ['товар', 'товара', 'товаров'], channels: ['whatsapp', 'telegram'], contacts: {}, sections: [], fields: {}, facts: [], ...config };
   hushed = !!cfg.live; const own = new Set(items.map(i => String(i.id)));
   const ctx = {
-    cfg, items, photos, T, addons, scene: null, favs: [], q: '', page: null,                    // page: товар, если это его отдельная страница (боевой режим)
+    cfg, items, photos, T, addons, scene: null, favs: [], want: cfg.wish || null, q: '', page: null,                    // page: товар, если это его отдельная страница (боевой режим)
     t: (k, v = {}) => String(T[k] ?? '').replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''),
     /** Адрес товара: в демо #id, в боевом режиме своя страница */
     href: it => cfg.live && own.has(String(it.id)) ? `${it.id}/` : `#${it.id}`,

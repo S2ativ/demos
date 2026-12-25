@@ -4,8 +4,12 @@
 --cw:.72;--wd:800;--lh:1;--ls:-.04em;--rb:28px;--r:26px;--ratio:1}
 @media (min-width:900px){:root{--t7:62px;--t8:112px}}
 /* каталог стоит на том же розовом, что и первый экран: у тортов нет рамок */
-.cat{--bg:#ffc4cf;--soft:#8d4555;background:#ffc4cf;padding-bottom:var(--sec);--pale:#ffb1c0;--rule:#f3a3b2;--mute:#6d2c3a}.cat .find{background:#fff}.fill .btn{font-size:var(--t3);padding:8px 12px}.cat .shot{background:none}
+.cat{--bg:#ffc4cf;--soft:#8d4555;background:#ffc4cf;padding-bottom:56px;--pale:#ffb1c0;--rule:#f3a3b2;--mute:#6d2c3a}.cat .find{background:#fff}.fill .btn{font-size:var(--t3);padding:8px 12px}.cat .shot{background:none}
 .chips [aria-pressed=true]{background:var(--ink)}.frm input,.frm textarea,.frm select{border-radius:16px}.x{border-radius:50%}
 .price{letter-spacing:-.02em}.card-tag .shot em{border-radius:20px;left:10px;background:#fff;color:var(--ink)}
 .item .gal,.item .gr{background:#ffc4cf}.opt .even button{padding:0 4px;border-radius:20px}
 @media (min-width:1600px){:root{--t8:144px}}
+.cat .card .shot img{border-radius:0;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 7%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 7%,#000 90%,transparent);mask-composite:intersect}
+.item .gr .shot:nth-child(2){border-radius:26px;overflow:hidden;margin:0 22px 22px}.like ul{gap:12px}.opt .even button{letter-spacing:-.04em}.fill{background:#fff!important;border-radius:26px}
+.send .btn,.fb .btn{font-family:T,sans-serif;font-weight:800;letter-spacing:-.01em}
+@media (max-width:599px){.grid-columns .card:nth-child(even):not(.big){margin:0}.grid-columns{padding-bottom:0}}

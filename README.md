@@ -14,7 +14,7 @@
 | Семь утра, цветы (на базе) | https://s2ativ.github.io/demos/semutra/ |
 | Прядь, салон с записью (на базе) | https://s2ativ.github.io/demos/pryad/ |
 | Домкрат, автосервис с заявкой (на базе) | https://s2ativ.github.io/demos/garazh/ |
-| Ломтик, торты на заказ (на базе) | https://s2ativ.github.io/demos/tort/ |
+| Крошка, торты на заказ (на базе) | https://s2ativ.github.io/demos/tort/ |
 
 Новая демка: создать папку, положить в неё `index.html`. Ссылка будет `https://s2ativ.github.io/demos/имя-папки/`. GitHub Pages уже включены.
 
