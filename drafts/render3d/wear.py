@@ -25,7 +25,7 @@ def padset(worn):
     T=.085 if worn else .36; out=[]
     A=pi/2; W=.56
     def sec(r0,r1,a,n=26): return [(r1*math.cos(A-a+2*a*i/n),r1*math.sin(A-a+2*a*i/n)-1.0) for i in range(n+1)]+[(r0*math.cos(A+a-2*a*i/n),r0*math.sin(A+a-2*a*i/n)-1.0) for i in range(n+1)]
-    for k,(x,y,rz,flip) in enumerate(((-.0,.62,0,0),(-.0,-.62,180,1))):
+    for k,(x,y,rz,flip) in enumerate(((0,0,0,0),)):   # одна колодка рабочей стороной к нам: толщина накладки видна по всей верхней дуге
         e=bpy.data.objects.new('padset',None); link(e)
         bk=prism('bk',sec(1.02,2.72,W),0,.13,pt if worn else orr if 0 else pt,parent=e); 
         for sx in(-1,1):
@@ -73,7 +73,7 @@ def springs(broken):
     return base+out
 for name in o_['jobs']:
     kind,w=name.rsplit('-',1); worn=w=='old'; key=name
-    if kind=='pads': objs=padset(worn); cam_at((0,0,-2.46),66,15,17,146); pl.location.z=0
+    if kind=='pads': objs=padset(worn); cam_at((.04,0,-2.44),o_.get('az',24),o_.get('el',40),17,o_.get('lens',172)); pl.location.z=0
     if kind=='disc': objs=rotors(worn); P['rotor'].rotation_euler=(0,math.radians(12),math.radians(0)); P['rotor'].location=(0,0,0); cam_at((0,0,0),-30,10,15.5,112); pl.location.z=1.55
     if kind=='spring': objs=springs(worn); cam_at((.34,.95,3.72),14,6,15,112); pl.location.z=0
     show(objs); bpy.context.view_layer.update(); f=o_['dir']+'/'+name+'.png'; os.makedirs(o_['dir'],exist_ok=True)
