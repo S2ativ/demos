@@ -1,4 +1,4 @@
-import { esc, raw, I, inStock, price, shot, favBtn } from '../ctx.js';
+import { esc, raw, I, inStock, price, wished, shot, favBtn } from '../ctx.js';
 import { $, $$, layers, morph } from '../core/ui.js';
 import { brief } from '../core/fields.js';
 /**
@@ -13,12 +13,14 @@ import { brief } from '../core/fields.js';
 const STEP = 24, opt = ctx => ctx.cfg.page.find(o => o.s === 'grid') || {};
 /** Какие размеры есть, одной строкой под ценой: { s: 'grid', range: 'size' } */
 const range = (it, ctx, o) => { const f = o.range && ctx.cfg.fields[o.range], v = f ? [...new Set((it.variants || []).filter(x => x.stock !== 0).map(x => String(x[o.range])))].sort((a, b) => f.order.indexOf(a) - f.order.indexOf(b)) : []; return v.length ? `<small class="rng">${esc(f.label)} ${esc(v.length > 1 ? `${v[0]}-${v.at(-1)}` : v[0])}</small>` : ''; };
+/** Человек выбрал вариант на первом экране: под ценой пишем, за что она */
+const want = (it, ctx) => { const w = wished(it, ctx); return w ? `<small class="rng">${esc(w.label)}</small>` : ''; };
 const line = (it, ctx) => { const b = brief(it, ctx.cfg.fields), ok = inStock(it); return `<li class="card card-line${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}"><span class="cap"><span class="nm">${esc(it.name)}</span>${b || !ok ? `<span class="sm">${esc(ok ? b : ctx.T.noStock)}</span>` : ''}</span><span class="pr">${price(it, ctx)}</span>${I.right}</a></li>`; };
 export function card(it, ctx, o, big) {
   const kind = o.card || 'plain', ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
   return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}">
 <span class="shot">${shot(ctx, it.photos?.[0], it.name, { sizes })}${ok ? it.badge ? `<em>${esc(it.badge)}</em>` : '' : `<em class="no">${esc(ctx.T.noStock)}</em>`}</span>
-<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${range(it, ctx, o)}${ctx.add('card', it)}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
+<span class="cap"><span class="nm">${esc(it.name)}</span><span class="pr">${price(it, ctx)}</span>${ctx.want ? want(it, ctx) : range(it, ctx, o)}${ctx.add('card', it)}</span></a>${favBtn(it, ctx.favs.includes(String(it.id)), ctx)}</li>`;
 }
 /** Какие карточки крупные на телефоне: в наличии, с начала ряда, не чаще одной на 8. Лишнюю убираем, чтобы последний ряд был полным. */
 export function bigs(items, o) {
@@ -68,7 +70,7 @@ export function draw(app, anim) {
     $('#catN').textContent = ctx.n(r.total); $('#catFor').textContent = only && act.length === [].concat(s.match[mk]).length ? s.what : some ? ctx.T.found : ctx.T.inShop;
     $('#list').innerHTML = list(byScene(app, r.items), ctx, o, shown, some || st.sort !== 'default' || !!s?.match);
     $('#chips').innerHTML = `${s?.match ? `<button data-act="only" aria-pressed="${!!only}">${esc(only ? s.what : ctx.t('only', { what: s.what }))}${only ? ' ' + I.close : ''}</button>` : ''}${cat.sections.length > 1 ? `<button data-act="section" data-s="all" aria-pressed="${!st.section}">${esc(ctx.T.all)}</button>${cat.sections.map(x => `<button data-act="section" data-s="${x.id}" aria-pressed="${st.section === x.id}">${esc(x.label)}</button>`).join('')}` : ''}${chips.map(a => `<button class="on" data-act="unfilter" data-k="${a.key}" data-v="${raw(Array.isArray(a.value) || cat.fields[a.key].kind === 'span' ? '' : a.value)}" aria-label="Убрать: ${esc(a.label)}">${esc(a.label)} ${I.close}</button>`).join('')}`;
-    $('#res').innerHTML = some && r.total ? `<button data-act="reset">${ctx.t('showAll', { n: cat.items.length })}</button>` : s?.match && st.sort === 'default' ? esc(ctx.t('sortedFor', { what: s.what })) : '';
+    $('#res').innerHTML = some && r.total ? `<button data-act="reset">${ctx.t('showAll', { n: cat.items.length })}</button>` : s?.match && st.sort === 'default' ? esc(ctx.t('sortedFor', { what: s.what })) : esc(ctx.want?.text || '');
     if ($('#filN')) { $('#filN').hidden = !chips.length; $('#filN').textContent = chips.length; } if ($('#q').value !== st.q) $('#q').value = st.q;
     if (fresh && $('#list').getBoundingClientRect().top < 0) $('#catalog').scrollIntoView({ behavior: 'instant' });   // искали из середины списка: он стал другим, показываем его начало
   };

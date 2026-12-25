@@ -3,7 +3,11 @@ import { dialog } from '../page.js';
 import { $, $$, layers, morph, toast } from '../core/ui.js';
 import { bindForm } from '../core/forms.js';
 import { orderText } from '../core/messages.js';
-/** Корзина и форма заказа. orderFields: [{ name, label, hint, area }] - свои поля сайта, попадают в текст заказа. */
+import { days } from '../core/booking.js';
+/** Корзина и форма заказа. orderFields: [{ name, label, hint, area }] - свои поля сайта, попадают в текст заказа.
+ * days: { from: 3, count: 21, off: ['вс'] } - выбор дня списком, раньше чем через from дней выбрать нельзя. */
+const ANY = Object.fromEntries(['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(d => [d, ['00:00', '24:00']]));
+export const dayList = (x, now) => days({ schedule: ANY, off: x.off, count: x.from + x.count, now }).slice(x.from).filter(d => !d.closed).map(d => [d.label, d.label]);
 export const dialogs = ctx => dialog('cart', 'side', ctx.T.cart);
 const lines = (ls, ctx) => ls.map(l => `<li class="ln"><a class="shot" href="${raw(ctx.href(l.item))}" data-act="open" data-id="${raw(l.item.id)}">${shot(ctx, l.item.photos?.[0], l.item.name, { sizes: '96px' })}</a><div><b>${esc(l.item.name)}</b><small>${esc(l.label)}</small><span class="price">${money(l.cost)}</span></div>
 <div class="qty"><button data-act="qty" data-k="${raw(l.key)}" data-q="${l.qty - 1}" aria-label="${l.qty > 1 ? 'Меньше' : 'Убрать'}">${I.minus}</button><span aria-label="Количество">${l.qty}</span><button data-act="qty" data-k="${raw(l.key)}" data-q="${l.qty + 1}" aria-label="Больше"${l.qty >= l.max ? ' disabled' : ''}>${I.plus}</button></div></li>`).join('');
@@ -20,7 +24,7 @@ export function acts(app) {
     if (!ls.length) { d.innerHTML = head(T.cart, ctx) + empty(T.cartEmpty, T.cartEmptyText, ctx); return; }
     d.innerHTML = head(T.cart, ctx) + `<ul class="lns" id="lns">${lines(ls, ctx)}</ul><form id="order" class="frm">
 ${ways.length ? `<fieldset class="ways"><legend>${esc(T.how)}</legend>${ways.map(x => `<label><input type="radio" name="way" value="${x.id}"${x.id === way ? ' checked' : ''}><span><b>${esc(x.label)}</b><small>${esc(x.text || x.time)}</small></span><em data-way="${x.id}">${ship(x.id)}</em></label>`).join('')}</fieldset>` : ''}
-${(cfg.orderFields || []).map(f => field(f.name, f.label, { attrs: `placeholder="${raw(f.hint || '')}" maxlength="${f.max || 300}"`, area: f.area })).join('')}${ctx.add('order')}
+${(cfg.orderFields || []).map(f => f.days ? field(f.name, f.label, { list: dayList(f.days) }) : field(f.name, f.label, { attrs: `placeholder="${raw(f.hint || '')}" maxlength="${f.max || 300}"`, area: f.area })).join('')}${ctx.add('order')}
 ${person(ctx)}<div id="addrBox"${now()?.address ? '' : ' hidden'}>${field('address', T.address, { rule: 'address', attrs: `autocomplete="street-address" placeholder="${raw(T.addressHint)}"` })}</div>${field('comment', T.comment, { attrs: `placeholder="${raw(T.commentHint)}"` })}
 <div id="sum">${sum(cart.totals(way), T)}</div>${sendRow(ctx)}</form>`;
     d.scrollTop = y; const f = $('#order');

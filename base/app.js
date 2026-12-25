@@ -21,6 +21,8 @@ export async function boot({ sections, addons }) {
     ctx, cfg, store, sections, cat: make(ctx.items), st: { section: null, q: '', filters: {}, sort: 'default' }, sent: null, said: {},
     draw(anim) { ctx.favs = store.get().favs; for (const m of mods) m.draw?.(app, anim); },
     set(patch, anim = true) { app.st = { ...app.st, ...patch }; app.fresh = true; app.draw(anim); },
+    /** Выбор с первого экрана: app.wish({ weight: '2 кг' }, 'Цены на 12 гостей'). Каталог показывает цену этого варианта, страница товара открывается с ним. */
+    wish(values, text) { ctx.want = values && { values, text }; app.draw(false); },
     toCatalog() { if (paged) return leave(); const go = () => { const c = $('#catalog'); c?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); c?.focus({ preventScroll: true }); }; if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
     goTo(id) { if (paged && !$('#' + id)) return leave(null, '#' + id); const go = () => $('#' + id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
     ask: (text, c = cfg.channels[0]) => { openMessenger(c, cfg.contacts[c], text); if (pasted(c)) toast(ctx.T.pasteToast); },

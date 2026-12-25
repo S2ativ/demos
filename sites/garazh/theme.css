@@ -1,0 +1,8 @@
+@font-face{font-family:D;src:url(fonts/display.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:T;src:url(fonts/text.woff2) format("woff2");font-weight:350 700;font-display:swap}
+:root{--ink:#15181b;--bg:#f3f5f6;--pale:#e3e7ea;--mute:#575e64;--soft:#6a7177;--rule:#c9d0d4;--edge:#98a1a7;--accent:#f2471a;--accent-text:#b52c05;--btn:#d13606;--btn-ink:#fff;--btn-hover:#a92b04;--field:#fff;--foot:#15181b;--stage:#d3d8db;
+--cw:.66;--wd:800;--lh:.98;--ls:-.045em;--rb:5px;--r:8px}
+@media (min-width:900px){:root{--t7:66px;--t8:104px}}
+.chips [aria-pressed=true]{background:var(--ink)}.foot{color:#fff}.foot .legal{color:#c3c9cd}.btn{letter-spacing:-.025em}
+.pg h3{letter-spacing:-.035em}
+@media (min-width:1600px){:root{--t8:140px}}

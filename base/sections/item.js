@@ -13,8 +13,8 @@ import { show, specs } from '../core/fields.js';
  */
 export const dialogs = ctx => (ctx.page ? '' : dialog('item', 'item', 'Карточка')) + dialog('view', 'view', ctx.T.viewer);
 
-/** Кнопки выбора ровными рядами, чтобы одна не висела отдельно: до трех коротких слов - в ряд, семь и больше размеров - в два ряда */
-const grid = v => { const max = Math.max(...v.map(x => x.length)), n = v.length > 3 && v.length < 5 ? 0 : max <= 3 && v.length > 5 ? Math.ceil(v.length / 2) : v.length > 1 && v.length <= 3 && max <= 8 ? v.length : 0; return n ? ` class="even" style="--n:${n}"` : ''; };
+/** Кнопки выбора ровными рядами, чтобы одна не висела отдельно: до трех коротких слов - в ряд, семь и больше размеров - в два ряда, восемь весов - по четыре */
+const grid = v => { const max = Math.max(...v.map(x => x.length)), n = v.length > 4 && v.length % 4 === 0 && max > 3 && max <= 6 ? 4 : v.length > 3 && v.length < 5 ? 0 : max <= 3 && v.length > 5 ? Math.ceil(v.length / 2) : v.length > 1 && v.length <= 3 && max <= 8 ? v.length : 0; return n ? ` class="even" style="--n:${n}"` : ''; };
 export function render(it, ctx, { sel, r, inCart, like, fits }) {
   const { cfg, T, photos } = ctx, ph = it.photos?.length ? it.photos : [], bare = !ph.length && cfg.bare, opts = options(it, cfg.fields, sel), low = s => s.charAt(0).toLowerCase() + s.slice(1), ok = inStock(it);
   /* цены вариантов разные - пишем их сразу на кнопках */
@@ -46,7 +46,7 @@ export function acts(app) {
   function fit(again) {
     const d = $('#item'), g = $('#gal'), f = g?.firstElementChild, buy = $('.buy', d); if (!f || !buy) return; g.classList.remove('fit', 'full'); if (innerWidth >= 900 || (innerHeight <= 500 && innerWidth > innerHeight)) return;
     const y = e => e.getBoundingClientRect(), H = innerHeight, r = +f.style.getPropertyValue('--r') || .75, top = y(g).top + (ctx.page ? scrollY : d.scrollTop), room = e => H - top - (y(e).bottom - y(g).bottom) - buy.offsetHeight - 6;
-    if (!again || !ph) { const o = $('.opt ~ .hint:not(:empty)', d) || [...d.querySelectorAll('.opt')].at(-1) || $('.ip', d), x = $('.ex', d), a = x ? room(x) : 0; ph = Math.round(Math.max(H * .22, Math.min(a > H * .46 ? a : room(o), innerWidth / r, H * (f.matches('.none1') ? .26 : .74)))); }
+    if (!again || !ph) { const o = $('.opt ~ .hint:not(:empty)', d) || [...d.querySelectorAll('.opt')].at(-1) || $('.ip', d), x = $('.ex', d), a = x ? room(x) : 0; ph = Math.round(Math.max(H * .18, Math.min(a > H * .46 ? a : room(o), innerWidth / r, H * (f.matches('.none1') ? .26 : .74)))); }
     g.style.setProperty('--ph', ph + 'px'); g.classList.add('fit'); if (f.matches('.none1') || ph * r > innerWidth * .82) g.classList.add('full');
   }
   function draw(keep) {
@@ -60,7 +60,7 @@ export function acts(app) {
   addEventListener('resize', () => { if (cur && (ctx.page || $('#item').open)) fit(); });
   app.showPage = () => { cur = app.cat.get(ctx.page) || ctx.items.find(i => String(i.id) === ctx.page); sel = preselect(cur, cfg.fields); draw(); };
   app.openItem = (id, from) => {
-    const it = app.cat.get(id); if (!it) return; if (ctx.page) { location.href = ctx.href(it); return; } cur = it; app.seen?.(it); sel = preselect(it, cfg.fields);
+    const it = app.cat.get(id); if (!it) return; if (ctx.page) { location.href = ctx.href(it); return; } cur = it; app.seen?.(it); sel = preselect(it, cfg.fields, ctx.want?.values);
     const d = $('#item'), src = from?.querySelector?.('.shot img, img');
     if (d.open) return morph(() => { draw(); layers.replaceHash(ctx.href(it)); });
     morph(() => { draw(); layers.open(d, { hash: ctx.href(it), leave: shut => {

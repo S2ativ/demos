@@ -8,10 +8,11 @@ import { brief } from '../core/fields.js';
  * Заявка: секция на странице { s: 'inquiry', title, text } и окно с карточки товара.
  * inquiry: { kinds: [{ id, label, text }], when: true } - что именно хочет человек (посмотреть, рассчитать, перезвонить).
  * inquiry.fields: [{ name: 'car', label: 'Машина', hint: 'Kia Rio, 2017', rule }] - свои вопросы ниши, они первые. note - строка под формой: например, что фото можно прислать в тот же чат.
+ * comment: false убирает общий комментарий, если свои вопросы его заменяют.
  * app.said - что человек уже сказал сайту (на первом экране или в другой форме): второй раз не спрашиваем. Живет только в памяти страницы.
  */
 const body = (ctx, pre) => { const q = ctx.cfg.inquiry || {}, k = q.kinds || [];
-  return `${k.length > 1 ? `<div class="cs pickone" role="radiogroup">${k.map((x, i) => `<label><input type="radio" name="kind" value="${x.id}"${i ? '' : ' checked'}><span>${esc(x.label)}</span></label>`).join('')}</div>` : ''}${(q.fields || []).map(f => field(f.name, f.label, { rule: f.rule, area: f.area, attrs: `placeholder="${raw(f.hint || '')}" maxlength="${f.max || 200}"`, pre })).join('')}${person(ctx, pre)}${q.when ? field('when', ctx.T.when, { attrs: `placeholder="${raw(ctx.T.whenHint)}"`, pre }) : ''}${field('comment', ctx.T.comment, { attrs: `placeholder="${raw(ctx.T.commentHint)}"`, pre })}${q.note ? `<p class="qn">${esc(q.note)}</p>` : ''}${sendRow(ctx)}`; };
+  return `${k.length > 1 ? `<div class="cs pickone" role="radiogroup">${k.map((x, i) => `<label><input type="radio" name="kind" value="${x.id}"${i ? '' : ' checked'}><span>${esc(x.label)}</span></label>`).join('')}</div>` : ''}${(q.fields || []).map(f => field(f.name, f.label, { rule: f.rule, area: f.area, attrs: `placeholder="${raw(f.hint || '')}" maxlength="${f.max || 200}"`, pre })).join('')}${person(ctx, pre)}${q.when ? field('when', ctx.T.when, { attrs: `placeholder="${raw(ctx.T.whenHint)}"`, pre }) : ''}${q.comment === false ? '' : field('comment', ctx.T.comment, { attrs: `placeholder="${raw(ctx.T.commentHint)}"`, pre })}${q.note ? `<p class="qn">${esc(q.note)}</p>` : ''}${sendRow(ctx)}`; };
 export const view = (ctx, o) => `<section class="ask1" id="${o.id || 'inquiry'}" aria-labelledby="askT"><div><h2 id="askT">${esc(o.title || ctx.T.askTitle)}</h2><p>${esc(o.text || ctx.T.askText)}</p></div><form class="frm" id="ask">${body(ctx, 'a')}</form></section>`;
 export const dialogs = ctx => dialog('inquire', 'side', ctx.T.askTitle);
 export function acts(app) {

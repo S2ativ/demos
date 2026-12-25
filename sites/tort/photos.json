@@ -1,0 +1,94 @@
+{
+ "defaults": {
+  "mode": "photo"
+ },
+ "photos": {
+  "malina": {
+   "src": "sites/tort/src/malina.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "vishnya": {
+   "src": "sites/tort/src/vishnya.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "fistashka": {
+   "src": "sites/tort/src/fistashka.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "medovik": {
+   "src": "sites/tort/src/medovik.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "barhat": {
+   "src": "sites/tort/src/barhat.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "chernika": {
+   "src": "sites/tort/src/chernika.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "karamel": {
+   "src": "sites/tort/src/karamel.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "limon": {
+   "src": "sites/tort/src/limon.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "bento": {
+   "src": "sites/tort/src/bento.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "slice": {
+   "src": "sites/tort/src/slice.jpg",
+   "widths": [
+    320,
+    640,
+    960
+   ]
+  },
+  "og": {
+   "src": "sites/tort/src/og.jpg",
+   "widths": [
+    480,
+    1200
+   ]
+  }
+ }
+}
