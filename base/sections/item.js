@@ -14,7 +14,7 @@ import { show, specs } from '../core/fields.js';
 export const dialogs = ctx => (ctx.page ? '' : dialog('item', 'item', 'Карточка')) + dialog('view', 'view', ctx.T.viewer);
 
 /** Кнопки выбора ровными рядами, чтобы одна не висела отдельно: до трех коротких слов - в ряд, семь и больше размеров - в два ряда, восемь весов - по четыре */
-const grid = v => { const max = Math.max(...v.map(x => x.length)), n = v.length > 4 && v.length % 4 === 0 && max > 3 && max <= 6 ? 4 : v.length > 3 && v.length < 5 ? 0 : max <= 3 && v.length > 5 ? Math.ceil(v.length / 2) : v.length > 1 && v.length <= 3 && max <= 8 ? v.length : 0; return n ? ` class="even" style="--n:${n}"` : ''; };
+const grid = v => { const max = Math.max(...v.map(x => x.length)), n = v.length === 4 ? (max <= 6 ? 4 : 2) : v.length > 4 && v.length % 4 === 0 && max > 3 && max <= 6 ? 4 : v.length === 3 && max <= 14 ? 3 : max <= 3 && v.length > 5 ? Math.ceil(v.length / 2) : v.length > 1 && v.length <= 3 && max <= 8 ? v.length : 0; return n ? ` class="even${max > 8 ? ' long' : ''}" style="--n:${n}"` : ''; };
 export function render(it, ctx, { sel, r, inCart, like, fits }) {
   const { cfg, T, photos } = ctx, ph = it.photos?.length ? it.photos : [], bare = !ph.length && cfg.bare, opts = options(it, cfg.fields, sel), low = s => s.charAt(0).toLowerCase() + s.slice(1), ok = inStock(it);
   /* цены вариантов разные - пишем их сразу на кнопках */

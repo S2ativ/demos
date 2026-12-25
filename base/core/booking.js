@@ -4,11 +4,11 @@ const min = t => { const [h, m = 0] = String(t).split(':').map(Number); return h
 const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const duration = m => [m >= 60 && `${Math.floor(m / 60)} ч`, m % 60 && `${m % 60} мин`].filter(Boolean).join(' ');
 
-/** schedule: { пн: ['10:00', '20:00'], вс: null }; off - выходные мастера ['вт'] */
-export function days({ schedule, off = [], count = 14, now = new Date(), lead = 60, length = 60 }) {
+/** schedule: { пн: ['10:00', '20:00'], вс: null }; off - выходные мастера ['вт'], closed - праздники ['1 января'] */
+export function days({ schedule, off = [], closed = [], count = 14, now = new Date(), lead = 60, length = 60 }) {
   return Array.from({ length: count }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), wd = DAY[d.getDay()];
-    const open = off.includes(wd) ? null : schedule[wd];
+    const open = off.includes(wd) || closed.includes(`${d.getDate()} ${MON[d.getMonth()]}`) ? null : schedule[wd];
     const slots = open ? times({ open, from: i ? 0 : now.getHours() * 60 + now.getMinutes() + lead, length }) : [];
     return { date: d, id: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, wd, day: d.getDate(), month: MON[d.getMonth()], label: i === 0 ? 'сегодня' : i === 1 ? 'завтра' : `${wd}, ${d.getDate()} ${MON[d.getMonth()]}`, slots, closed: !slots.length };
   });
@@ -18,7 +18,7 @@ export function times({ open, from = 0, length = 60, step = 30 }) {
   const out = []; for (let t = min(open[0]); t + length <= min(open[1]); t += step) if (t >= from) out.push(hm(t));
   return out;
 }
-export const parts = slots => [['Утро', '00:00', '12:00'], ['День', '12:00', '17:00'], ['Вечер', '17:00', '24:00']]
+export const parts = slots => [['Утром', '00:00', '12:00'], ['Днем', '12:00', '17:00'], ['Вечером', '17:00', '24:00']]
   .map(([label, a, b]) => ({ label, slots: slots.filter(s => s >= a && s < b) })).filter(p => p.slots.length);
 
 /** Кто из мастеров делает все выбранные услуги */

@@ -13,23 +13,23 @@ float al=texture2D(A,vec2(.5+q.x*.5,q.y)).r,d=texture2D(A,vec2(q.x*.5,q.y)).r;if
 float x=clamp(q.x,.003,.997);float tx=texture2D(B,vec2(x/3.,q.y)).r*2.-1.,tz=(texture2D(B,vec2((x+1.)/3.,q.y)).r-.5)/1.25,t=texture2D(B,vec2((x+2.)/3.,q.y)).r;
 vec3 L=normalize(vec3(lp.x-q.x,(q.y-lp.y)*1.5,.62)),T=normalize(vec3(tx,-sqrt(max(0.,1.-tx*tx-tz*tz)),tz));
 float sl=dot(T,L),cl=sqrt(max(0.,1.-sl*sl)),j=(d-.35)*.16,h=(asin(clamp(sl,-1.,1.))+asin(clamp(T.z,-1.,1.)))*.5;
-float R=exp(-pow((h+.06+j*3.4)/.085,2.)),R2=exp(-pow((h-.06+j*2.4)/.17,2.)),g=.55+.9*smoothstep(.12,.62,d);
+float R=exp(-pow((h+.06+j*3.4)/.11,2.)),R2=exp(-pow((h-.06+j*2.0)/.30,2.)),g=.55+.9*smoothstep(.12,.62,d);
 float n=sin(q.x*31.+sin(q.y*7.)*2.)*.5+.25*sin(q.x*83.)+(d-.35)*1.3,fr=f*1.5-.22+.045*n,mx=smoothstep(fr+.015,fr-.015,t),wet=exp(-pow((t-fr+.02)/.035,2.))*step(.001,f)*step(f,.999);
-vec3 c=mix(lin(c0),lin(c1),mx),s=max(c,vec3(.002));float dd=pow(d,1.15)*2.35;
-vec3 tn=s/max(s.r,max(s.g,s.b));vec3 o=c*dd*(.22+.95*cl*(.45+.55*max(0.,L.z)))+pow(s,vec3(.66))*R2*dd*.42+mix(vec3(1.,.97,.93),pow(tn,vec3(.7)),.62)*R*g*pow(d,1.3)*.27+vec3(1.,.95,.87)*exp(-pow((h+.05+j*3.8)/.034,2.))*pow(d,2.4)*.42;
+vec3 c=mix(lin(c0),lin(c1),mx),s=max(c,vec3(.002));float dd=pow(d,1.15)*2.2;
+vec3 tn=s/max(s.r,max(s.g,s.b));vec3 o=c*dd*(.22+.95*cl*(.45+.55*max(0.,L.z)))+pow(s,vec3(.8))*R2*dd*.40+mix(vec3(1.,.97,.93),pow(tn,vec3(.85)),.72)*R*g*pow(d,1.3)*(.07+.24*sqrt(max(s.r,max(s.g,s.b))))+vec3(1.,.95,.87)*exp(-pow((h+.05+j*3.8)/.034,2.))*pow(d,2.4)*.36;
 o+=mix(vec3(1.),tn,.35)*wet*d*.55;float l=max(o.r,max(o.g,o.b)),m=l*(2.51*l+.03)/(l*(2.43*l+.59)+.14);o=mix(o*m/max(l,.0001),vec3(m),smoothstep(.6,1.6,l)*.32);o=pow(clamp(o,0.,1.),vec3(1./2.2));gl_FragColor=vec4(o*al,al);}`;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const from = (it, T) => { const p = it.variants ? Math.min(...it.variants.map(v => v.price)) : it.price; return `${T.from} ${money(p)}`; };
 export default {
   hero: (o, ctx) => { const { cfg, items, T } = ctx, s0 = cfg.shades[0]; return `<div class="hrs" id="hrs"><picture>${`<img class="hrp" id="hrp" src="fx/${s0.id}.webp" alt="Длинные волосы, оттенок ${esc(s0.name.toLowerCase())}" width="1100" height="1650" fetchpriority="high">`}</picture><canvas id="hrc" aria-hidden="true"></canvas></div>
-<div class="hrt"><h1>${esc(cfg.h1)}</h1><div class="hrw" role="group" aria-label="Оттенок">${cfg.shades.map((s, i) => `<button data-act="shade" data-i="${i}" aria-pressed="${!i}"><i style="--c:${s.c}"></i><span>${esc(s.name)}</span></button>`).join('')}</div>
+<div class="hrt"><p class="kind">${esc(cfg.kind)}</p><h1>${esc(cfg.h1)}</h1><div class="hrw" role="group" aria-label="Оттенок">${cfg.shades.map((s, i) => `<button data-act="shade" data-i="${i}" aria-pressed="${!i}"><i style="--c:${s.dot || s.c}"></i><span>${esc(s.name)}</span></button>`).join('')}</div>
 <p class="hrl" id="hrl" role="status">${cfg.shades.map((s, i) => { const it = (items.find(x => x.id === s.it) || items[0]); return `<span${i ? ' hidden' : ''}><b>${esc(it.name)}</b> ${from(it, T)}</span>`; }).join('')}</p>
-<button class="btn" id="heroGo" data-act="shadeBook">Записаться на ${esc(s0.to)}</button><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
+<button class="btn" id="heroGo" data-act="shadeBook">Хочу ${esc(s0.to)} цвет</button><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
   init(app) {
     const $ = s => document.querySelector(s), box = $('#hrs'), cv = $('#hrc'), im = $('#hrp'), S = app.cfg.shades; if (!box) return;
     let cur = 0, c0 = hex(app.cfg.base), c1 = hex(S[0].c), f = 1, t0 = 0, run = false, live = false, seen = true, last = 0, touch = 0, lp = [.3, .3], want = [.3, .3], job = null, tm = 0;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, gl = calm ? null : cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }), hi = gl?.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision > 0;
-    const say = i => { document.querySelectorAll('.hrw button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); [...$('#hrl').children].forEach((e, k) => { e.hidden = k !== i; }); $('#heroGo').textContent = `Записаться на ${S[i].to}`; document.querySelector('#hero').style.setProperty('--hb', S[i].bg); };
+    const say = i => { document.querySelectorAll('.hrw button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); [...$('#hrl').children].forEach((e, k) => { e.hidden = k !== i; }); $('#heroGo').textContent = `Хочу ${S[i].to} цвет`; document.querySelector('#hero').style.setProperty('--hb', S[i].bg); };
     /** Краска стекает от корней: старый цвет c0, новый c1, f - докуда дошла */
     this.pick = (i, slow) => { if (i === cur && f >= 1 && run) return; const now = f >= 1 ? c1 : c0.map((v, k) => v + (c1[k] - v) * Math.min(1, f * 1.1)); cur = i; say(i); if (live) { c0 = now; c1 = hex(S[i].c); f = 0; t0 = performance.now() + (slow || 0); run = true; } else { im.src = `fx/${S[i].id}.webp`; im.alt = `Длинные волосы, оттенок ${S[i].name.toLowerCase()}`; } };
     this.cur = () => S[cur];

@@ -1,4 +1,68 @@
-{ "defaults": { "mode": "photo" }, "photos": {
-  "zal": { "src": "sites/pryad/src/zal.jpg", "widths": [480, 900, 1166] },
-  "og": { "src": "sites/pryad/src/og.jpg", "widths": [480, 1200] }
-} }
+{
+ "defaults": {
+  "mode": "photo"
+ },
+ "photos": {
+  "zal": {
+   "src": "sites/pryad/src/zal.jpg",
+   "widths": [
+    480,
+    900,
+    1166
+   ],
+   "source": "https://www.pexels.com/photo/7195805/"
+  },
+  "og": {
+   "src": "sites/pryad/src/og.jpg",
+   "widths": [
+    480,
+    1200
+   ]
+  },
+  "kare": {
+   "src": "sites/pryad/src/kare.jpg",
+   "widths": [
+    320,
+    560
+   ],
+   "source": "https://www.pexels.com/photo/6822023/",
+   "author": "Elīna Arāja"
+  },
+  "volna": {
+   "src": "sites/pryad/src/volna.jpg",
+   "widths": [
+    320,
+    560
+   ],
+   "source": "https://www.pexels.com/photo/13543276/",
+   "author": "Mathilde Langevin"
+  },
+  "manikyur": {
+   "src": "sites/pryad/src/manikyur.jpg",
+   "widths": [
+    320,
+    560
+   ],
+   "source": "https://www.pexels.com/photo/12653042/",
+   "author": ""
+  },
+  "strizhka": {
+   "src": "sites/pryad/src/strizhka.jpg",
+   "widths": [
+    320,
+    560
+   ],
+   "source": "https://www.pexels.com/photo/7273415/",
+   "author": ""
+  },
+  "brovi": {
+   "src": "sites/pryad/src/brovi.jpg",
+   "widths": [
+    320,
+    560
+   ],
+   "source": "https://www.pexels.com/photo/3373743/",
+   "author": "Shiny Diamond"
+  }
+ }
+}

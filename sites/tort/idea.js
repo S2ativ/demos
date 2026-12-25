@@ -9,7 +9,7 @@ import { kg, need } from './items.js';
 const pad = n => String(n).padStart(2, '0');
 const calc = (cfg, items, n) => { const w = need(n), it = items.find(x => x.id === cfg.guests.item) || items[0], v = it.variants?.find(x => x.weight === kg(w)); return { w, go: v?.price ? `Заказать за ${money(v.price)}` : 'Заказать торт', each: Math.round(w * 1000 / n / 10) * 10 }; };
 export default {
-  hero: (o, ctx) => { const { cfg, items } = ctx, G = cfg.guests, n = G.start, c = calc(cfg, items, n); return `<h1>${esc(cfg.h1)}</h1>
+  hero: (o, ctx) => { const { cfg, items } = ctx, G = cfg.guests, n = G.start, c = calc(cfg, items, n); return `<div class="hh"><p class="kind">${esc(cfg.kind)}</p><h1>${esc(cfg.h1)}</h1></div>
 <div class="ck" id="ck"><img class="on" src="fx/${pad(n)}.webp" alt="Торт, разрезанный по числу гостей" width="1240" height="980" fetchpriority="high"><img alt="" width="1240" height="980" hidden></div>
 <div class="gs"><label class="gn" for="gr"><b id="gN">${n}</b> <span id="gW">${word(n, ...G.names)}</span></label>
 <div class="rl" style="--p:${((n - G.min) / (G.max - G.min) * 100).toFixed(2)}%"><button data-act="less" aria-label="На гостя меньше">−</button><input id="gr" type="range" min="${G.min}" max="${G.max}" value="${n}" aria-label="Сколько гостей"><button data-act="plus" aria-label="На гостя больше">+</button></div>
