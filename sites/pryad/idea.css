@@ -9,3 +9,5 @@
 @media (max-width:359px){.hrw button{font-size:var(--t1)}.hrw i{width:38px;height:38px}}
 /* телефон: волосы начинаются от самого верха, под шапкой. Значок поиска на своем кружке, чтобы читался на любом оттенке */
 @media (max-width:899px) and (orientation:portrait){.hrs{margin-top:calc(var(--top)*-1)}.top .icons button{border-radius:50%;width:44px;height:44px;margin-right:6px}html:not(.past) .top .icons button{background:var(--bg)}}
+/* компьютер: волосы тоже от самого верха, поэтому меню стоит слева, а поиск на своем кружке */
+@media (min-width:900px){.hrs{margin-top:calc(var(--top)*-1)}.nav{margin:0 auto 0 34px;gap:24px}html:not(.past) .top .icons button{background:var(--bg);border-radius:50%}}

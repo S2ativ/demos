@@ -8,22 +8,22 @@ const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,-p.y)*.5+.5;g
 const FS = `precision highp float;varying vec2 v;uniform sampler2D A,B;uniform vec2 lp,fit;uniform vec3 c0,c1;uniform float f,tm;
 vec3 lin(vec3 c){return c*c;}
 void main(){vec2 q=vec2(1.-(1.-v.x)*fit.x,v.y*fit.y);float k=smoothstep(.05,1.,q.y);q.x+=k*(.010*sin(tm*.9-q.y*4.2)+.004*sin(tm*1.7+q.y*9.));q.y+=k*.003*sin(tm*1.1+q.x*5.);
-if(q.x<0.)discard;q=min(q*vec2(.985,1.),vec2(.999));q.y=max(q.y,0.);
+if(q.x<.006)discard;q=min(q*vec2(.985,1.),vec2(.999));q.y=max(q.y,0.);
 float al=texture2D(A,vec2(.5+q.x*.5,q.y)).r,d=texture2D(A,vec2(q.x*.5,q.y)).r;if(al<.01)discard;
 float x=clamp(q.x,.003,.997);float tx=texture2D(B,vec2(x/3.,q.y)).r*2.-1.,tz=(texture2D(B,vec2((x+1.)/3.,q.y)).r-.5)/1.25,t=texture2D(B,vec2((x+2.)/3.,q.y)).r;
 vec3 L=normalize(vec3(lp.x-q.x,(q.y-lp.y)*1.5,.62)),T=normalize(vec3(tx,-sqrt(max(0.,1.-tx*tx-tz*tz)),tz));
 float sl=dot(T,L),cl=sqrt(max(0.,1.-sl*sl)),j=(d-.35)*.16,h=(asin(clamp(sl,-1.,1.))+asin(clamp(T.z,-1.,1.)))*.5;
-float R=exp(-pow((h+.07+j*2.6)/.066,2.)),R2=exp(-pow((h-.07+j*2.2)/.125,2.));
+float R=exp(-pow((h+.06+j*3.4)/.085,2.)),R2=exp(-pow((h-.06+j*2.4)/.17,2.)),g=.55+.9*smoothstep(.12,.62,d);
 float n=sin(q.x*31.+sin(q.y*7.)*2.)*.5+.25*sin(q.x*83.)+(d-.35)*1.3,fr=f*1.5-.22+.045*n,mx=smoothstep(fr+.015,fr-.015,t),wet=exp(-pow((t-fr+.02)/.035,2.))*step(.001,f)*step(f,.999);
 vec3 c=mix(lin(c0),lin(c1),mx),s=max(c,vec3(.002));float dd=pow(d,1.15)*2.35;
-vec3 o=c*dd*(.20+.95*cl*(.45+.55*max(0.,L.z)))+pow(s,vec3(.62))*R2*dd*.46+mix(vec3(1.,.97,.93),pow(s,vec3(.35)),.45)*R*pow(d,1.25)*.74;
-o+=vec3(1.)*wet*d*.55;o=o*(2.51*o+.03)/(o*(2.43*o+.59)+.14);o=pow(clamp(o,0.,1.),vec3(1./2.2));gl_FragColor=vec4(o*al,al);}`;
+vec3 tn=s/max(s.r,max(s.g,s.b));vec3 o=c*dd*(.22+.95*cl*(.45+.55*max(0.,L.z)))+pow(s,vec3(.66))*R2*dd*.42+mix(vec3(1.,.97,.93),pow(tn,vec3(.7)),.62)*R*g*pow(d,1.3)*.27+vec3(1.,.95,.87)*exp(-pow((h+.05+j*3.8)/.034,2.))*pow(d,2.4)*.42;
+o+=mix(vec3(1.),tn,.35)*wet*d*.55;float l=max(o.r,max(o.g,o.b)),m=l*(2.51*l+.03)/(l*(2.43*l+.59)+.14);o=mix(o*m/max(l,.0001),vec3(m),smoothstep(.6,1.6,l)*.32);o=pow(clamp(o,0.,1.),vec3(1./2.2));gl_FragColor=vec4(o*al,al);}`;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const from = (it, T) => { const p = it.variants ? Math.min(...it.variants.map(v => v.price)) : it.price; return `${T.from} ${money(p)}`; };
 export default {
   hero: (o, ctx) => { const { cfg, items, T } = ctx, s0 = cfg.shades[0]; return `<div class="hrs" id="hrs"><picture>${`<img class="hrp" id="hrp" src="fx/${s0.id}.webp" alt="Длинные волосы, оттенок ${esc(s0.name.toLowerCase())}" width="1100" height="1650" fetchpriority="high">`}</picture><canvas id="hrc" aria-hidden="true"></canvas></div>
 <div class="hrt"><h1>${esc(cfg.h1)}</h1><div class="hrw" role="group" aria-label="Оттенок">${cfg.shades.map((s, i) => `<button data-act="shade" data-i="${i}" aria-pressed="${!i}"><i style="--c:${s.c}"></i><span>${esc(s.name)}</span></button>`).join('')}</div>
-<p class="hrl" id="hrl" role="status">${cfg.shades.map((s, i) => { const it = items.find(x => x.id === s.it); return `<span${i ? ' hidden' : ''}><b>${esc(it.name)}</b> ${from(it, T)}</span>`; }).join('')}</p>
+<p class="hrl" id="hrl" role="status">${cfg.shades.map((s, i) => { const it = (items.find(x => x.id === s.it) || items[0]); return `<span${i ? ' hidden' : ''}><b>${esc(it.name)}</b> ${from(it, T)}</span>`; }).join('')}</p>
 <button class="btn" id="heroGo" data-act="shadeBook">Записаться на ${esc(s0.to)}</button><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
   init(app) {
     const $ = s => document.querySelector(s), box = $('#hrs'), cv = $('#hrc'), im = $('#hrp'), S = app.cfg.shades; if (!box) return;
@@ -57,6 +57,6 @@ export default {
   },
   acts(app) { return {
     shade: el => this.pick(+el.dataset.i),
-    shadeBook: () => { const s = this.cur?.() || app.cfg.shades[0]; app.addService(app.cat.get(s.it), {}, `Хочу ${s.to} оттенок`); }
+    shadeBook: () => { const s = this.cur?.() || app.cfg.shades[0]; app.addService(app.cat.get(s.it) || app.cat.items[0], {}, `Хочу ${s.to} оттенок`); }
   }; }
 };

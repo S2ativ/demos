@@ -1,16 +1,17 @@
 import { esc, money } from '../../base/ctx.js';
+import { priceRange } from '../../base/core/variants.js';
 /**
  * Идея сайта и его первый экран: колесо разбирается на детали. 37 кадров 3D-сцены (fx/d-*.webp для большого экрана, fx/m-*.webp для телефона),
  * палец или мышь по картинке двигает разборку, выбранный признак подсвечивает виноватую деталь: остальное сереет, деталь по маске fx/mask-<деталь>.webp остается цветной.
  * Один раз колесо разбирается само. Уменьшение движения: сразу последний кадр, кнопки работают.
  */
 const N = 36, pad = n => String(n).padStart(2, '0');
-const priceOf = it => { const p = it.variants ? Math.min(...it.variants.map(v => v.price)) : it.price; return `от ${money(p)}`; };
+const priceOf = (it, T) => { const r = priceRange(it); return r ? `${T.from} ${money(r[0])}` : esc(T.noPrice); };
 export default {
   hero: (o, ctx) => { const { cfg, items } = ctx, S = cfg.signs; return `<h1>${esc(cfg.h1)}</h1><div class="whs" id="whs"><picture><source media="(max-width:899px)" srcset="fx/m-00.webp"><img id="whp" src="fx/d-00.webp" alt="Колесо с тормозом, пружиной и амортизатором" width="1280" height="1074" fetchpriority="high"></picture><canvas id="whc" aria-hidden="true"></canvas><span class="pin3" id="whd" aria-hidden="true" hidden></span><label class="sr" for="whr">Разобрать колесо</label><input id="whr" type="range" min="0" max="${N}" value="0"></div>
 <div class="wht">
 <div class="whb" role="group" aria-label="Что беспокоит">${S.map((s, i) => `<button data-act="sign" data-i="${i}" aria-pressed="${!i}">${esc(s.label)}</button>`).join('')}</div>
-<div class="whi" id="whi" role="status">${S.map((s, i) => { const it = items.find(x => x.id === s.item); return `<div${i ? ' class="no" inert' : ''}><p class="whn"><b>${esc(s.name)}</b><span>${priceOf(it)}</span></p><p>${esc(s.text)}</p></div>`; }).join('')}</div>
+<div class="whi" id="whi" role="status">${S.map((s, i) => { const it = items.find(x => x.id === s.item) || items[0]; return `<div${i ? ' class="no" inert' : ''}><p class="whn"><b>${esc(s.name)}</b><span>${priceOf(it, ctx.T)}</span></p><p>${esc(s.text)}</p></div>`; }).join('')}</div>
 <div class="whg"><button class="btn" id="heroGo" data-act="signGo">Записаться</button><button class="lnk" data-act="toCatalog">Все цены</button></div><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
   init(app) {
     const $ = s => document.querySelector(s), box = $('#whs'), cv = $('#whc'), im = $('#whp'), rng = $('#whr'), dot = $('#whd'), S = app.cfg.signs, pins = app.cfg.pins; if (!box) return;

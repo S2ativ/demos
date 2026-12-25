@@ -46,8 +46,8 @@ export const config = {
   ],
   orderFields: [{ name: 'day', label: 'К какому дню', days: { from: 3, count: 28 } }, { name: 'words', label: 'Надпись на торте', hint: 'Мише 7 лет', max: 40 }, { name: 'allergy', label: 'Аллергия у гостей', hint: 'Например, на орехи', max: 80 }],
   delivery: [
-    { id: 'drive', label: 'Доставка по Казани', text: 'В день праздника, к нужному часу', price: 400, address: true },
-    { id: 'self', label: 'Заберу сам', text: 'Сливочная, 5, с 10 до 20', price: 0 }
+    { id: 'drive', label: 'Доставка по Казани', time: 'к нужному часу', text: 'В день праздника, к нужному часу', price: 400, address: true },
+    { id: 'self', label: 'Заберу сам', time: 'с 10 до 20', text: 'Сливочная, 5, с 10 до 20', price: 0 }
   ],
   texts: {
     inShop: 'на заказ', add: 'Заказать', inCart: 'В заказе', cart: 'Ваш заказ', askItem: 'Спросить про этот торт', search: 'Найти торт', searchLabel: 'Поиск по тортам', about: 'О кондитерской', name: 'Ваше имя', phone: 'Ваш телефон', address: 'Куда привезти', commentHint: 'К какому часу, цвет, свечи',

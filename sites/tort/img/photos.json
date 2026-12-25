@@ -20,14 +20,14 @@
 "color": "#e9b2ad"
 },
 "malina": {
-"w": 900,
-"h": 900,
+"w": 960,
+"h": 960,
 "sizes": [
 320,
 640,
-900
+960
 ],
-"color": "#e4acb3"
+"color": "#d39b9e"
 },
 "fistashka": {
 "w": 900,

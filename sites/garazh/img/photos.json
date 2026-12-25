@@ -16,7 +16,7 @@
 900,
 1200
 ],
-"color": "#b3afb0"
+"color": "#bab6b8"
 },
 "pads-new": {
 "w": 1200,
@@ -46,7 +46,7 @@
 900,
 1200
 ],
-"color": "#afb3b7"
+"color": "#b0b4b8"
 },
 "spring-new": {
 "w": 1200,
@@ -56,7 +56,7 @@
 900,
 1200
 ],
-"color": "#c6bfc0"
+"color": "#c5afad"
 },
 "spring-old": {
 "w": 1200,
@@ -76,6 +76,6 @@
 900,
 1200
 ],
-"color": "#a1a1a2"
+"color": "#9fa0a2"
 }
 }
