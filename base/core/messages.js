@@ -13,7 +13,7 @@ export const orderText = ({ lines, totals, data = {}, extra = [], hello = 'Зд�
 /** Заявка на дорогую вещь: kind { label: 'Хочу записаться на тест-драйв' }, items - одна или несколько позиций */
 export const inquiryText = ({ kind, items = [], brief, data = {}, when, extra = [] }) => join([
   `Здравствуйте! ${kind.text || kind.label}.`, '',
-  ...items.map((it, i) => `${items.length > 1 ? i + 1 + '. ' : ''}${it.name}${brief?.(it) ? ` (${brief(it)})` : ''}${it.price != null ? ` - ${money(it.price)}` : ''}`), '',
+  ...items.map((it, i) => `${items.length > 1 ? i + 1 + '. ' : ''}${it.name}${brief?.(it) ? ` (${brief(it)})` : ''}${it.price != null ? ` - ${it.from ? 'от ' : ''}${money(it.price)}` : ''}`), '',
   when && `Удобное время: ${when}`, ...extra.map(([k, v]) => v && `${k}: ${v}`), ...person(data)]);
 
 /** Запись на услугу. Это заявка: время подтверждает владелец. */

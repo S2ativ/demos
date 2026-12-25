@@ -68,6 +68,7 @@ ${(config.preload || []).map(f => `<link rel="preload" href="${f}" as="font" typ
   await Promise.all([writeFile(join(dst, 'index.html'), doc), writeFile(join(dst, 'app.js'), J),
     cp(join(src, 'fonts'), join(dst, 'fonts'), { recursive: true }),
     data0 ? symlink(join(src, 'img'), join(dst, 'img')) : cp(join(src, 'img'), join(dst, 'img'), { recursive: true, filter: f => !f.endsWith('photos.json') })]);
+  if (existsSync(join(src, 'fx'))) await (data0 ? symlink(join(src, 'fx'), join(dst, 'fx')) : cp(join(src, 'fx'), join(dst, 'fx'), { recursive: true }));   // кадры и карты своей идеи: их готовит не photo.py
   if (live) {
     const plain = s => s.replace(/<s>.*<\/s>/, '').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)), tail = config.facts?.length ? '. ' + config.facts.join(', ') : '', has = data0 ? {} : await ogItems({ root, src, dst, config, items, photos, css: C });
     await Promise.all([writeFile(join(dst, 'style.css'), C), writeFile(join(dst, 'data.json'), JSON.stringify({ config, items, photos })), writeFile(join(dst, 'sitemap.xml'), sitemap(config, items)), writeFile(join(dst, 'robots.txt'), robots(config)), ...items.map(async it => {

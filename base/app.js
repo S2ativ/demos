@@ -3,8 +3,8 @@ import { createStore } from './core/store.js';
 import { createCart } from './core/cart.js';
 import { validate } from './core/fields.js';
 import { loadSheet } from './core/source.js';
-import { copyText, openMessenger } from './core/messenger.js';
-import { $, $$, act, calm, layers, reveal } from './core/ui.js';
+import { copyText, openMessenger, pasted } from './core/messenger.js';
+import { $, $$, act, calm, layers, reveal, toast } from './core/ui.js';
 import { makeCtx } from './ctx.js';
 import { HOME } from './page.js';
 /**
@@ -18,12 +18,14 @@ export async function boot({ sections, addons }) {
   const store = createStore({ cart: [], favs: [], cmp: [] }, { key: `demo:${cfg.id}`, pick: s => ({ cart: s.cart, favs: s.favs, cmp: s.cmp }) });
   const make = list => createCatalog({ items: list, fields: cfg.fields, sections: cfg.sections });
   const app = {
-    ctx, cfg, store, sections, cat: make(ctx.items), st: { section: null, q: '', filters: {}, sort: 'default' }, sent: null,
+    ctx, cfg, store, sections, cat: make(ctx.items), st: { section: null, q: '', filters: {}, sort: 'default' }, sent: null, said: {},
     draw(anim) { ctx.favs = store.get().favs; for (const m of mods) m.draw?.(app, anim); },
     set(patch, anim = true) { app.st = { ...app.st, ...patch }; app.fresh = true; app.draw(anim); },
+    /** Выбор с первого экрана (начальный - wish в site.js): app.wish({ weight: '2 кг' }, 'Цены на 12 гостей'). Каталог показывает цену этого варианта, страница товара открывается с ним. */
+    wish(values, text) { ctx.want = values && { values, text }; app.draw(false); },
     toCatalog() { if (paged) return leave(); const go = () => { const c = $('#catalog'); c?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); c?.focus({ preventScroll: true }); }; if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
     goTo(id) { if (paged && !$('#' + id)) return leave(null, '#' + id); const go = () => $('#' + id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
-    ask: (text, c = cfg.channels[0]) => openMessenger(c, cfg.contacts[c], text),
+    ask: (text, c = cfg.channels[0]) => { openMessenger(c, cfg.contacts[c], text); if (pasted(c)) toast(ctx.T.pasteToast); },
     /** Личные данные живут только в памяти страницы и уходят только в текст сообщения */
     send(text, c) { c = cfg.channels.includes(c) ? c : cfg.channels[0]; app.sent = { text, c }; app.track('order_sent'); openMessenger(c, cfg.contacts[c], text); return app.sent; }
   };

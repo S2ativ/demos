@@ -21,5 +21,5 @@ export const goals = {
 };
 /** Боевой режим на проверочном адресе: контакты и счетчик ненастоящие, наружу ничего не уходит */
 export const lives = {
-  live: s => site(s, c => { c.keep = true; const k = c.config; Object.assign(k, { live: 'https://shop.example/magazin/', metrika: 12345678, note: '', shop: { type: 'Store', city: 'Казань', hours: 'Mo-Su 10:00-21:00', ...k.shop, seller: 'ИП Проверка, ОГРНИП 000000000000000' } }); k.contacts = { whatsapp: '79000000000', telegram: 'example_shop', phone: '+7 900 000-00-00', address: 'Садовая, 12', hours: k.contacts.hours, map: '' }; })
+  live: s => site(s, c => { c.keep = true; const k = c.config; Object.assign(k, { channels: ['whatsapp', 'telegram'], live: 'https://shop.example/magazin/', metrika: 12345678, note: '', shop: { type: 'Store', city: 'Казань', hours: 'Mo-Su 10:00-21:00', ...k.shop, seller: 'ИП Проверка, ОГРНИП 000000000000000' } }); k.contacts = { whatsapp: '79000000000', telegram: 'example_shop', phone: '+7 900 000-00-00', address: 'Садовая, 12', hours: k.contacts.hours, map: '' }; })
 };
