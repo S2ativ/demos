@@ -38,7 +38,7 @@ export const config = {
   page: [
     { s: 'top', kind: 'center' },
     { s: 'hero', kind: 'idea' },
-    { s: 'grid', kind: 'columns', card: 'tag', cols: 3, big: false },
+    { s: 'grid', kind: 'columns', card: 'tag', cols: 3, big: false, legend: 'Цена за 1 кг, это на 6 гостей. На картинках торты на 10 гостей' },
     { s: 'about' },
     { s: 'delivery', nav: 'Доставка', title: 'Довезем целым', text: 'Везем стоя, в холодильнике. Перед выездом пришлем фото готового торта.' },
     { s: 'reviews' },

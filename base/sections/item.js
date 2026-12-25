@@ -46,7 +46,7 @@ export function acts(app) {
   function fit(again) {
     const d = $('#item'), g = $('#gal'), f = g?.firstElementChild, buy = $('.buy', d); if (!f || !buy) return; g.classList.remove('fit', 'full'); if (innerWidth >= 900 || (innerHeight <= 500 && innerWidth > innerHeight)) return;
     const y = e => e.getBoundingClientRect(), H = innerHeight, r = +f.style.getPropertyValue('--r') || .75, top = y(g).top + (ctx.page ? scrollY : d.scrollTop), room = e => H - top - (y(e).bottom - y(g).bottom) - buy.offsetHeight - 6;
-    if (!again || !ph) { const o = $('.opt ~ .hint:not(:empty)', d) || [...d.querySelectorAll('.opt')].at(-1) || $('.ip', d), x = $('.ex', d), a = x ? room(x) : 0; ph = Math.round(Math.max(H * .18, Math.min(a > H * .46 ? a : room(o), innerWidth / r, H * (f.matches('.none1') ? .26 : .74)))); }
+    if (!again || !ph) { const o = $('.opt ~ .hint:not(:empty)', d) || [...d.querySelectorAll('.opt')].at(-1) || $('.ip', d), x = $('.ex', d), a = x ? room(x) : 0; ph = Math.round(Math.max(H * .15, Math.min(a > H * .46 ? a : room(o), innerWidth / r, H * (f.matches('.none1') ? .26 : .74)))); }
     g.style.setProperty('--ph', ph + 'px'); g.classList.add('fit'); if (f.matches('.none1') || ph * r > innerWidth * .82) g.classList.add('full');
   }
   function draw(keep) {

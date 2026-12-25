@@ -107,6 +107,8 @@ const layout = () => { // что на что наехало и что не вл�
 };
 /** Функции, которые нужны на странице в нескольких проверках: подмешиваются при открытии */
 const helpers = () => {
+  // буфер обмена у параллельных окон общий, поэтому каждая страница помнит скопированное сама
+  window.copied = ''; try { navigator.clipboard.writeText = async t => { window.copied = t; }; } catch { /* нет доступа */ } const ex = document.execCommand.bind(document); document.execCommand = (c, ...a) => { if (c === 'copy') { window.copied = document.activeElement?.value || String(getSelection()); return true; } return ex(c, ...a); };
   const R = e => e.getBoundingClientRect(), seen = e => { const r = R(e); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.sr,[aria-hidden=true]'); };
   // каждый ряд каталога заполнен до края, между рядами нет пустот
   window.holes = () => { const out = []; for (const g of document.querySelectorAll('#list .grid')) { const s = getComputedStyle(g), b = R(g), l = b.left + parseFloat(s.paddingLeft), r = b.right - parseFloat(s.paddingRight), li = [...g.children].filter(seen).map(e => { const q = R(e), m = parseFloat(getComputedStyle(e).marginTop) || 0; return { l: q.left, r: q.right, w: q.width, t: Math.round(q.top - m), b: q.bottom + (parseFloat(getComputedStyle(e).marginBottom) || 0), fill: e.matches('.fill'), e }; });
@@ -175,7 +177,7 @@ const data = (set, [w, h, mobile]) => async () => {
     await scroll(page, 0); await page.locator('#list .card > a').first().click(); await page.waitForTimeout(400); await o.look('товар'); for (const x of await page.evaluate(layout)) say('товар: ' + x); await page.screenshot({ path: join(shots, `data-${set}-${w}-item.png`) });
     for (const k of await page.locator('#item .opt').all()) { const b = k.locator('button:not(.out)').first(); if (await b.count()) { const v = await b.getAttribute('data-v'), key = await b.getAttribute('data-k'); await page.locator(`#opt-${key} button[data-v="${v}"]`).click(); } }
     const b = page.locator('#item .buy .btn'), act = await b.getAttribute('data-act'); await b.click(); await page.waitForTimeout(500);
-    if (act === 'add') { await b.click(); await page.waitForTimeout(400); ok(await page.locator('#cart .ln').count() === 1, 'не попало в корзину'); await o.look('корзина'); } else if (['askPrice', 'notify'].includes(act)) ok(decodeURIComponent(opened.at(-1) || '').includes(items[0].name.slice(0, 20)), 'вопрос о товаре не ушел'); if (set === 'noprice') ok(act === 'askPrice', 'у товара без цены кнопка ' + act);
+    if (act === 'add') { await b.click(); await page.waitForTimeout(400); ok(await page.locator('#cart .ln').count() === 1, 'не попало в корзину'); await o.look('корзина'); } else if (['askPrice', 'notify'].includes(act)) ok((decodeURIComponent(opened.at(-1) || '') + await page.evaluate(() => window.copied || '')).includes(items[0].name.slice(0, 20)), 'вопрос о товаре не ушел'); if (set === 'noprice') ok(act === 'askPrice', 'у товара без цены кнопка ' + act);
   });
 };
 
