@@ -1,0 +1,71 @@
+{
+ "defaults": {
+  "mode": "photo",
+  "quality": 88
+ },
+ "photos": {
+  "brake": {
+   "src": "sites/garazh/src/brake.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "pads-new": {
+   "src": "sites/garazh/src/pads-new.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "pads-old": {
+   "src": "sites/garazh/src/pads-old.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "disc-new": {
+   "src": "sites/garazh/src/disc-new.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "disc-old": {
+   "src": "sites/garazh/src/disc-old.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "spring-new": {
+   "src": "sites/garazh/src/spring-new.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "spring-old": {
+   "src": "sites/garazh/src/spring-old.jpg",
+   "widths": [
+    480,
+    900,
+    1200
+   ]
+  },
+  "og": {
+   "src": "sites/garazh/src/og.jpg",
+   "widths": [
+    480,
+    1200
+   ]
+  }
+ }
+}
