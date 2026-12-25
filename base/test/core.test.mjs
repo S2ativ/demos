@@ -9,9 +9,12 @@ import { options, resolve, priceRange, preselect } from '../core/variants.js';
 import { createStore } from '../core/store.js';
 import { createCart } from '../core/cart.js';
 import { orderText, inquiryText, bookingText } from '../core/messages.js';
-import { links } from '../core/messenger.js';
+import { links, pasted } from '../core/messenger.js';
 import { rules, formatPhone } from '../core/forms.js';
-import { days, times, mastersFor } from '../core/booking.js';
+import { days, times, mastersFor, duration } from '../core/booking.js';
+import { shared, line, missing } from '../core/pick.js';
+import { dayList } from '../sections/cart.js';
+import { price, wished } from '../ctx.js';
 import { compare, toggleLimited } from '../core/compare.js';
 import { parseCSV, rowsToItems, sheetUrl } from '../core/source.js';
 
@@ -109,6 +112,26 @@ test('боевой режим: чего не хватает, говорит до
   const it = { id: 'a-1', name: '</script><b>', variants: [{ price: 5 }, { price: 7, stock: 0 }] }, t = itemData(l.config, it, {}), g = JSON.parse(t.match(/>(.*)<\/script>$/)[1])['@graph'][0]; assert.deepEqual([g.offers.lowPrice, g.offers.highPrice, g.offers.availability], [5, 7, 'https://schema.org/InStock']); assert.equal(t.split('</script>').length, 2);
   assert.match(sitemap(l.config, l.items), /<loc>https:\/\/a\.ru\/a-1\/<\/loc>/); assert.match(robots(l.config), /Sitemap: https:\/\/a\.ru\/sitemap\.xml/);
 });
+test('ВК и MAX: ссылка на чат, текст человек вставляет сам', () => {
+  assert.equal(links.vk('https://vk.com/salon_kzn', 'текст'), 'https://vk.me/salon_kzn'); assert.equal(links.vk('@salon_kzn', ''), 'https://vk.me/salon_kzn'); assert.equal(links.vk('', ''), 'https://vk.com/im');
+  assert.equal(links.max('salon', ''), 'https://max.ru/salon'); assert.deepEqual(['vk', 'max', 'whatsapp', 'telegram'].map(pasted), [true, true, false, false]);
+});
+const hair = { len: { label: 'Длина', kind: 'one', option: true, order: ['Короткие', 'Длинные'] } };
+const cut = { id: 'c', name: 'Стрижка', price: 1500, variants: [{ len: 'Короткие', price: 1500, minutes: 45 }, { len: 'Длинные', price: 2100, minutes: 75 }] }, brow = { id: 'b', name: 'Брови', price: 700 }, dye = { id: 'd', name: 'Сложное окрашивание', price: 7000, from: true };
+test('набор услуг: общий вариант один на всех, цена и время своего варианта, «от» не теряется', () => {
+  assert.deepEqual(shared([cut, brow], hair).map(x => [x.key, x.values]), [['len', ['Короткие', 'Длинные']]]); assert.deepEqual(missing([cut, brow], hair), ['len']); assert.deepEqual(missing([brow], hair), []);
+  const l = line(cut, hair, { len: 'Длинные' }); assert.deepEqual([l.name, l.price, l.from, l.minutes], ['Стрижка, длинные', 2100, false, 75]); assert.equal(line(cut, hair).from, true); assert.equal(line(dye, hair).from, true);
+  assert.deepEqual([90, 60, 45].map(duration), ['1 ч 30 мин', '1 ч', '45 мин']);
+});
+test('выбор с первого экрана: каталог показывает цену этого варианта', () => {
+  const ctx = want => ({ cfg: { fields: hair }, T: { from: 'от', noPrice: 'по запросу' }, want }), txt = h => h.replace(/<[^>]+>/g, '').replace(/\u00a0|\u202f/g, ' ');
+  assert.match(txt(price(cut, ctx())), /^от 1 500/); assert.match(txt(price(cut, ctx({ values: { len: 'Длинные' } }))), /^2 100/); assert.equal(wished(cut, ctx({ values: { len: 'Длинные' } })).label, 'Длинные');
+  assert.equal(wished(brow, ctx({ values: { len: 'Длинные' } })), null); assert.equal(wished(cut, ctx({ values: { len: 'Средние' } })), null); assert.match(txt(price(dye, ctx({ values: { len: 'Длинные' } }))), /^от 7 000/);
+});
+test('день заказа: не раньше срока, выходные пропущены', () => {
+  const l = dayList({ from: 3, count: 7, off: ['вс'] }, new Date(2026, 11, 25, 23, 50)).map(x => x[0]); assert.equal(l[0], 'пн, 28 декабря'); assert.equal(l.length, 6); assert.ok(!l.some(x => x.startsWith('вс')));
+});
+
 test('база не знает нишу: ни одного слова про одежду, цветы или машины', () => {
   for (const f of [...files(''), ...files('core'), ...files('sections')]) { const m = read(f).match(/[^\n]{0,30}(одежд|куртк|пальто|пухов|шуб|свитер|помер[и]|меряйте|примерк|надеть|жарко|холодно|погод[аыу]|градус|букет|цветок|пробег)[^\n]{0,20}/i); if (m && !(f === 'core/fields.js' || f === 'core/booking.js' || f === 'sections/hero.js' && /погода, цвета/.test(m[0]))) assert.fail(`${f}: ${m[0]}`); }
 });
