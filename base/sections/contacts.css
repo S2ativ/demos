@@ -5,3 +5,4 @@
 /* после вопросов отступ один, а не два подряд */
 .faq+.cont{padding-top:0}
 @media (max-width:599px){.fb{grid-template-columns:1fr}}
+.cont .fb .btn+.btn{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}

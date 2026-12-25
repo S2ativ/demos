@@ -51,4 +51,4 @@ export const sendRow = ctx => `<div class="send">${ctx.cfg.channels.map((c, i) =
 /** После отправки видно, что именно получит магазин */
 export const sentView = ({ text, c, title, finish }, ctx) => `<div class="sent">${title ? `<h2>${esc(title)}</h2>` : ''}<p>${esc(ctx.t(pasted(c) ? 'sentPaste' : 'sentText', { to: names[c] }))}</p><div class="bub${hush(' ym-hide-content')}">${esc(text).replace(/\n/g, '<br>')}</div>
 <button class="btn" data-act="again" data-c="${c}">${ctx.t('again', { to: names[c] })}</button><button class="btn line" data-act="copy">${I.copy}<span>${esc(ctx.T.copy)}</span></button><p class="small">${esc(ctx.T.sentNote)}</p><button class="lnk" data-act="finish">${esc(finish || ctx.T.done)}</button></div>`;
-export const mark = (sample, ctx) => sample && ctx.cfg.demo ? `<p class="mark">${esc(ctx.T.sample)}</p>` : '';
+export const mark = (sample, ctx) => sample && ctx.cfg.demo ? `<p class="mark">${esc(sample === true ? ctx.T.sample : sample)}</p>` : '';

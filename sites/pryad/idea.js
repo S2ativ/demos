@@ -21,8 +21,8 @@ float sl=dot(T,L),cl=sqrt(max(0.,1.-sl*sl)),j=(d-.35)*.16,h=(asin(clamp(sl,-1.,1
 float n=sin(q.x*31.+sin(q.y*7.)*2.)*.5+.25*sin(q.x*83.)+(d-.35)*1.3,fr=f*1.5-.22+.045*n,mx=smoothstep(fr+.015,fr-.015,t),wet=exp(-pow((t-fr+.02)/.035,2.))*step(.001,f)*step(f,.999);vec3 c=mix(lin(c0),lin(c1),mx),s=max(c,vec3(.002));float mc=max(s.r,max(s.g,s.b));
 float ed=smoothstep(.35,.95,al),dk=1.-smoothstep(.05,.45,mc),R=exp(-pow((h+.05+j*mix(1.1,.75,dk))/mix(.17,.082,dk),2.))*mix(.35,1.,ed)*(1.+.35*dk),R2=exp(-pow((h-.05)/.46,2.)),g=.45+1.1*smoothstep(.10,.70,d);
 float dd=pow(d,1.15)*2.2;
-vec3 tn=s/mc,hc=mix(tn,vec3(1.,.95,.88),.16+.22*mc+.16*dk);vec3 o=c*dd*(.20+.80*cl*(.45+.55*max(0.,L.z))+mix(.75,.50,dk)*R2)+hc*R*g*pow(d,mix(1.2,2.1,dk))*(1.+.55*dk)*(.05+.38*mc)+mix(tn,vec3(1.,.96,.9),.55)*exp(-pow((h+.05+j*3.8)/.030,2.))*pow(d,2.6)*ed*(.12+.45*mc);
-o+=mix(vec3(1.),tn,.35)*wet*d*.55;float l=max(o.r,max(o.g,o.b)),m=l*(2.51*l+.03)/(l*(2.43*l+.59)+.14);o=mix(o*m/max(l,.0001),vec3(m),smoothstep(.6,1.6,l)*.32);o=pow(clamp(o,0.,1.),vec3(1./2.2));al*=w;gl_FragColor=vec4(o*al,al);}`;
+vec3 tn=s/mc,sat=vec3(1.-min(tn.r,min(tn.g,tn.b))),hc=mix(tn,mix(vec3(1.,.97,.93),vec3(1.,.80,.50),sat),.14+.24*mc);vec3 o=c*dd*(.20+.80*cl*(.45+.55*max(0.,L.z))+mix(.75,.50,dk)*R2)+hc*R*g*pow(d,mix(1.2,2.8,dk))*(1.+.9*dk)*(.05+.38*mc)+mix(tn,vec3(1.,.96,.9),.55)*exp(-pow((h+.05+j*3.8)/.030,2.))*pow(d,2.6)*ed*(.12+.45*mc);
+o+=mix(vec3(1.),tn,.35)*wet*d*.55;float l=max(o.r,max(o.g,o.b)),m=l*(2.51*l+.03)/(l*(2.43*l+.59)+.14);o=mix(o*m/max(l,.0001),m*mix(vec3(1.),vec3(1.,.82,.55),sat),smoothstep(.6,1.6,l)*.32);o=pow(clamp(o,0.,1.),vec3(1./2.2));al*=w;gl_FragColor=vec4(o*al,al);}`;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const from = (it, T) => { const p = it.variants ? Math.min(...it.variants.map(v => v.price)) : it.price; return `${T.from} ${money(p)}`; };
 const mins = m => show({ kind: 'number', time: true }, m);

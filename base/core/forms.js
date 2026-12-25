@@ -2,7 +2,7 @@ import { phoneDigits } from './util.js';
 /** Правила: возвращают текст ошибки или '' */
 export const rules = {
   name: v => v.trim().length < 2 ? 'Напишите, как к вам обращаться' : '',
-  phone: v => { const d = phoneDigits(v); return !d ? 'Нужен телефон, чтобы подтвердить заявку' : d.length < 11 ? 'В номере не хватает цифр' : d.length > 13 ? 'В номере лишние цифры' : ''; },
+  phone: v => { const d = phoneDigits(v); return !d ? 'Нужен телефон: вдруг не увидите ответ в чате' : d.length < 11 ? 'В номере не хватает цифр' : d.length > 13 ? 'В номере лишние цифры' : ''; },
   /** Телефон по желанию: пусто можно, а недописанный номер - нет */
   phoneMaybe: v => phoneDigits(v) ? rules.phone(v) : '',
   need: (v, el) => v.trim() ? '' : el?.dataset.say || 'Заполните это поле',

@@ -24,7 +24,7 @@ def padset(worn):
     tc=node(lin,'ShaderNodeTexCoord'); vz=node(lin,'ShaderNodeTexVoronoi'); vz.inputs['Scale'].default_value=22; wire(lin,tc.outputs['Object'],vz.inputs['Vector']); rr=node(lin,'ShaderNodeValToRGB'); rr.color_ramp.elements[0].position=.10; rr.color_ramp.elements[0].color=(*hexc('#b9875f'),1); rr.color_ramp.elements[1].position=.17; rr.color_ramp.elements[1].color=(*hexc('#75695f' if not worn else '#6d6259'),1); wire(lin,vz.outputs['Distance'],rr.inputs[0]); wire(lin,rr.outputs[0],bsdf(lin).inputs['Base Color'])
     pt=rusty('plt%d'%worn,'#24272b',.45,.4,.22 if worn else .0,4) if worn else mat('plt0',hexc('#24272b'),.42,.4)
     orr=mat('pp%d'%worn,hexc('#ff4a12'),.35)
-    T=.085 if worn else .36; out=[]
+    T=.108 if worn else .36; out=[]
     A=pi/2; W=.56
     def sec(r0,r1,a,n=26): return [(r1*math.cos(A-a+2*a*i/n),r1*math.sin(A-a+2*a*i/n)-1.0) for i in range(n+1)]+[(r0*math.cos(A+a-2*a*i/n),r0*math.sin(A+a-2*a*i/n)-1.0) for i in range(n+1)]
     for k,(x,y,rz,flip) in enumerate(((0,0,0,0),)):   # одна колодка рабочей стороной к нам: толщина накладки видна по всей верхней дуге
@@ -75,7 +75,7 @@ def springs(broken):
     return base+out
 for name in o_['jobs']:
     kind,w=name.rsplit('-',1); worn=w=='old'; key=name
-    if kind=='pads': objs=padset(worn); cam_at((0,-.10,-1.75),o_.get('az',0),o_.get('el',58),17,o_.get('lens',185)); pl.location.z=0
+    if kind=='pads': objs=padset(worn); cam_at((0,-.10,-1.75),o_.get('az',0),o_.get('el',87.5),17,o_.get('lens',185)); pl.location.z=0
     if kind=='disc': objs=rotors(worn); P['rotor'].rotation_euler=(0,math.radians(12),math.radians(0)); P['rotor'].location=(0,0,0); cam_at((0,0,0),-30,10,15.5,112); pl.location.z=1.55
     if kind=='spring': objs=springs(worn); cam_at((.34,.95,3.72),14,6,15,112); pl.location.z=0
     show(objs); bpy.context.view_layer.update(); f=o_['dir']+'/'+name+'.png'; os.makedirs(o_['dir'],exist_ok=True)

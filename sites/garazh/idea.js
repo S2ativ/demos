@@ -24,7 +24,7 @@ export default {
     const spot = () => { const W = box.clientWidth, H = box.clientHeight, s = Math.min(W / 1280, H / 1074), w = 1280 * s, h = 1074 * s; return { x: (W - w) / 2, y: (H - h) * (k === 'm' ? 1 : .62), w, h, W, H }; };
     /** Куда смотрим: собрано - все целиком, выбран признак - его деталь крупно и посередине рамки */
     const mid = k === 'm' ? [.47, .55] : [.5, .53];
-    const aim = () => { const n = S[sel].part, p = pins[n], z = pos >= N && goal === N ? app.cfg.zoom[n] || 1 : 1, o = spot(); return z > 1 ? { z, x: (mid[0] * o.W - o.x) / o.w - p[0] * z, y: (mid[1] * o.H - o.y) / o.h - p[1] * z } : { z: 1, x: 0, y: 0 }; };
+    const aim = () => { const n = S[sel].part, p = app.cfg.look?.[n] || pins[n], z = pos >= N && goal === N ? app.cfg.zoom[n] || 1 : 1, o = spot(); return z > 1 ? { z, x: (mid[0] * o.W - o.x) / o.w - p[0] * z, y: (mid[1] * o.H - o.y) / o.h - p[1] * z } : { z: 1, x: 0, y: 0 }; };
     const at = p => { const o = spot(); return [o.x + (V.x + p[0] * V.z) * o.w, o.y + (V.y + p[1] * V.z) * o.h]; };
     const layer = (f, fn) => { const c = document.createElement('canvas'); c.width = f.naturalWidth; c.height = f.naturalHeight; fn(c.getContext('2d'), c.width, c.height); return c; };
     /** Серая копия последнего кадра и цветная деталь. Держим в памяти три последние детали, больше телефону тяжело. Стальную деталь красим рыжим, рыжая остается как есть */
