@@ -6,7 +6,7 @@
 480,
 1200
 ],
-"color": "#b8babc"
+"color": "#b7b9bc"
 },
 "brake": {
 "w": 1200,
@@ -16,7 +16,7 @@
 900,
 1200
 ],
-"color": "#bab6b8"
+"color": "#b8b5b7"
 },
 "pads-new": {
 "w": 1200,
@@ -26,7 +26,7 @@
 900,
 1200
 ],
-"color": "#a8abae"
+"color": "#95989a"
 },
 "pads-old": {
 "w": 1200,
@@ -36,7 +36,7 @@
 900,
 1200
 ],
-"color": "#b1b2b2"
+"color": "#a0a0a0"
 },
 "disc-new": {
 "w": 1200,
@@ -66,7 +66,7 @@
 900,
 1200
 ],
-"color": "#c0acaa"
+"color": "#c0adab"
 },
 "disc-old": {
 "w": 1200,
