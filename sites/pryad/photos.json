@@ -1,0 +1,4 @@
+{ "defaults": { "mode": "photo" }, "photos": {
+  "zal": { "src": "sites/pryad/src/zal.jpg", "widths": [480, 900, 1166] },
+  "og": { "src": "sites/pryad/src/og.jpg", "widths": [480, 1200] }
+} }

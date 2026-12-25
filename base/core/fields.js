@@ -1,3 +1,4 @@
+import { duration } from './booking.js';
 import { list, num, NB, MINUS } from './util.js';
 /**
  * Поля карточки. Ядро не знает, что продается: все, что есть у позиции, описано здесь, в схеме сайта.
@@ -19,7 +20,7 @@ export const signed = n => (n > 0 ? '+' : n < 0 ? MINUS : '') + Math.abs(n);
 
 export function show(field, v) {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '';
-  if (field.format) return field.format(v);
+  if (field.time) return duration(+v);
   const u = field.unit ? (/^[°%]/.test(field.unit) ? '' : NB) + field.unit : '';
   const n = x => field.sign ? signed(x) : field.plain ? String(x) : num(x);
   switch (field.kind) {
@@ -58,7 +59,7 @@ export function validate(items, fields, sections = []) {
       if (f.kind === 'span' && !(Array.isArray(v) && v.length === 2 && v[0] <= v[1])) err.push(`${at}: ${k} должно быть [от, до]`);
     }
     for (const v of it.variants || []) for (const k of Object.keys(v))
-      if (!['price', 'old', 'stock', 'photo'].includes(k) && !fields[k]?.option) err.push(`${at}: в варианте поле ${k} без option`);
+      if (!['price', 'old', 'stock', 'photo', 'minutes'].includes(k) && !fields[k]?.option) err.push(`${at}: в варианте поле ${k} без option`);
   }
   return err;
 }

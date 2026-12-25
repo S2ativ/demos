@@ -4,6 +4,7 @@ import { brief } from '../core/fields.js';
 /**
  * Каталог. kind: wall - стена вплотную; columns - на телефоне две колонки со сдвигом, шире - три ровные; shelves - полки по разделам, листаются вбок.
  * price - прайс строками по разделам: название, поля с card: true, цена. Для услуг, фото не нужны.
+ * filters: false убирает кнопку фильтров, если фильтровать нечего.
  * card: plain - подпись под фото; tag - цена ярлыком на фото; row - фото сбоку, текст рядом.
  * Последний неполный ряд закрывает плитка «Не нашли?» (fill): подписи у всех товаров одинаковые, дырок нет ни на какой ширине.
  * Крупной на телефоне бывает только вещь, которую можно купить, не чаще одной на 8 (bigs).
@@ -50,7 +51,7 @@ export function list(items, ctx, o, shown = STEP, plain) {
 export function view(ctx, o) {
   const { cfg, T } = ctx;
   return `<section class="cat" id="catalog" tabindex="-1" aria-labelledby="catT"><h2 id="catT"><span id="catN">${ctx.n(ctx.items.length)}</span> <span id="catFor">${esc(T.inShop)}</span></h2>
-<div class="tools" id="tools"><label class="find">${I.search}<span class="sr">${esc(T.searchLabel)}</span><input id="q" type="search" placeholder="${raw(T.search)}" autocomplete="off" enterkeyhint="search"></label><button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>${esc(T.filters)}</span><span class="dot" id="filN" hidden></span></button></div>
+<div class="tools" id="tools"><label class="find">${I.search}<span class="sr">${esc(T.searchLabel)}</span><input id="q" type="search" placeholder="${raw(T.search)}" autocomplete="off" enterkeyhint="search"></label>${o.filters === false ? '' : `<button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>${esc(T.filters)}</span><span class="dot" id="filN" hidden></span></button>`}</div>
 <div class="chips" id="chips"></div><p class="res" id="res"></p>${o.legend ? `<p class="legend">${o.sign ? '<i aria-hidden="true"></i>' : ''}${esc(o.legend)}</p>` : ''}
 <div id="list">${list(ctx.items, ctx, o)}</div>${cfg.note ? `<p class="note">${esc(cfg.note)}</p>` : ''}</section>`;
 }
@@ -68,7 +69,7 @@ export function draw(app, anim) {
     $('#list').innerHTML = list(byScene(app, r.items), ctx, o, shown, some || st.sort !== 'default' || !!s?.match);
     $('#chips').innerHTML = `${s?.match ? `<button data-act="only" aria-pressed="${!!only}">${esc(only ? s.what : ctx.t('only', { what: s.what }))}${only ? ' ' + I.close : ''}</button>` : ''}${cat.sections.length > 1 ? `<button data-act="section" data-s="all" aria-pressed="${!st.section}">${esc(ctx.T.all)}</button>${cat.sections.map(x => `<button data-act="section" data-s="${x.id}" aria-pressed="${st.section === x.id}">${esc(x.label)}</button>`).join('')}` : ''}${chips.map(a => `<button class="on" data-act="unfilter" data-k="${a.key}" data-v="${raw(Array.isArray(a.value) || cat.fields[a.key].kind === 'span' ? '' : a.value)}" aria-label="Убрать: ${esc(a.label)}">${esc(a.label)} ${I.close}</button>`).join('')}`;
     $('#res').innerHTML = some && r.total ? `<button data-act="reset">${ctx.t('showAll', { n: cat.items.length })}</button>` : s?.match && st.sort === 'default' ? esc(ctx.t('sortedFor', { what: s.what })) : '';
-    $('#filN').hidden = !chips.length; $('#filN').textContent = chips.length; if ($('#q').value !== st.q) $('#q').value = st.q;
+    if ($('#filN')) { $('#filN').hidden = !chips.length; $('#filN').textContent = chips.length; } if ($('#q').value !== st.q) $('#q').value = st.q;
     if (fresh && $('#list').getBoundingClientRect().top < 0) $('#catalog').scrollIntoView({ behavior: 'instant' });   // искали из середины списка: он стал другим, показываем его начало
   };
   const cls = document.documentElement.classList;
