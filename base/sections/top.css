@@ -21,4 +21,4 @@
 
 /* телефон в шапке: на узком экране значок, поиск там уступает ему место (поле поиска стоит у каталога) */
 .tph{min-width:48px;height:48px;display:grid;place-items:center;text-decoration:none;font-weight:650;white-space:nowrap}.tph span{display:none}@media (max-width:899px){.top:has(.tph) .icons [data-act=find]{display:none}}
-@media (min-width:1360px){.tph{padding:0 10px}.tph svg{display:none}.tph span{display:block}.tph:hover{text-decoration:underline;text-underline-offset:5px}}
+@media (min-width:1240px){.tph{padding:0 10px}.tph svg{display:none}.tph span{display:block}.tph:hover{text-decoration:underline;text-underline-offset:5px}}

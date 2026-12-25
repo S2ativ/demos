@@ -13,4 +13,4 @@
 @media (min-width:900px){.hrs{margin-top:calc(var(--top)*-1)}.nav{margin:0 auto 0 34px;gap:24px}html:not(.past) .top .icons button{background:var(--bg);border-radius:50%}}
 html:not(.past) .tgo{background:var(--bg);color:var(--ink)}
 /* телефон лежит на волосах: своя светлая подложка */
-html:not(.past) .tph{background:var(--bg);border-radius:24px}@media (max-width:899px){.tph{min-width:44px;height:44px;margin-right:6px}}@media (min-width:900px){.icons{margin-right:8px}}@media (min-width:1360px){.tph{padding:0 18px}}
+html:not(.past) .tph{background:var(--bg);border-radius:24px}@media (max-width:899px){.tph{min-width:44px;height:44px;margin-right:6px}}@media (min-width:900px){.icons{margin-right:8px}}@media (min-width:1240px){.tph{padding:0 18px}}

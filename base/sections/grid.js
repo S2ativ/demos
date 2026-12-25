@@ -56,8 +56,8 @@ export function view(ctx, o) {
   const { cfg, T } = ctx;
   return `<section class="cat" id="catalog" tabindex="-1" aria-labelledby="catT"><h2 id="catT">${o.title ? `<span id="catN">${esc(o.title)}</span> <span id="catFor"></span>` : `<span id="catN">${ctx.n(ctx.items.length)}</span> <span id="catFor">${esc(T.inShop)}</span>`}</h2>
 <div class="tools" id="tools"><label class="find">${I.search}<span class="sr">${esc(T.searchLabel)}</span><input id="q" type="search" placeholder="${raw(T.search)}" autocomplete="off" enterkeyhint="search"></label>${o.filters === false ? '' : `<button class="tool" data-act="filters" id="filterBtn">${I.filter}<span>${esc(T.filters)}</span><span class="dot" id="filN" hidden></span></button>`}</div>
-<div class="chips" id="chips"></div><p class="res" id="res">${esc(ctx.want?.text || '')}</p>${o.legend ? `<p class="legend">${o.sign ? '<i aria-hidden="true"></i>' : ''}${esc(o.legend)}</p>` : ''}
-<div id="list">${list(ctx.items, ctx, o)}</div>${cfg.note ? `<p class="note">${esc(cfg.note)}</p>` : ''}</section>`;
+<div class="chips" id="chips"></div><p class="res" id="res">${esc(ctx.want?.text || '')}</p>${o.legend ? `<p class="legend">${o.sign ? '<i aria-hidden="true"></i>' : ''}${esc(o.legend)}${o.kind === 'price' && cfg.note ? `. ${esc(cfg.note)}` : ''}</p>` : ''}
+<div id="list">${list(ctx.items, ctx, o)}</div>${cfg.note && !(o.kind === 'price' && o.legend) ? `<p class="note">${esc(cfg.note)}</p>` : ''}</section>`;
 }
 
 const fits = (app, s) => { const ok = new Set(app.cat.query({ filters: s.match }).items); return i => ok.has(i); };
