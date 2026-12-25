@@ -43,3 +43,4 @@
 .item.slim .ib{min-height:0}
 /* услуга без фото: крестик стоит выше текста, поля справа не нужны */
 .bare .ib>.ttl,.bare .ib>.tx,.bare .ib>.near,.bare .ib>.sp,.bare .ib>.ex,.bare .ib>.hint{padding-right:0}
+.opt .even.long button small{font-size:var(--t2);font-weight:600}

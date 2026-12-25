@@ -41,16 +41,19 @@ if __name__=='__main__':
             # тень сходит на нет к краям, торт не трогаем
             a=np.asarray(im.convert('RGBA')).copy(); h,wd=a.shape[:2]; x=np.arange(wd)/wd; y=np.arange(h)/h; X,Y=np.meshgrid(x,y); d_=np.sqrt(((X-.5)/.56)**2+((Y-.62)/.42)**2); t_=np.clip((d_-.45)/.55,0,1); fall=(1-t_*t_*(3-2*t_))*.85; A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.82)/.14,0,1); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); return Image.fromarray(a)
         for n in range(6,31):
-            f=O+'cake/%02d.png'%n
+            f=O+'cake4/%02d.png'%n
             if os.path.exists(f): 
                 try: im=Image.open(f); im.load()
                 except Exception: continue
                 if not os.path.exists(d+'%02d.webp'%n) or '-f' in w or os.path.getmtime(f)>os.path.getmtime(d+'%02d.webp'%n): webp(pinkfade(im),d+'%02d.webp'%n,82)
             elif 'draft' in w: webp(pinkfade(Image.open(O+'c2-%d.png'%(6 if n<10 else 14 if n<22 else 30))),d+'%02d.webp'%n,60)
-        for i,n in enumerate(['malina','vishnya','fistashka','medovik','barhat','chernika','karamel','limon','bento','slice']):
-            f=O+'cat/%s.png'%n
+        f=O+'bento2.png'
+        if os.path.exists(f):   # торт под надпись стоит на малиновом: тень к краям сходит на нет
+            a=np.asarray(Image.open(f).convert('RGBA')).copy(); h,wd=a.shape[:2]; X,Y=np.meshgrid(np.arange(wd)/wd,np.arange(h)/h); t_=np.clip((np.sqrt(((X-.5)/.5)**2+((Y-.52)/.5)**2)-.70)/.30,0,1); A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.86)/.12,0,1); fall=1-t_*t_*(3-2*t_); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); im=Image.fromarray(a); webp(im,d+'words.webp',84)
+        for i,n in enumerate(['malina','vishnya','fistashka','medovik','barhat','chernika','karamel','limon','slice']):
+            f=O+'cat4/%s.png'%n
             if os.path.exists(f): flat(f,S+'tort/src/%s.jpg'%n,B,fade=None if n=='slice' else pinkfade)
             elif 'draft' in w:
                 if n=='slice': flat(O+'c1.png',S+'tort/src/slice.jpg',B)
                 else: Image.open(O+'ct.jpg').crop((62+438*(i%5),44+438*(i//5),378+438*(i%5),360+438*(i//5))).resize((900,900)).save(S+'tort/src/%s.jpg'%n,quality=90)
-        f=O+'cake/20.png'; f=f if os.path.exists(f) else O+'c2-14.png'; im=Image.open(f); c=Image.new('RGB',(1200,630),B); q=im.resize((900,int(900*im.height/im.width)),Image.LANCZOS); c.paste(q,(340,-40),q); c.save(S+'tort/src/og.jpg',quality=93)
+        f=O+'cake4/20.png'; f=f if os.path.exists(f) else O+'c2-14.png'; im=Image.open(f); c=Image.new('RGB',(1200,630),B); q=im.resize((900,int(900*im.height/im.width)),Image.LANCZOS); c.paste(q,(340,-40),q); c.save(S+'tort/src/og.jpg',quality=93)
