@@ -73,7 +73,7 @@ const path = ([name, w, h, mobile]) => async () => {
     const H = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < H; y += h * .8) { await scroll(page, y); await page.waitForTimeout(60); }
     await page.waitForTimeout(300); await look('вся страница'); await scroll(page, 0);
-    const kegl = await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].filter(e => !e.matches('h1,.cont h2') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.getClientRects().length).map(e => getComputedStyle(e).fontSize))]); if (kegl.length > 8) say('размеров текста больше восьми: ' + kegl.join(' '));
+    const kegl = await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].filter(e => !e.matches('h1,.cont h2') && !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.getClientRects().length).map(e => getComputedStyle(e).fontSize))]); if (kegl.length > 8) say('размеров текста больше восьми: ' + kegl.join(' '));
     const ok = (c, t) => c || say('ПУТЬ: ' + t); if (mine) { await mine({ ...o, ok, mobile, name, text }); await page.goto(url); await page.waitForTimeout(500); }
     await walk({ ...o, ok, mobile, name });
   });

@@ -51,7 +51,7 @@ if __name__=='__main__':
         if os.path.exists(f):   # торт под надпись стоит на малиновом: тень к краям сходит на нет
             a=np.asarray(Image.open(f).convert('RGBA')).copy(); h,wd=a.shape[:2]; X,Y=np.meshgrid(np.arange(wd)/wd,np.arange(h)/h); t_=np.clip((np.sqrt(((X-.5)/.5)**2+((Y-.52)/.5)**2)-.70)/.30,0,1); A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.86)/.12,0,1); fall=1-t_*t_*(3-2*t_); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); im=Image.fromarray(a); webp(im,d+'words.webp',84)
         for i,n in enumerate(['malina','vishnya','fistashka','medovik','barhat','chernika','karamel','limon','slice']):
-            f=O+'cat4/%s.png'%n
+            f=(O+'slice15.png' if n=='slice' and os.path.exists(O+'slice15.png') else O+'cat4/%s.png'%n)
             if os.path.exists(f): flat(f,S+'tort/src/%s.jpg'%n,B,fade=None if n=='slice' else pinkfade)
             elif 'draft' in w:
                 if n=='slice': flat(O+'c1.png',S+'tort/src/slice.jpg',B)

@@ -13,3 +13,6 @@
 .item .gr .shot:nth-child(2){border-radius:26px;overflow:hidden;margin:0 22px 22px}.like ul{gap:12px}.opt .even button{letter-spacing:-.04em}.fill{background:#fff!important;border-radius:26px}
 .send .btn,.fb .btn{font-family:T,sans-serif;font-weight:800;letter-spacing:-.01em}
 @media (max-width:599px){.grid-columns .card:nth-child(even):not(.big){margin:0}.grid-columns{padding-bottom:0}}
+.cat .card .shot img{aspect-ratio:1.14;object-position:50% 20%}
+@media (max-width:599px){.card-tag .shot{overflow:visible}.card-tag .shot em{top:-3px;left:0;padding:3px 10px;font-size:var(--t1)}}
+.item .shot,.like .shot,.ln .shot{background:#ffc4cf!important}
