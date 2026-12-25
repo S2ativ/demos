@@ -5,7 +5,7 @@ def webp(im,p,q=80,m=5): im.save(p,quality=q,method=m,alpha_quality=88)
 def soft(im):
     # тень сходит на нет к краям картинки, сами детали не трогаем
     a=np.asarray(im.convert('RGBA')).copy(); h,w=a.shape[:2]; x=np.arange(w)/w; y=np.arange(h)/h
-    e=lambda v,k:np.clip(v/k,0,1)**2*(3-2*np.clip(v/k,0,1)); fall=np.minimum.outer(np.minimum(e(1-y,.10),1),np.ones(w))*(e(x,.16)*e(1-x,.16))[None,:]
+    e=lambda v,k:np.clip(v/k,0,1)**2*(3-2*np.clip(v/k,0,1)); fall=np.outer(e(1-y,.20)*e(y,.12),e(x,.30)*e(1-x,.30))*.86
     A=a[...,3].astype(np.float32)/255; obj=np.clip((A-.80)/.16,0,1); a[...,3]=(A*(fall+(1-fall)*obj)*255).astype(np.uint8); return Image.fromarray(a)
 def frames():
     d=S+'garazh/fx/'; os.makedirs(d,exist_ok=True)

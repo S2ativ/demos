@@ -2,7 +2,7 @@ from wheel import *
 import os
 from bpy_extras.object_utils import world_to_camera_view as w2c
 a=json.loads(sys.argv[-1]); s=reset(); P=build()
-FINAL={'bolts':(0,-9.7,0),'wheel':(0,-6.7,0),'rotor':(0,-2.75,0),'caliper':(.35,-2.35,1.95),'pads':(.2,-1.55,1.0),'hub':(0,-1.1,0),'knuckle':(0,.2,0),'strut':(0,.2,0),'spring':(0,.2,0)}
+FINAL={'bolts':(0,-9.7,0),'wheel':(0,-6.7,0),'rotor':(0,-2.75,0),'caliper':(.35,-2.75,3.05),'pads':(.15,-2.2,1.22),'hub':(0,-1.1,0),'knuckle':(0,.2,0),'strut':(0,.2,0),'spring':(0,.2,0)}
 WHEN={'bolts':(.0,.62),'wheel':(.14,.78),'caliper':(.34,.88),'pads':(.40,.92),'rotor':(.42,.95),'hub':(.52,1.),'knuckle':(.6,1.),'strut':(.6,1.),'spring':(.6,1.)}
 def ease(x): x=min(1,max(0,x)); return x*x*x*(x*(6*x-15)+10)
 def mix(a,b,k): return a+(b-a)*k
@@ -28,7 +28,7 @@ if a.get('ids'):
     def em(c):
         m=bpy.data.materials.new('e'); m.use_nodes=True; n=m.node_tree; e=n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); n.links.new(e.outputs[0],n.nodes['Material Output'].inputs[0]); return m
     M={'0':em((0,0,0)),'r':em((1,0,0)),'g':em((0,1,0)),'b':em((0,0,1))}
-    for i,sets in enumerate(([('pads','r'),('caliper','r'),('rotor','g'),('strut','b')],[('spring','r'),('hub','g'),('wheel','b')])):
+    for i,sets in enumerate(([('pads','r'),('rotor','g'),('strut','b')],[('spring','r'),('hub','g'),('wheel','b')])):
         d=dict(sets)
         for n,e in P.items():
             for c in e.children: c.data.materials.clear(); c.data.materials.append(M[d.get(n,'0')])

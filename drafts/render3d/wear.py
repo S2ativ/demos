@@ -25,7 +25,7 @@ def padset(worn):
     T=.045 if worn else .36; out=[]
     A=pi/2; W=.56
     def sec(r0,r1,a,n=26): return [(r1*math.cos(A-a+2*a*i/n),r1*math.sin(A-a+2*a*i/n)-1.0) for i in range(n+1)]+[(r0*math.cos(A+a-2*a*i/n),r0*math.sin(A+a-2*a*i/n)-1.0) for i in range(n+1)]
-    for k,(x,y,rz,flip) in enumerate(((-1.05,-.5,28,0),(1.25,.75,-152,1))):
+    for k,(x,y,rz,flip) in enumerate(((-.0,.62,0,0),(-.0,-.62,180,1))):
         e=bpy.data.objects.new('padset',None); link(e)
         bk=prism('bk',sec(1.02,2.72,W),0,.13,pt if worn else orr if 0 else pt,parent=e); 
         for sx in(-1,1):
@@ -34,7 +34,7 @@ def padset(worn):
         if not worn:
             g=prism('g',[(-.045,-.2),(.045,-.2),(.045,2),(-.045,2)],-T-.1,-T+.24); boolean(l,g)
         bevel(l,.05 if not worn else .012,3); auto_smooth(l,40); bevel(bk,.022,3); auto_smooth(bk,40)
-        out+= [bk,l]; e.rotation_euler=(math.radians(-6),0,math.radians(rz)); e.location=(x,y,-3.33-.02-0)
+        out+= [bk,l]; e.rotation_euler=(0,0,math.radians(rz)); e.location=(x,y,-3.33-.02-0)
     return out
 sets={}
 def rotors(worn):
@@ -73,9 +73,9 @@ def springs(broken):
     return base+out
 for name in o_['jobs']:
     kind,w=name.rsplit('-',1); worn=w=='old'; key=name
-    if kind=='pads': objs=padset(worn); cam_at((.08,0,-2.52),-4,17,17,95); pl.location.z=0
+    if kind=='pads': objs=padset(worn); cam_at((0,0,-2.46),66,15,17,146); pl.location.z=0
     if kind=='disc': objs=rotors(worn); P['rotor'].rotation_euler=(0,math.radians(12),math.radians(0)); P['rotor'].location=(0,0,0); cam_at((0,0,0),-30,10,15.5,112); pl.location.z=1.55
-    if kind=='spring': objs=springs(worn); cam_at((0,.95,3.72),14,6,15,112); pl.location.z=0
+    if kind=='spring': objs=springs(worn); cam_at((.34,.95,3.72),14,6,15,112); pl.location.z=0
     show(objs); bpy.context.view_layer.update(); f=o_['dir']+'/'+name+'.png'; os.makedirs(o_['dir'],exist_ok=True)
     if not os.path.exists(f) or o_.get('force'): shoot(f)
     show(objs,False)

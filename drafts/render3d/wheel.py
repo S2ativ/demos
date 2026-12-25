@@ -111,6 +111,15 @@ def build():
     for s in(-.24,.24):
         q=cyl('pist',.25,-.70,-.58,1.46*math.cos(A+s),1.46*math.sin(A+s),64,accent,b=.04,parent=c)
         q=cyl('pin',.045,-.69,.72,1.86*math.cos(A+s*1.75),1.86*math.sin(A+s*1.75),24,steel,b=.012,parent=c)
+    # скоба суппорта с болтами и тормозной шланг
+    k_=prism('brk',sector(1.52,1.80,A-h*1.42,A+h*1.42),.44,.74,iron,parent=c); w_=prism('w',sector(1.40,1.66,A-h*.78,A+h*.78),.3,.9); boolean(k_,w_); bevel(k_,.035,3,30); auto_smooth(k_,40)
+    for s_ in(-1.24,1.24):
+        px,pz=1.66*math.cos(A+h*s_),1.66*math.sin(A+h*s_); q=cyl('kb',.095,.70,.86,px,pz,6,zinc,b=.012,parent=c); q=cyl('gp',.075,-.30,.46,1.90*math.cos(A+h*s_*.78),1.90*math.sin(A+h*s_*.78),28,black,parent=c)
+    fx,fz=1.50*math.cos(A+.02),1.50*math.sin(A+.02); cyl('bj',.12,.64,.86,fx,fz,6,zinc,b=.012,parent=c)
+    hp=[(fx,.80,fz),(fx-.10,1.02,fz+.22),(fx-.40,1.28,fz+.62),(fx-.62,1.36,fz+1.05),(fx-.66,1.28,fz+1.42)]; hc=bpy.data.curves.new('hose','CURVE'); hc.dimensions='3D'; hc.bevel_depth=.062; hc.bevel_resolution=6; hc.use_fill_caps=True; sp_=hc.splines.new('NURBS'); sp_.points.add(len(hp)-1); sp_.use_endpoint_u=True; sp_.order_u=4; sp_.resolution_u=16
+    for t_,p_ in enumerate(hp): sp_.points[t_].co=(*p_,1)
+    ho=link(bpy.data.objects.new('hose',hc)); hc.materials.append(rubber); ho.parent=c
+    q=lathe('fit',[(0,-.12),(.085,-.12),(.085,.10),(.055,.14),(.055,.24),(0,.24)],24,zinc,axis='Z',closed=False,parent=c); q.location=hp[-1]
     pd=part('pads')
     for y0,y1,bp0,bp1 in((-.27,-.165,-.31,-.27),(.165,.27,.27,.31)):
         o=prism('lin',sector(1.08,1.68,A-h*.7,A+h*.7),y0,y1,pad,parent=pd); g=prism('g',[(1.0*math.cos(A)-.02*math.sin(A),1.0*math.sin(A)+.02*math.cos(A)),(1.0*math.cos(A)+.02*math.sin(A),1.0*math.sin(A)-.02*math.cos(A)),(1.8*math.cos(A)+.02*math.sin(A),1.8*math.sin(A)-.02*math.cos(A)),(1.8*math.cos(A)-.02*math.sin(A),1.8*math.sin(A)+.02*math.cos(A))],y0 if y0<0 else y1-.05,y0+.05 if y0<0 else y1); 
@@ -127,12 +136,32 @@ def build():
     o=prism('k',[(-.62,-.9),(-.28,-1.5),(.28,-1.5),(.62,-.9),(.78,0),(.62,.75),(.34,1.5),(-.34,1.5),(-.62,.75),(-.78,0)],.5,.95,iron,parent=kn); hh=cyl('x',.5,.2,1.3); boolean(o,hh); bevel(o,.09,4,25); auto_smooth(o,45)
     lathe('axle',[(0,.45),(.3,.45),(.34,.5),(.34,1.0),(.52,1.02),(.56,1.08),(.56,1.45),(.44,1.62),(.2,1.7),(.2,3.4),(0,3.4)],64,black,closed=False,parent=kn)
     for k in range(6): lathe('boot',[(.30,1.72+k*.13),(.50-.035*k,1.78+k*.13),(.30,1.84+k*.13)],64,black,closed=False,parent=kn)
-    arm=prism('arm',[(-.32,-1.62),(-.36,-1.86),(.36,-1.86),(.32,-1.62)],.5,1.2,iron,parent=kn)
-    bpy.data.objects.remove(arm)
-    v=[(-.3,.55,-1.72),(.3,.55,-1.72),(1.7,3.3,-1.5),(1.1,3.5,-1.5),(0,1.9,-1.62),(-1.1,3.5,-1.5),(-1.7,3.3,-1.5)]; th=.2
-    f0=[(0,1,2,3,4),(0,4,5,6)]; vv=v+[(a,b,c_+th) for a,b,c_ in v]; ff=[tuple(reversed(q)) for q in f0]+[tuple(i+7 for i in q) for q in f0]+[(i,(i+1)%7,(i+1)%7+7,i+7) for i in range(7)]
-    o=mesh('arm',vv,ff,iron,smooth=False,parent=kn); clean(o); bevel(o,.07,4,25); auto_smooth(o,45)
-    q=lathe('ball',[(0,-1.95),(.2,-1.95),(.26,-1.9),(.26,-1.5),(.14,-1.42),(.14,-1.2),(0,-1.2)],48,black,axis='Z',closed=False,parent=kn); q.location=(0,.72,0)
+    # штампованный рычаг: две балки к втулкам, окно, отбортовка, шаровая с пыльником
+    import cv2
+    def outline(shapes,sm=7.,S=260,n=150):
+        im=np.zeros((2200,2200),np.uint8)
+        P=lambda p:(int(p[0]*S+1100),int(p[1]*S+200))
+        for k,*q in shapes:
+            if k=='line': cv2.line(im,P(q[0]),P(q[1]),255,int(q[2]*S),cv2.LINE_AA)
+            if k=='disc': cv2.circle(im,P(q[0]),int(q[1]*S),255,-1,cv2.LINE_AA)
+            if k=='poly': cv2.fillPoly(im,[np.array([P(p) for p in q[0]],np.int32)],255)
+        im=cv2.GaussianBlur(im,(0,0),16); im=((im>127)*255).astype(np.uint8)
+        c=max(cv2.findContours(im,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=cv2.contourArea)[:,0,:].astype(float); m=len(c); g=np.exp(-.5*(np.arange(-20,21)/sm)**2); g/=g.sum(); c=np.stack([np.convolve(np.r_[c[-20:,q],c[:,q],c[:20,q]],g,'valid') for q in(0,1)],1); return [((c[t][0]-1100)/S,(c[t][1]-200)/S) for t in np.linspace(0,m,n,endpoint=False).astype(int)]
+    def slab(name,pts,z0,z1,m=None,parent=None):
+        n=len(pts); a=sum(pts[t][0]*pts[(t+1)%n][1]-pts[(t+1)%n][0]*pts[t][1] for t in range(n)); pts=pts if a>0 else pts[::-1]
+        return mesh(name,[(x,y,z0) for x,y in pts]+[(x,y,z1) for x,y in pts],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(t,(t+1)%n,(t+1)%n+n,t+n) for t in range(n)],m,smooth=False,parent=parent)
+    O,A1,A2=(0,.74),(-1.35,3.25),(1.45,3.0)
+    body=slab('arm',outline([('line',O,A1,.62),('line',O,A2,.62),('disc',O,.44),('poly',[(-.3,.9),(.3,.9),(.72,1.75),(-.68,1.85)])]),-1.86,-1.56,iron,kn)
+    inn=slab('i',outline([('line',O,A1,.34),('line',O,A2,.34),('disc',O,.24),('poly',[(-.2,1.0),(.2,1.0),(.6,1.68),(-.56,1.76)])]),-1.70,-1.2); boolean(body,inn)
+    for hx,hy,hr in((0,1.52,.2),(-.86,2.32,.12),(.92,2.18,.12)):
+        c_=lathe('ho',[(0,-2.2),(hr,-2.2),(hr,-1.2),(0,-1.2)],40,None,axis='Z',closed=False); c_.location=(hx,hy,0); bake_loc(c_); boolean(body,c_)
+    clean(body); bevel(body,.025,3,40); auto_smooth(body,42)
+    for (bx,by),ax in((A1,'X'),(A2,'X')):
+        for nm,pr,m_ in(('bo',[(.27,-.30),(.33,-.30),(.33,.30),(.27,.30)],iron),('ru',[(.13,-.33),(.26,-.31),(.27,-.24),(.27,.24),(.26,.31),(.13,.33)],rubber),('sl',[(.07,-.40),(.13,-.40),(.13,.40),(.07,.40)],zinc)):
+            q=lathe(nm,pr,56,m_,parent=kn); q.rotation_euler=(0,0,math.radians(90)); q.location=(bx,by,-1.70)
+    q=lathe('bj',[(0,-2.02),(.20,-2.02),(.27,-1.97),(.30,-1.84),(.30,-1.60),(.26,-1.55),(0,-1.55)],56,zinc,axis='Z',closed=False,parent=kn); q.location=(0,.74,0)
+    q=lathe('bb',[(.10,-1.56),(.27,-1.55),(.30,-1.48),(.23,-1.42),(.25,-1.36),(.16,-1.30),(.11,-1.26)],56,black,axis='Z',closed=False,parent=kn); q.location=(0,.74,0)
+    q=lathe('bs',[(0,-1.4),(.10,-1.4),(.10,-1.0),(0,-1.0)],32,steel,axis='Z',closed=False,parent=kn); q.location=(0,.74,0)
     # ---------- амортизатор
     sh=part('strut'); X=0; Yp=.95
     def z(name,pr,m,n=80,closed=False): q=lathe(name,pr,n,m,axis='Z',closed=closed,parent=sh); q.location=(X,Yp,0); return q
