@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Экраны для критика: node base/tools/shots.mjs <сайт> <папка> [--url <адрес>] [--only 390,1280,1440] [--part hero|page|item|cart]
+ * Экраны для критика: node base/tools/shots.mjs <сайт> <папка> [--url <адрес>] [--only 390,1280,1440] [--part hero|page|item|cart|form]
  * Снимает не общую картинку, а каждый экран в полном размере: телефон 390x844, ноутбук 1280x800, компьютер 1440x900.
  * На каждой ширине: все состояния первого экрана, страница сверху вниз по экрану, две страницы товара целиком, выбор размера, корзина и оформление.
  * Первый экран снят живым, остальное без движения, чтобы в кадр не попала середина анимации.
- * Имена по порядку: 390-01-первый-1.png, 390-10-страница-3.png, 390-30-товар-1.png, 390-40-корзина-2.png
+ * Имена по порядку: 390-01-первый-1.png, 390-10-страница-3.png, 390-30-товар-1.png, 390-40-корзина-2.png, 390-50-форма-1.png
  */
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -28,6 +28,11 @@ const run = async ([w, h]) => {
       if (i === 0) for (const o of await p.locator('#item .opt').all()) { const x = o.locator('button:not(.out)').first(); if (await x.count()) await x.click(); }
       if (i === 0) { await p.waitForTimeout(300); const buy = p.locator('#item .buy .btn'); if (await buy.getAttribute('data-act') === 'add') { await buy.click(); await p.waitForTimeout(1300); await shot(p, 29, 'товар', k++); } } await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
     if (await p.locator('#bag').count()) { await p.locator('#bag').click(); await p.waitForTimeout(900); for (let i = 0; i < 6; i++) { await shot(p, 39, 'корзина', m++); if (await p.evaluate(() => { const d = document.querySelector('#cart'), e = [d, ...d.querySelectorAll('*')].find(x => x.scrollHeight > x.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(x).overflowY)); if (!e) return true; const was = e.scrollTop; e.scrollBy(0, e.clientHeight * .85); return e.scrollTop === was; })) break; await p.waitForTimeout(300); } } });
+  // запись и заявка: выбранная услуга, день, время, пустая отправка с ошибками
+  if (on('form')) jobs.push(async () => { const p = await start(); await p.waitForTimeout(800); let k = 1; const box = p.locator('#book form, form#ask').first(); if (!await box.count()) return; await box.scrollIntoViewIfNeeded(); const first = async s => { const x = p.locator(s).first(); if (await x.count()) { await x.click(); await p.waitForTimeout(350); } };
+    if (await p.locator('#book').count()) { await first('#book .rows button'); await first('#book .fg .cs [data-f="opt"], #book [data-f^="o:"]'); await p.locator('#book [data-f="day"]:enabled').nth(1).click(); await p.waitForTimeout(350); await first('#book [data-f="time"]'); }
+    await p.evaluate(() => (document.querySelector('#book') || document.querySelector('.ask1')).scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(400); for (let i = 0; i < (phone ? 3 : 2); i++) { await shot(p, 49, 'форма', k++); await p.evaluate(h => scrollBy({ top: h, behavior: 'instant' }), h - 110); await p.waitForTimeout(300); }
+    await p.locator('#book button[type=submit], #ask button[type=submit]').first().click(); await p.waitForTimeout(700); await shot(p, 49, 'форма', k++); });
   await Promise.all(jobs.map(j => j())); await Promise.all(open.map(c => c.close()));
 };
 const err = []; await Promise.all([[390, 844], [1280, 800], [1440, 900]].filter(([w]) => !want || want.includes(String(w))).map(s => run(s).catch(e => err.push(`${s[0]}: ${e.message.split('\n')[0]}`))));
