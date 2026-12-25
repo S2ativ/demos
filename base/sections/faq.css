@@ -1,2 +1,3 @@
 .faq{padding:var(--sec) var(--g)}.faq>div{margin-top:18px}.faq details{border-top:2px solid var(--ink)}.faq details:last-child{border-bottom:2px solid var(--ink)}.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:58px;padding:10px 0;font:var(--wd) var(--t4)/1.08 D,R;cursor:pointer;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary svg{flex:none;transition:transform .25s}.faq [open] summary svg{transform:rotate(45deg)}.faq details p{padding:0 36px 20px 0;max-width:38em}
 @media (min-width:900px){.faq{display:grid;grid-template-columns:5fr 7fr;gap:0 80px}.faq>div{margin:0}.faq summary{min-height:80px}}
+.faq summary{text-wrap:balance}

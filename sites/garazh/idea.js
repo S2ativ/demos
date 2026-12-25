@@ -8,40 +8,44 @@ import { priceRange } from '../../base/core/variants.js';
 const N = 36, pad = n => String(n).padStart(2, '0');
 const priceOf = (it, T) => { const r = priceRange(it); return r ? `${T.from} ${money(r[0])}` : esc(T.noPrice); };
 export default {
-  hero: (o, ctx) => { const { cfg, items } = ctx, S = cfg.signs; return `<div class="hh"><p class="kind">${esc(cfg.kind)}</p><h1>${esc(cfg.h1)}</h1></div><div class="whs" id="whs"><picture><source media="(max-width:899px)" srcset="fx/m-00.webp"><img id="whp" src="fx/d-00.webp" alt="Колесо с тормозом, пружиной и амортизатором" width="1280" height="1074" fetchpriority="high"></picture><canvas id="whc" aria-hidden="true"></canvas><span class="pin3" id="whd" aria-hidden="true" hidden></span><label class="sr" for="whr">Разобрать колесо</label><input id="whr" type="range" min="0" max="${N}" value="0"></div>
+  hero: (o, ctx) => { const { cfg, items } = ctx, S = cfg.signs; return `<div class="hh"><p class="kind">${esc(cfg.kind)}</p><h1>${esc(cfg.h1)}</h1></div><div class="whs" id="whs"><picture><source media="(max-width:899px)" srcset="fx/m-00.webp"><img id="whp" src="fx/d-00.webp" alt="Колесо с тормозом, пружиной и амортизатором" width="1280" height="1074" fetchpriority="high"></picture><canvas id="whc" aria-hidden="true"></canvas><span class="tag3" id="whd" aria-hidden="true" hidden></span><label class="sr" for="whr">Разобрать колесо</label><input id="whr" type="range" min="0" max="${N}" value="0"></div>
 <div class="wht">
 <div class="whb" role="group" aria-label="Что беспокоит">${S.map((s, i) => `<button data-act="sign" data-i="${i}" aria-pressed="${!i}">${esc(s.label)}</button>`).join('')}</div>
-<div class="whi" id="whi" role="status">${S.map((s, i) => { const it = items.find(x => x.id === s.item) || items[0]; return `<div${i ? ' class="no" inert' : ''}><p class="whn"><b>${esc(s.name)}</b><span>${priceOf(it, ctx.T)}</span></p><p>${esc(s.text)}</p></div>`; }).join('')}</div>
+<div class="whi" id="whi" role="status">${S.map((s, i) => { const it = items.find(x => x.id === s.item) || items[0]; return `<div${i ? ' class="no" inert' : ''}><p class="whn"><b>${esc(s.name)}</b><span>${priceOf(it, ctx.T)}</span><small>${esc(s.unit)}</small></p><p>${esc(s.text)}</p></div>`; }).join('')}</div>
 <div class="whg"><button class="btn" id="heroGo" data-act="signGo">Записаться</button><button class="lnk" data-act="toCatalog">Все цены</button></div><p class="facts">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
   init(app) {
     const $ = s => document.querySelector(s), box = $('#whs'), cv = $('#whc'), im = $('#whp'), rng = $('#whr'), dot = $('#whd'), S = app.cfg.signs, pins = app.cfg.pins; if (!box) return;
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, k = innerWidth < 900 ? 'm' : 'd', F = [], M = {}, C = {}, g = cv.getContext('2d');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, k = innerWidth < 900 ? 'm' : 'd', F = [], M = {}, C = {}, L = [], g = cv.getContext('2d');
     let pos = 0, goal = 0, sel = 0, glow = 0, raf = 0, V = { z: 1, x: 0, y: 0 }, mine = false, t = 0, from = 0, long = 0, bw = 0;
     const load = (n, src) => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); }, frame = n => load(n, `fx/${n === N ? 'd' : k}-${pad(n)}.webp`).then(i => { F[n] = i; return i; });
     const near = p => { for (let d = 0; d <= N; d++) { if (F[p - d]) return F[p - d]; if (F[p + d]) return F[p + d]; } };
     let R = 1; const size = () => { const W = box.clientWidth, H = box.clientHeight; if (!W) return; R = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / (W * H))); const w = Math.round(W * R), h = Math.round(H * R); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };
-    /** Где в рамке стоит сама картинка: она вписана целиком и прижата к низу */
-    const spot = () => { const W = box.clientWidth, H = box.clientHeight, s = Math.min(W / 1280, H / 1074), w = 1280 * s, h = 1074 * s; return { x: (W - w) / 2, y: H - h, w, h }; };
-    /** Куда смотрим: собрано - все целиком, выбран признак - ближе к его детали. Точка картинки p стоит в точке рамки t */
-    const aim = () => { const n = S[sel].part, p = pins[n], z = pos >= N && goal === N ? app.cfg.zoom[n] || 1 : 1; return z > 1 ? { z, x: p[0] + (.5 - p[0]) * .72 - p[0] * z, y: p[1] + (.55 - p[1]) * .72 - p[1] * z } : { z: 1, x: 0, y: 0 }; };
+    /** Где в рамке стоит сама картинка: она вписана целиком, на телефоне прижата к низу */
+    const spot = () => { const W = box.clientWidth, H = box.clientHeight, s = Math.min(W / 1280, H / 1074), w = 1280 * s, h = 1074 * s; return { x: (W - w) / 2, y: (H - h) * (k === 'm' ? 1 : .62), w, h, W, H }; };
+    /** Куда смотрим: собрано - все целиком, выбран признак - его деталь крупно и посередине рамки */
+    const mid = k === 'm' ? [.47, .55] : [.5, .53];
+    const aim = () => { const n = S[sel].part, p = pins[n], z = pos >= N && goal === N ? app.cfg.zoom[n] || 1 : 1, o = spot(); return z > 1 ? { z, x: (mid[0] * o.W - o.x) / o.w - p[0] * z, y: (mid[1] * o.H - o.y) / o.h - p[1] * z } : { z: 1, x: 0, y: 0 }; };
     const at = p => { const o = spot(); return [o.x + (V.x + p[0] * V.z) * o.w, o.y + (V.y + p[1] * V.z) * o.h]; };
-    const layer = fn => { const c = document.createElement('canvas'); c.width = 1280; c.height = 1074; fn(c.getContext('2d'), c.width, c.height); return c; };
-    /** Серая копия последнего кадра и цветная деталь: считаются один раз. Стальную деталь красим рыжим, рыжая остается как есть */
-    const grey = f => C.grey ||= layer((x, w, h) => { x.drawImage(f, 0, 0, w, h); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = .4; x.fillStyle = '#d6dbde'; x.fillRect(0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(f, 0, 0, w, h); });
-    const lit = (f, n) => C[n] ||= layer((x, w, h) => { x.drawImage(f, 0, 0, w, h); if (app.cfg.tint[n]) { x.globalCompositeOperation = 'color'; x.globalAlpha = app.cfg.tint[n]; x.fillStyle = '#ff4a12'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'overlay'; x.fillRect(0, 0, w, h); } x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(M[n], 0, 0, w, h); });
-    /** Кадр, а в разобранном виде - серое все и поверх в полном цвете одна деталь */
-    const paint = () => { const f = near(Math.round(pos)); if (!f) return; const o = spot(), w = 1280, h = 1074, n = S[sel].part, q = pos > N - .5 && M[n] && F[N] ? glow : 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(V.z * o.w * R / w, 0, 0, V.z * o.h * R / h, (o.x + V.x * o.w) * R, (o.y + V.y * o.h) * R); g.drawImage(f, 0, 0, w, h);
-      if (q) { g.globalAlpha = q; g.drawImage(grey(F[N]), 0, 0); g.drawImage(lit(F[N], n), 0, 0); g.globalAlpha = 1; }
-      const p = at(pins[S[sel].part]); dot.hidden = q < .5; dot.style.left = p[0] + 'px'; dot.style.top = p[1] + 'px'; rng.value = Math.round(pos); if (!cv.classList.contains('on')) { cv.classList.add('on'); im.classList.add('off'); } };
+    const layer = (f, fn) => { const c = document.createElement('canvas'); c.width = f.naturalWidth; c.height = f.naturalHeight; fn(c.getContext('2d'), c.width, c.height); return c; };
+    /** Серая копия последнего кадра и цветная деталь. Держим в памяти две последние детали, больше телефону тяжело. Стальную деталь красим рыжим, рыжая остается как есть */
+    const grey = f => C.grey ||= layer(f, (x, w, h) => { x.drawImage(f, 0, 0, w, h); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = .42; x.fillStyle = '#d6dbde'; x.fillRect(0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(f, 0, 0, w, h); });
+    const lit = (f, n) => { const old = L.find(l => l[0] === n); if (old) return old[1]; const c = layer(f, (x, w, h) => { x.drawImage(f, 0, 0, w, h); if (app.cfg.tint[n]) { x.globalCompositeOperation = 'color'; x.globalAlpha = app.cfg.tint[n]; x.fillStyle = '#ff4a12'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'overlay'; x.fillRect(0, 0, w, h); } x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(M[n], 0, 0, w, h); }); L.push([n, c]); if (L.length > 2) L.shift(); return c; };
+    /** Кадр, а в разобранном виде серое все и поверх в полном цвете одна деталь. К краям рамки серое сходит на нет: взгляд остается на детали */
+    const paint = () => { const f = near(Math.round(pos)); if (!f) return; const o = spot(), w = 1280, h = 1074, n = S[sel].part, q = pos > N - .5 && M[n] && F[N] ? glow : 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const put = () => g.setTransform(V.z * o.w * R / w, 0, 0, V.z * o.h * R / h, (o.x + V.x * o.w) * R, (o.y + V.y * o.h) * R); put(); g.imageSmoothingQuality = 'high';
+      if (q) g.drawImage(grey(F[N]), 0, 0, w, h); if (q < 1) { g.globalAlpha = 1 - q; g.drawImage(f, 0, 0, w, h); }
+      const p = at(pins[n]), T = S[sel]; if (q) { g.globalAlpha = q; g.setTransform(o.W * .64 * R, 0, 0, o.H * .62 * R, p[0] * R, p[1] * R); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; const v = g.createRadialGradient(0, 0, .3, 0, 0, 1), a = 1 - q; [[0, 1], [.35, .86], [.7, .32], [1, 0]].forEach(([t, k]) => v.addColorStop(t, `rgba(0,0,0,${k + (1 - k) * a})`)); g.fillStyle = v; g.fillRect(-9, -9, 18, 18); g.globalCompositeOperation = 'source-over'; put(); g.globalAlpha = q; g.drawImage(lit(F[N], n), 0, 0, w, h); } g.globalAlpha = 1;
+      dot.hidden = q < .6 || V.z < 1.05; if (dot.textContent !== T.tag) dot.textContent = T.tag; dot.style.left = p[0] + 'px'; dot.style.top = p[1] + 'px'; rng.value = Math.round(pos); if (!cv.classList.contains('on')) { cv.classList.add('on'); im.classList.add('off'); } };
     const step = now => { const a = Math.min(1, (now - t) / (long || 1)); pos = from + (goal - from) * (a < .5 ? 4 * a ** 3 : 1 - (-2 * a + 2) ** 3 / 2); if (a >= 1) pos = goal; const on = pos >= N && goal === N; glow += ((on ? 1 : 0) - glow) * .14; if (Math.abs(glow - (on ? 1 : 0)) < .01) glow = on ? 1 : 0; const T = aim(), e = calm ? 1 : .11; let far = 0; for (const k in T) { V[k] += (T[k] - V[k]) * e; far = Math.max(far, Math.abs(T[k] - V[k])); } if (far < .0008) Object.assign(V, T); paint(); raf = a < 1 || (glow > 0 && glow < 1) || far >= .0008 ? requestAnimationFrame(step) : 0; };
     const run = (to, ms) => { goal = to; from = pos; t = performance.now(); long = calm ? 1 : ms; if (!raf) raf = requestAnimationFrame(step); };
     /** Что выбрали: признак, деталь, текст. Если колесо еще собрано, сначала разбираем */
     this.pick = i => { mine = true; sel = i; document.querySelectorAll('.whb button').forEach((b, n) => { b.setAttribute('aria-pressed', n === i); if (n === i) { const r = b.parentElement; r.scrollTo?.({ left: b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' }); } }); [...$('#whi').children].forEach((e, n) => { e.classList.toggle('no', n !== i); e.inert = n !== i; }); glow = pos >= N ? .25 : 0; run(N, pos >= N ? 1 : 900); };
     this.cur = () => S[sel];
+    /** Крупный последний кадр догружаем в конце: вблизи деталь остается резкой */
+    const sharp = () => load(0, 'fx/big.webp').then(i => { if (!i) return; F[N] = i; C.grey = null; L.length = 0; if (!raf) paint(); });
     const ready = Promise.all([frame(N), frame(0), ...S.map(s => load(0, `fx/mask-${s.part}.webp`).then(m => { M[s.part] = m; }))]);
-    if (calm) { ready.then(() => { size(); pos = goal = N; glow = 1; Object.assign(V, aim()); paint(); }); } else {
+    if (calm) { ready.then(() => { size(); pos = goal = N; glow = 1; Object.assign(V, aim()); paint(); sharp(); }); } else {
       const rest = d => Promise.all(Array.from({ length: N }, (_, n) => n).filter(n => n % d === 0 && !F[n]).map(frame));
-      ready.then(() => rest(4)).then(() => rest(2)).then(() => { size(); setTimeout(() => { if (!mine && scrollY < 200) run(N, 2300); }, 350); return rest(1); });
+      ready.then(() => rest(4)).then(() => rest(2)).then(() => { size(); setTimeout(() => { if (!mine && scrollY < 200) run(N, 2300); }, 350); return rest(1); }).then(sharp);
     }
     // палец вбок разбирает и собирает, короткое касание выбирает ближайшую деталь
     let id = null, x0 = 0, p0 = 0, moved = false;
@@ -49,7 +53,7 @@ export default {
     box.addEventListener('pointermove', e => { if (e.pointerId !== id || !F[2]) return; const d = e.clientX - x0; if (!moved && Math.abs(d) < 8) return; if (!moved) { moved = mine = true; box.setPointerCapture?.(id); box.classList.add('drag'); } cancelAnimationFrame(raf); raf = 0; goal = pos = Math.max(0, Math.min(N, p0 - d / bw * N * 1.5)); glow = 0; for (const k in V) V[k] += ((k === 'z' ? 1 : 0) - V[k]) * .25; paint(); });
     const end = e => { if (e.pointerId !== id) return; id = null; box.classList.remove('drag'); if (moved) { run(pos > N * .45 ? N : 0, 500); return; } if (e.type !== 'pointerup') return; const b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (pos < N) return this.pick(sel); const n = S.map((s, i) => { const p = at(pins[s.part]); return [Math.hypot(p[0] - x, p[1] - y), i]; }).sort((a, b) => a[0] - b[0])[0]; if (n[0] < box.clientWidth * .2) this.pick(n[1]); };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-    addEventListener('resize', () => { size(); paint(); });
+    addEventListener('resize', () => { size(); Object.assign(V, aim()); paint(); });
     rng.addEventListener('input', () => { mine = true; cancelAnimationFrame(raf); raf = 0; goal = pos = +rng.value; glow = 0; run(pos, 1); });
   },
   acts(app) { return {

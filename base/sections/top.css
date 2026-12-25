@@ -18,3 +18,7 @@
 /* кнопка записи в шапке */
 .top:has(.tgo) .icons{margin-left:auto}.tgo{display:none;min-height:44px;padding:0 16px;margin:0 6px 0 2px;border-radius:min(var(--rb),22px);background:var(--btn,var(--ink));color:var(--btn-ink,var(--bg));font-weight:650;white-space:nowrap}.past .tgo{display:block}.paged .tgo{display:block}
 @media (min-width:900px){.tgo{display:block;margin:0 12px 0 10px;padding:0 20px}.tgo:hover{background:var(--btn-hover,var(--ink))}}
+
+/* телефон в шапке: на узком экране значок, поиск там уступает ему место (поле поиска стоит у каталога) */
+.tph{min-width:48px;height:48px;display:grid;place-items:center;text-decoration:none;font-weight:650;white-space:nowrap}.tph span{display:none}@media (max-width:899px){.top:has(.tph) .icons [data-act=find]{display:none}}
+@media (min-width:1360px){.tph{padding:0 10px}.tph svg{display:none}.tph span{display:block}.tph:hover{text-decoration:underline;text-underline-offset:5px}}

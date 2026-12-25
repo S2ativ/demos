@@ -20,9 +20,9 @@ def rusty(name,base,rough,metal,amount,scale=3,col='#634737'):
 FL=pl.location.z
 # ---------- колодки: новая толщина и почти голая пластина
 def padset(worn):
-    lin=mat('lin%d'%worn,hexc('#4a443f' if not worn else '#57504a'),.92 if not worn else .5); bump(lin,34,.9,.02,8); pt=rusty('plt%d'%worn,'#24272b',.45,.4,.75 if worn else .0,4) if worn else mat('plt0',hexc('#24272b'),.42,.4)
+    lin=mat('lin%d'%worn,hexc('#4a443f' if not worn else '#4d4640'),.92 if not worn else .72); bump(lin,34,.9,.02,8); pt=rusty('plt%d'%worn,'#24272b',.45,.4,.22 if worn else .0,4) if worn else mat('plt0',hexc('#24272b'),.42,.4)
     orr=mat('pp%d'%worn,hexc('#ff4a12'),.35)
-    T=.045 if worn else .36; out=[]
+    T=.085 if worn else .36; out=[]
     A=pi/2; W=.56
     def sec(r0,r1,a,n=26): return [(r1*math.cos(A-a+2*a*i/n),r1*math.sin(A-a+2*a*i/n)-1.0) for i in range(n+1)]+[(r0*math.cos(A+a-2*a*i/n),r0*math.sin(A+a-2*a*i/n)-1.0) for i in range(n+1)]
     for k,(x,y,rz,flip) in enumerate(((-.0,.62,0,0),(-.0,-.62,180,1))):
@@ -59,7 +59,7 @@ def springs(broken):
     base=[c for c in P['strut'].children]
     if not broken: return base+list(P['spring'].children)
     ac=rusty('ar','#ff4a12',.4,0,.42,2.6); ends=rusty('br','#8a5a3a',.8,.2,1,9,'#5a3a28'); turns=5.6; out=[]; ends_=[]
-    for a0,a1,dz in((0,.310,0),(.329,1,-.17)):
+    for a0,a1,dz in((0,.310,0),(.329,1,-.29)):
         n=int(turns*64*(a1-a0)); cu=bpy.data.curves.new('sb','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.105; cu.bevel_resolution=8; cu.use_fill_caps=True; s=cu.splines.new('POLY'); s.points.add(n)
         for i in range(n+1):
             t=a0+(a1-a0)*i/n; ph=2*pi*turns*t; rr=.86+(.13*max(0,1-(t-a0)*9)**2 if a0 else -.05*max(0,1-(a1-t)*9)**2)

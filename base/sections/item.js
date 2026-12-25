@@ -37,8 +37,10 @@ export function similar(it, items, fields) {
   const far = x => (String(x.section) === String(it.section) ? 0 : 50) + Object.entries(fields).filter(([, f]) => !f.option && ['one', 'many', 'span'].includes(f.kind)).reduce((s, [k, f]) => { const a = [].concat(it.fields?.[k] ?? []), b = [].concat(x.fields?.[k] ?? []); return s + (f.kind === 'span' ? Math.abs((a[0] ?? 0) - (b[0] ?? 0)) / 2 : a.some(v => b.includes(v)) ? 0 : 3); }, 0);
   return items.filter(x => x.id !== it.id && inStock(x)).map(x => [far(x), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
+/** У услуг рядом с тормозами не показываем двигатель: если в разделе есть хотя бы две другие, хватит их */
+const mates = (it, l, cfg) => { const own = l.filter(x => String(x.section) === String(it.section)); return cfg.bare && own.length > 1 ? own : l; };
 /** Готовая разметка для отдельной страницы товара, ее пишет сборка */
-export const still = (it, ctx) => { const sel = preselect(it, ctx.cfg.fields, ctx.want?.values); return render(it, ctx, { sel, r: resolve(it, ctx.cfg.fields, sel), like: similar(it, ctx.items, ctx.cfg.fields).slice(0, 4) }); };
+export const still = (it, ctx) => { const sel = preselect(it, ctx.cfg.fields, ctx.want?.values); return render(it, ctx, { sel, r: resolve(it, ctx.cfg.fields, sel), like: mates(it, similar(it, ctx.items, ctx.cfg.fields), ctx.cfg).slice(0, 4) }); };
 
 export function acts(app) {
   const { ctx, cfg } = app, { T } = ctx; let cur = null, sel = {}, gal = null, ix = 0, ph = 0;
@@ -51,7 +53,7 @@ export function acts(app) {
   }
   function draw(keep) {
     const it = cur, d = $('#item'), y = d.scrollTop, gx = $('#gal')?.scrollLeft, s = ctx.scene, ok = s?.match && new Set(app.cat.query({ filters: s.match }).items), fits = !!ok && ok.has(it);
-    const near = similar(it, app.cat.items, cfg.fields);
+    const near = mates(it, similar(it, app.cat.items, cfg.fields), cfg);
     d.innerHTML = render(it, ctx, { sel, r: resolve(it, cfg.fields, sel), inCart: app.cart.has(it.id, sel), like: (fits ? near.filter(x => ok.has(x)) : near).slice(0, 4), fits });
     fit(keep); d.classList.toggle('slim', !!cfg.bare && !it.photos?.length); if (keep) { d.scrollTop = y; if ($('#gal')) $('#gal').scrollLeft = gx; } else { d.scrollTop = 0; ix = 0; }
     gal = $('#gal') && gallery($('#gal'), (i, n) => { ix = i; if ($('#galN')) $('#galN').textContent = `${i + 1}/${n}`; });

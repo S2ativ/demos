@@ -1,7 +1,7 @@
 import cv2,glob,os,sys,numpy as np
 from PIL import Image
 S='/home/claude/demos/sites/'; O='/home/claude/bl/out/'
-def webp(im,p,q=80,m=5): im.save(p,quality=q,method=m,alpha_quality=88)
+def webp(im,p,q=80,m=5): im.save(p,quality=q,method=m,alpha_quality=95)
 def soft(im):
     # тень сходит на нет к краям картинки, сами детали не трогаем
     a=np.asarray(im.convert('RGBA')).copy(); h,w=a.shape[:2]; x=np.arange(w)/w; y=np.arange(h)/h
@@ -15,19 +15,22 @@ def frames():
         try: im=Image.open(f); im.load()
         except Exception: continue
         im=soft(im); webp(im,d+'d-%s.webp'%n,80); webp(im.resize((760,638),Image.LANCZOS),d+'m-%s.webp'%n,80)
+def big():
+    f=O+'big/036.png'
+    if os.path.exists(f): webp(soft(Image.open(f)),S+'garazh/fx/big.webp',82)
 def masks():
     a=np.asarray(Image.open(O+'auto-id-0.png').convert('RGB')).astype(float); b=np.asarray(Image.open(O+'auto-id-1.png').convert('RGB')).astype(float)
     for n,(im,c) in dict(pads=(a,0),rotor=(a,1),strut=(a,2),spring=(b,0),hub=(b,1),wheel=(b,2)).items():
-        m=np.clip(im[...,c]*1.05,0,255).astype(np.uint8); r=np.zeros(m.shape+(4,),np.uint8); r[...,3]=m; webp(Image.fromarray(r).resize((960,806),Image.LANCZOS),S+'garazh/fx/mask-%s.webp'%n,50)
+        m=np.clip(im[...,c]*1.05,0,255).astype(np.uint8); r=np.zeros(m.shape+(4,),np.uint8); r[...,3]=m; webp(Image.fromarray(r).resize((1400,1175),Image.LANCZOS),S+'garazh/fx/mask-%s.webp'%n,50)
 def flat(src,dst,bg,size=None,crop=None,fade=None):
     im=Image.open(src); im=fade(im) if fade else im; c=Image.new('RGB',im.size,bg); c.paste(im,(0,0),im)
     if crop: c=c.crop(crop)
     if size: c=c.resize(size,Image.LANCZOS)
-    c.save(dst,quality=93)
+    c.save(dst,quality=97,subsampling=0)
 if __name__=='__main__':
     w=sys.argv[1:]
     if 'auto' in w:
-        frames(); masks(); os.makedirs(S+'garazh/src',exist_ok=True)
+        frames(); masks(); big(); os.makedirs(S+'garazh/src',exist_ok=True)
         for f in glob.glob(O+'wear/*.png'): flat(f,S+'garazh/src/%s.jpg'%os.path.basename(f)[:-4],'#d3d8db')
         if os.path.exists(O+'brake.png'): flat(O+'brake.png',S+'garazh/src/brake.jpg','#d3d8db')
         im=Image.open(O+'auto/036.png'); c=Image.new('RGB',(1200,630),'#d6dbde'); q=im.resize((860,722),Image.LANCZOS); c.paste(q,(400,-60),q); c.save(S+'garazh/src/og.jpg',quality=93)
@@ -36,7 +39,7 @@ if __name__=='__main__':
         d=S+'tort/fx/'; os.makedirs(d,exist_ok=True); os.makedirs(S+'tort/src',exist_ok=True); B='#ffc4cf'
         def pinkfade(im):
             # тень сходит на нет к краям, торт не трогаем
-            a=np.asarray(im.convert('RGBA')).copy(); h,wd=a.shape[:2]; x=np.arange(wd)/wd; y=np.arange(h)/h; e=lambda v,k:(lambda c:c*c*(3-2*c))(np.clip(v/k,0,1)); fall=np.outer(e(1-y,.16)*e(y,.08),e(x,.14)*e(1-x,.14)); A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.82)/.14,0,1); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); return Image.fromarray(a)
+            a=np.asarray(im.convert('RGBA')).copy(); h,wd=a.shape[:2]; x=np.arange(wd)/wd; y=np.arange(h)/h; X,Y=np.meshgrid(x,y); d_=np.sqrt(((X-.5)/.56)**2+((Y-.62)/.42)**2); t_=np.clip((d_-.45)/.55,0,1); fall=(1-t_*t_*(3-2*t_))*.85; A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.82)/.14,0,1); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); return Image.fromarray(a)
         for n in range(6,31):
             f=O+'cake/%02d.png'%n
             if os.path.exists(f): 

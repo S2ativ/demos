@@ -3,6 +3,8 @@ import { phoneDigits } from './util.js';
 export const rules = {
   name: v => v.trim().length < 2 ? 'Напишите, как к вам обращаться' : '',
   phone: v => { const d = phoneDigits(v); return !d ? 'Нужен телефон, чтобы подтвердить заявку' : d.length < 11 ? 'В номере не хватает цифр' : d.length > 13 ? 'В номере лишние цифры' : ''; },
+  /** Телефон по желанию: пусто можно, а недописанный номер - нет */
+  phoneMaybe: v => phoneDigits(v) ? rules.phone(v) : '',
   need: (v, el) => v.trim() ? '' : el?.dataset.say || 'Заполните это поле',
   address: v => v.trim().length < 6 ? 'Напишите город, улицу и дом' : ''
 };
@@ -17,7 +19,7 @@ export function formatPhone(v) {
 }
 
 /**
- * Проверка формы. Поля с data-rule="name|phone|address|need"; ошибка пишется в элемент с id = <id поля>-err, для need слова берутся из data-say.
+ * Проверка формы. Поля с data-rule="name|phone|phoneMaybe|address|need"; ошибка пишется в элемент с id = <id поля>-err, для need слова берутся из data-say.
  * lack() - чего не хватает кроме полей: возвращает место на странице, куда прокрутить, или ничего.
  * Ничего никуда не отправляет и не сохраняет.
  */
@@ -30,7 +32,7 @@ export function bindForm(form, onOk, lack) {
   form.noValidate = true;
   form.addEventListener('input', e => {
     const el = e.target;
-    if (el.dataset?.rule === 'phone' && el.selectionStart === el.value.length && e.inputType !== 'deleteContentBackward') el.value = formatPhone(el.value);
+    if (el.dataset?.rule?.startsWith('phone') && el.selectionStart === el.value.length && e.inputType !== 'deleteContentBackward') el.value = formatPhone(el.value);
     if (el.getAttribute('aria-invalid') === 'true') check(el);
   });
   form.addEventListener('focusout', e => { if (e.target.dataset?.rule && e.target.value.trim()) check(e.target); });
