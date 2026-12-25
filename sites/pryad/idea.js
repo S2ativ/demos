@@ -13,10 +13,10 @@ float al=texture2D(A,vec2(.5+q.x*.5,q.y)).r,d=texture2D(A,vec2(q.x*.5,q.y)).r;if
 float x=clamp(q.x,.003,.997);float tx=texture2D(B,vec2(x/3.,q.y)).r*2.-1.,tz=(texture2D(B,vec2((x+1.)/3.,q.y)).r-.5)/1.25,t=texture2D(B,vec2((x+2.)/3.,q.y)).r;
 vec3 L=normalize(vec3(lp.x-q.x,(q.y-lp.y)*1.5,.62)),T=normalize(vec3(tx,-sqrt(max(0.,1.-tx*tx-tz*tz)),tz));
 float sl=dot(T,L),cl=sqrt(max(0.,1.-sl*sl)),j=(d-.35)*.16,h=(asin(clamp(sl,-1.,1.))+asin(clamp(T.z,-1.,1.)))*.5;
-float R=exp(-pow((h+.06+j*3.4)/.11,2.)),R2=exp(-pow((h-.06+j*2.0)/.30,2.)),g=.55+.9*smoothstep(.12,.62,d);
+float R=exp(-pow((h+.05+j*1.1)/.17,2.)),R2=exp(-pow((h-.05)/.46,2.)),g=.45+1.1*smoothstep(.10,.70,d);
 float n=sin(q.x*31.+sin(q.y*7.)*2.)*.5+.25*sin(q.x*83.)+(d-.35)*1.3,fr=f*1.5-.22+.045*n,mx=smoothstep(fr+.015,fr-.015,t),wet=exp(-pow((t-fr+.02)/.035,2.))*step(.001,f)*step(f,.999);
 vec3 c=mix(lin(c0),lin(c1),mx),s=max(c,vec3(.002));float dd=pow(d,1.15)*2.2;
-vec3 tn=s/max(s.r,max(s.g,s.b));vec3 o=c*dd*(.22+.95*cl*(.45+.55*max(0.,L.z)))+pow(s,vec3(.8))*R2*dd*.40+mix(vec3(1.,.97,.93),pow(tn,vec3(.85)),.72)*R*g*pow(d,1.3)*(.07+.24*sqrt(max(s.r,max(s.g,s.b))))+vec3(1.,.95,.87)*exp(-pow((h+.05+j*3.8)/.034,2.))*pow(d,2.4)*.36;
+float mc=max(s.r,max(s.g,s.b));vec3 tn=s/mc,hc=mix(tn,vec3(1.,.93,.80),.16+.22*mc);vec3 o=c*dd*(.20+.80*cl*(.45+.55*max(0.,L.z))+.75*R2)+hc*R*g*pow(d,1.2)*(.05+.38*mc)+mix(tn,vec3(1.,.96,.9),.55)*exp(-pow((h+.05+j*3.8)/.030,2.))*pow(d,2.6)*(.12+.45*mc);
 o+=mix(vec3(1.),tn,.35)*wet*d*.55;float l=max(o.r,max(o.g,o.b)),m=l*(2.51*l+.03)/(l*(2.43*l+.59)+.14);o=mix(o*m/max(l,.0001),vec3(m),smoothstep(.6,1.6,l)*.32);o=pow(clamp(o,0.,1.),vec3(1./2.2));gl_FragColor=vec4(o*al,al);}`;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const from = (it, T) => { const p = it.variants ? Math.min(...it.variants.map(v => v.price)) : it.price; return `${T.from} ${money(p)}`; };

@@ -8,6 +8,7 @@
 @media (max-height:500px) and (orientation:landscape){.hero-idea{display:grid;grid-template-columns:1fr 1fr;min-height:320px}.hrs{order:2}.hrt{align-content:center;gap:6px;padding-top:58px}.hrt h1{font-size:var(--t5)}.hrw button{min-height:48px;gap:3px}.hrw i{width:26px;height:26px}.hrt .btn{min-height:46px}}
 @media (max-width:359px){.hrw button{font-size:var(--t1)}.hrw i{width:38px;height:38px}}
 /* телефон: волосы начинаются от самого верха, под шапкой. Значок поиска на своем кружке, чтобы читался на любом оттенке */
-@media (max-width:899px) and (orientation:portrait){.hrs{margin-top:calc(var(--top)*-1);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.hrt{padding-top:6px}.top .icons button{border-radius:50%;width:44px;height:44px;margin-right:6px}html:not(.past) .top .icons button{background:var(--bg)}}
+@media (max-width:899px) and (orientation:portrait){.hrs{margin-top:calc(var(--top)*-1);}.hrt{margin-top:-26px;padding-top:20px;border-radius:26px 26px 0 0;background:var(--hb);transition:background-color 1.1s}.top .icons button{border-radius:50%;width:44px;height:44px;margin-right:6px}html:not(.past) .top .icons button{background:var(--bg)}}
 /* компьютер: волосы тоже от самого верха, поэтому меню стоит слева, а поиск на своем кружке */
 @media (min-width:900px){.hrs{margin-top:calc(var(--top)*-1)}.nav{margin:0 auto 0 34px;gap:24px}html:not(.past) .top .icons button{background:var(--bg);border-radius:50%}}
+html:not(.past) .tgo{background:var(--bg);color:var(--ink)}

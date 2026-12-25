@@ -43,8 +43,8 @@
     320,
     560
    ],
-   "source": "https://www.pexels.com/photo/12653042/",
-   "author": ""
+   "source": "https://www.pexels.com/photo/11124899/",
+   "author": "Anna Shvets"
   },
   "strizhka": {
    "src": "sites/pryad/src/strizhka.jpg",
@@ -55,14 +55,14 @@
    "source": "https://www.pexels.com/photo/7273415/",
    "author": ""
   },
-  "brovi": {
-   "src": "sites/pryad/src/brovi.jpg",
+  "resnitsy": {
+   "src": "sites/pryad/src/resnitsy.jpg",
    "widths": [
     320,
     560
    ],
-   "source": "https://www.pexels.com/photo/3373743/",
-   "author": "Shiny Diamond"
+   "source": "https://www.pexels.com/photo/20765765/",
+   "author": "mehrab zahedbeigi"
   }
  }
 }
