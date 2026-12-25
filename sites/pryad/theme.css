@@ -5,3 +5,4 @@
 --cw:.56;--wd:500;--lh:.98;--ls:-.012em;--rb:14px;--r:20px}
 @media (min-width:900px){:root{--t7:72px;--t8:112px}}
 .btn{letter-spacing:-.01em}.tick{border-radius:9px}.logo,.wordmark{letter-spacing:-.015em}
+@media (min-width:1600px){.works .rail li{max-width:420px}}

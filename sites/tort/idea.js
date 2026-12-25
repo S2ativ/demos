@@ -9,7 +9,7 @@ import { kg, need } from './items.js';
 const pad = n => String(n).padStart(2, '0');
 const calc = (cfg, items, n) => { const w = need(n), it = items.find(x => x.id === cfg.guests.item) || items[0], v = it.variants?.find(x => x.weight === kg(w)); return { w, name: it.name, in: [].concat(it.fields?.inside || []).join(', '), go: v?.price ? `Заказать за ${money(v.price)}` : 'Заказать торт', each: Math.round(w * 1000 / n / 10) * 10 }; };
 /* Надпись кремом. Верх торта на картинке - круг, снятый под углом: RX - его радиус, KY - во сколько раз он сплюснут */
-const CX = 750, CY = 536, RX = 372, KY = .822, MAX = 40;
+const CX = 750, CY = 536, RX = 372, KY = .822, MAX = 30;
 let meter; const wide = t => { meter ||= document.createElement('canvas').getContext('2d'); meter.font = '100px H'; return meter.measureText(t).width / 100; };
 /** Разбивка на строки, при которой буквы выходят самыми крупными и вся надпись остается в круге */
 function lay(text) {

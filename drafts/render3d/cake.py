@@ -64,8 +64,16 @@ def glaze(name,R,z,a0,a1,m,parent=None):
         for r,h in prof: V.append((r*math.cos(a),r*math.sin(a),h))
     for i in range(n):
         for q in range(K): w=(q+1)%K; F.append((i*K+q,(i+1)*K+q,(i+1)*K+w,i*K+w))
-    if a1-a0<2*pi-1e-4: F.append(tuple(range(K))[::-1]); F.append(tuple(n*K+q for q in range(K)))
+    if a1-a0<2*pi-1e-4:
+        # срез глазури: отдельная матовая грань чуть впереди крема, иначе на срезе рябь и рыжая кайма
+        from mathutils.geometry import tessellate_polygon
+        cm=CAP.get(m.name) or CAP.setdefault(m.name,capmat(m)); e=.006
+        for i,(nx,ny) in ((0,(math.sin(a0),-math.cos(a0))),(n,(-math.sin(a1),math.cos(a1)))):
+            P=[Vector(V[i*K+q])+Vector((nx*e,ny*e,0)) for q in range(K)]; mesh(name+'cap',[tuple(p) for p in P],[tuple(t) for t in tessellate_polygon([P])],cm,parent=parent)
     o=mesh(name,V,F,m,parent=parent); clean(o); o.data.shade_smooth(); auto_smooth(o,50); return o
+CAP={}
+def capmat(m):
+    c=bsdf(m).inputs['Base Color'].default_value; return mat('glcap',(c[0],c[1],c[2]),.38)
 _r={}
 def rasp_mesh(M):
     if 'r' in _r: return _r['r']

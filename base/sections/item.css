@@ -11,7 +11,7 @@
 @media (min-width:900px){
 .iw{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,34vw);align-items:start}.gr{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);overflow:visible;align-items:start}.gr>:first-child:nth-last-child(odd){grid-column:1/-1}.gr>:first-child:nth-last-child(odd) img{width:min(100%,var(--w),calc((100vh - 24px)*var(--r)))}.cnt{display:none}
 .ib .ttl:not(.lh){font-size:min(var(--t6),calc((max(400px,34vw) - 112px)/(var(--lw,9)*var(--cw)*1.13)))}.ib{position:sticky;top:0;padding:80px 72px 30px 36px;gap:18px;min-height:100vh;align-content:start}.buy{position:static}.x{right:18px;top:16px}
-.like{padding:80px 0 60px}.like h3{font-size:var(--t6)}.like li{flex:0 0 calc(25% - var(--gap)*.75)}
+.like{padding:80px 0 60px}.like h3{font-size:var(--t6)}.like li{flex:0 0 calc(25% - var(--gap)*.75)}.like ul{column-gap:var(--gap)}.gal .gr{position:sticky;top:0}
 }
 @media (max-height:500px) and (orientation:landscape){.iw{display:grid;grid-template-columns:42% 1fr;align-items:start}.gal{position:sticky;top:0}.gr img{width:auto;max-width:100%;height:100vh;object-fit:contain}.ib .ttl{font-size:var(--t5);padding-right:52px}.like li{flex-basis:24%}}
 /* телефон: выбор варианта сразу под ценой, кнопка закреплена внизу до конца описания. --ph считает item.js */

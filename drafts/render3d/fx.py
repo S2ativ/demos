@@ -39,9 +39,12 @@ if __name__=='__main__':
         d=S+'tort/fx/'; os.makedirs(d,exist_ok=True); os.makedirs(S+'tort/src',exist_ok=True); B='#ffc4cf'
         def pinkfade(im):
             # тень сходит на нет к краям, торт не трогаем
-            a=np.asarray(im.convert('RGBA')).copy(); h,wd=a.shape[:2]; x=np.arange(wd)/wd; y=np.arange(h)/h; X,Y=np.meshgrid(x,y); d_=np.sqrt(((X-.5)/.56)**2+((Y-.62)/.42)**2); t_=np.clip((d_-.45)/.55,0,1); fall=(1-t_*t_*(3-2*t_))*.85; A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.82)/.14,0,1); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); return Image.fromarray(a)
+            a=np.asarray(im.convert('RGBA')).copy(); h,wd=a.shape[:2]; x=np.arange(wd)/wd; y=np.arange(h)/h; X,Y=np.meshgrid(x,y); d_=np.sqrt(((X-.5)/.56)**2+((Y-.62)/.42)**2); t_=np.clip((d_-.45)/.55,0,1); ex=np.clip(np.minimum(X,1-X)/.10,0,1); fall=(1-t_*t_*(3-2*t_))*.85*ex; A=a[...,3].astype(np.float32)/255; fall=fall*np.clip((A-.05)/.16,0,1); ob=np.clip((A-.82)/.14,0,1); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); return Image.fromarray(a)
+        def edge(im):
+            # крупный кусок: торт уходит за край кадра, а тень до края не доходит
+            a=np.asarray(im.convert('RGBA')).copy(); h,wd=a.shape[:2]; X,Y=np.meshgrid(np.arange(wd)/wd,np.arange(h)/h); A=a[...,3].astype(np.float32)/255; sm=lambda v:np.clip(v,0,1)**2*(3-2*np.clip(v,0,1)); fall=sm((1-X)/.12)*sm((1-Y)/.16)*sm(Y/.1); ob=np.clip((A-.82)/.14,0,1); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); return Image.fromarray(a)
         for n in range(6,31):
-            f=O+'cake4/%02d.png'%n
+            f=O+'cake5/%02d.png'%n; f=f if os.path.exists(f) else O+'cake4/%02d.png'%n
             if os.path.exists(f): 
                 try: im=Image.open(f); im.load()
                 except Exception: continue
@@ -51,8 +54,8 @@ if __name__=='__main__':
         if os.path.exists(f):   # торт под надпись стоит на малиновом: тень к краям сходит на нет
             a=np.asarray(Image.open(f).convert('RGBA')).copy(); h,wd=a.shape[:2]; X,Y=np.meshgrid(np.arange(wd)/wd,np.arange(h)/h); t_=np.clip((np.sqrt(((X-.5)/.5)**2+((Y-.52)/.5)**2)-.70)/.30,0,1); A=a[...,3].astype(np.float32)/255; ob=np.clip((A-.86)/.12,0,1); fall=1-t_*t_*(3-2*t_); a[...,3]=(A*(fall+(1-fall)*ob)*255).astype(np.uint8); im=Image.fromarray(a); webp(im,d+'words.webp',84)
         for i,n in enumerate(['malina','vishnya','fistashka','medovik','barhat','chernika','karamel','limon','slice']):
-            f=(O+'slice15.png' if n=='slice' and os.path.exists(O+'slice15.png') else O+'cat4/%s.png'%n)
-            if os.path.exists(f): flat(f,S+'tort/src/%s.jpg'%n,B,fade=None if n=='slice' else pinkfade)
+            f=next(p for p in ((O+'slice16.png',O+'slice15.png') if n=='slice' else (O+'cat5/%s.png'%n,O+'cat4/%s.png'%n)) if os.path.exists(p))
+            if os.path.exists(f): flat(f,S+'tort/src/%s.jpg'%n,B,fade=edge if n=='slice' else pinkfade)
             elif 'draft' in w:
                 if n=='slice': flat(O+'c1.png',S+'tort/src/slice.jpg',B)
                 else: Image.open(O+'ct.jpg').crop((62+438*(i%5),44+438*(i//5),378+438*(i%5),360+438*(i//5))).resize((900,900)).save(S+'tort/src/%s.jpg'%n,quality=90)

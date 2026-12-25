@@ -6,3 +6,5 @@
 .faq+.cont{padding-top:0}
 @media (max-width:599px){.fb{grid-template-columns:1fr}}
 .cont .fb .btn+.btn{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+/* телефон виден сразу: крупно, прямо под адресом */
+.cont .lnk.big{font:var(--wd) var(--t5)/1.1 D,R;justify-self:start}@media (min-width:900px){.cont{align-items:start;grid-template-rows:auto 1fr auto}.cont .fb{grid-column:1}.cont .lnk.big{align-self:start}}

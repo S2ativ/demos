@@ -47,7 +47,7 @@ def caramel(M,R,n,root,piece,cut):
         p=piece if inp else root; x,y=r*math.cos(a),r*math.sin(a); put(kiss_mesh(cr,.27,.36),(x,y,Z()),(0,0,i),1,p); put(ball('nut',nut,.16,1,1.02,sh),(x,y,Z()+.36),(.4*math.sin(i),.4*math.cos(i*2),i),1,p)
     ring(M,R,n,cut,n,f,R-.46,.05)
 def lemon(M,R,n,root,piece,cut):
-    pe=mat('peel',hexc('#ffc21a'),.35); bump(pe,30,.3,.01,3); wh=mat('pith',hexc('#fff6d2'),.5); fl=mat('pulp',hexc('#ffd84a'),.12); b=bsdf(fl); b.inputs['Subsurface Weight'].default_value=.6; b.inputs['Subsurface Scale'].default_value=.15; b.inputs['Coat Weight'].default_value=.6; bump(fl,22,.5,.02,2)
+    pe=mat('peel',hexc('#ffe02e'),.35); bump(pe,30,.3,.01,3); wh=mat('pith',hexc('#fff6d2'),.5); fl=mat('pulp',hexc('#ffe873'),.12); b=bsdf(fl); b.inputs['Subsurface Weight'].default_value=.6; b.inputs['Subsurface Scale'].default_value=.15; b.inputs['Coat Weight'].default_value=.6; bump(fl,22,.5,.02,2)
     def slice_(par,loc,rot):
         e=link(bpy.data.objects.new('ls',None)); e.location=loc; e.rotation_euler=rot; e.parent=par; T=.055
         lathe('p',[(.36,-T),(.40,-T*.6),(.40,T*.6),(.36,T)],64,pe,axis='Z',parent=e); lathe('w',[(0,-T*.9),(.365,-T*.9),(.365,T*.9),(0,T*.9)],64,wh,axis='Z',closed=False,parent=e)
@@ -108,3 +108,11 @@ def bento(M,R,n,root,piece,cut):
     for i in range(16):
         a=2*pi*i/16; put(kiss_mesh(cr,.17,.2),((R-.17)*math.cos(a),(R-.17)*math.sin(a),H),(0,0,i),1,root); put(kiss_mesh(cr,.15,.2),((R+.05)*math.cos(a+.2),(R+.05)*math.sin(a+.2),0),(0,0,i),1,root)
     put(rasp_mesh(M),(0,0,H+.13),(0,0,0),1.2,root); put(leaf_mesh(M),(.12,.05,H+.05),(.3,0,-1),.9,root); put(leaf_mesh(M),(-.12,.05,H+.05),(.3,0,1.2),.9,root)
+
+def bento2(M,R,n,root,piece,cut):
+    """торт под надпись: верх пустой, по краю кремовая кайма"""
+    cr=mat('kc',hexc('#ff9db0'),.42); bsdf(cr).inputs['Subsurface Weight'].default_value=.3; bsdf(cr).inputs['Subsurface Scale'].default_value=.1
+    k=24
+    n_=128; V=[(0,0,H+.004)]+[((R-.1)*math.cos(2*pi*q/n_),(R-.1)*math.sin(2*pi*q/n_),H+.004) for q in range(n_)]; mesh('lid',V,[(0,q+1,(q+1)%n_+1) for q in range(n_)],M['coat'],parent=root)
+    for i in range(k):
+        a=2*pi*i/k; put(kiss_mesh(cr,.19,.2),((R-.18)*math.cos(a),(R-.18)*math.sin(a),H),(0,0,i),1,root); put(kiss_mesh(cr,.17,.2),((R+.06)*math.cos(a+.13),(R+.06)*math.sin(a+.13),0),(0,0,i),1,root)

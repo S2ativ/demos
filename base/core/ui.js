@@ -47,7 +47,7 @@ export const layers = (() => {
 
 /** <img> из списка подготовленных фото. Подходит и имя из photos.json, и обычная ссылка (фото из таблицы). */
 export function picture(photos, name, { sizes = '100vw', alt = '', cls = '', eager, cut, base = 'img/' } = {}) {
-  const p = photos[name], a = `alt="${esc(alt)}" class="${cls}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`;
+  const p = photos[name], a = `alt="${esc(alt)}" class="${cls}" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}`;
   if (!p) return `<img src="${esc(/^(https?:|data:|\/)/.test(name || '') ? name : base + (name || ''))}" ${a}>`;
   const ws = cut ? p.cut : p.sizes, n = cut ? name + '-cut' : name, w = cut && p.cw ? p.cw : p.w, h = cut && p.ch ? p.ch : p.h;
   return `<img src="${base}${n}-${ws[Math.min(1, ws.length - 1)]}.webp" srcset="${ws.map(x => `${base}${n}-${x}.webp ${x}w`).join(', ')}" sizes="${sizes}" width="${w}" height="${h}" ${a}${cut ? '' : ` style="background-color:${p.color}"`}>`;
