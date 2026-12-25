@@ -1,0 +1,21 @@
+@font-face{font-family:D;src:url(fonts/display.woff2) format("woff2");font-weight:1000;font-display:swap}
+@font-face{font-family:T;src:url(fonts/text.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--ink:#4a0d1c;--bg:#fff7f3;--pale:#ffe3e4;--mute:#7d4752;--rule:#f0c9cc;--edge:#c98e98;--accent:#b0123c;--accent-text:#a30f36;--btn:#7a0f2b;--btn-ink:#fff;--btn-hover:#5c0a20;--field:#fff;--foot:#ffc4cf;--stage:#ffc4cf;
+--cw:.62;--wd:1000;--lh:1;--ls:-.025em;--rb:28px;--r:26px;--ratio:1}
+@media (min-width:900px){:root{--t7:62px;--t8:112px}}
+/* каталог стоит на том же розовом, что и первый экран: у тортов нет рамок */
+.cat{--bg:#ffc4cf;--soft:#8d4555;background:#ffc4cf;padding-bottom:56px;--pale:#ffb1c0;--rule:#f3a3b2;--mute:#6d2c3a}.cat .find{background:#fff}.fill .btn{font-size:var(--t3);padding:8px 12px}.cat .shot{background:none}
+.chips [aria-pressed=true]{background:var(--ink)}.frm input,.frm textarea,.frm select{border-radius:16px}.x{border-radius:50%}
+.price{letter-spacing:-.02em}.card-tag .shot em{border-radius:20px;left:10px;background:#fff;color:var(--ink)}
+.item .gal,.item .gr{background:#ffc4cf}.opt .even button{padding:0 4px;border-radius:20px}
+@media (min-width:1600px){:root{--t8:144px}}
+.cat .card .shot img{border-radius:0;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 7%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 7%,#000 90%,transparent);mask-composite:intersect}
+.like ul{gap:12px}.opt .even button{letter-spacing:-.02em}.fill{background:#fff!important;border-radius:26px}
+.send .btn,.fb .btn{font-family:T,sans-serif;font-weight:800;letter-spacing:-.01em}
+@media (max-width:599px){.grid-columns .card:nth-child(even):not(.big){margin:0}.grid-columns{padding-bottom:0}}
+.cat .card .shot img{aspect-ratio:1.14;object-position:50% 20%}
+@media (max-width:599px){.card-tag .shot{overflow:visible}.card-tag .shot em{top:-3px;left:0;padding:3px 10px;font-size:var(--t1)}}
+.cat .shot img,.item .shot img,.like .shot img,.ln .shot img{background:none!important}.item .shot,.like .shot,.ln .shot{background:#ffc4cf}
+@media (min-width:900px){.fill:only-child,.grid-columns .fill{grid-template-columns:1fr auto;align-items:center;min-height:0;gap:6px 32px}.grid-columns .fill h3,.grid-columns .fill p{grid-column:1}.grid-columns .fill .btn{grid-column:2;grid-row:1/3}}
+@media (max-width:599px){.cat .card .nm{min-height:2.1em}}
+@media (min-width:900px){.item .gr>:nth-child(2) img{width:100%!important;max-width:none}}
