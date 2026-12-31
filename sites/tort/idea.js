@@ -37,7 +37,7 @@ export default {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let mine = false;
     const put = (text, k = 1) => { const { size, ls, W, LH } = lay(text.replace(/\s+/g, ' ')), all = W.reduce((a, b) => a + b, 0); let left = k * all;
       g.innerHTML = `<g transform="translate(${CX} ${CY}) scale(1 ${KY})" font-size="${size.toFixed(1)}" text-anchor="middle">${ls.map((t, n) => { const y = (n - (ls.length - 1) / 2) * LH * size + size * .3, part = Math.max(0, Math.min(1, left / W[n])), w = W[n] * size; left -= W[n]; return part ? `${part < 1 ? `<clipPath id="wP"><rect x="${(-w / 2 - 20).toFixed(1)}" y="${(y - size * 1.3).toFixed(1)}" width="${((w + 40) * part).toFixed(1)}" height="${(size * 2).toFixed(1)}"/></clipPath>` : ''}<text y="${y.toFixed(1)}"${part < 1 ? ' clip-path="url(#wP)"' : ''}>${esc(t)}</text>` : ''; }).join('')}</g>`; };
-    const say = () => { const v = i.value.trim(), over = v.length > MAX; put(v.slice(0, MAX) || C.start); app.form.words = i.value; st.classList.toggle('over', over); st.textContent = over ? `Помещается ${MAX} знаков с пробелами, а здесь ${v.length}. Сократите, пожалуйста` : v.length > C.small ? `${v.length} из ${MAX}. На большой торт поместится, на бенто до ${C.small}` : v ? `${app.cart.count() ? C.full : C.done}. ${v.length} из ${MAX}` : C.free; };
+    const say = () => { const v = i.value.trim(), over = v.length > MAX; put(v.slice(0, MAX) || C.start); if (app.form) app.form.words = i.value; st.classList.toggle('over', over); st.textContent = over ? `Помещается ${MAX} знаков с пробелами, а здесь ${v.length}. Сократите, пожалуйста` : v.length > C.small ? `${v.length} из ${MAX}. На большой торт поместится, на бенто до ${C.small}` : v ? `${app.cart.count() ? C.full : C.done}. ${v.length} из ${MAX}` : C.free; };
     i.addEventListener('input', () => { mine = true; say(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); } });
     const ready = document.fonts.load('100px H', 'Аа').catch(() => 0); if (calm) { ready.then(say); return; }
     const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); ready.then(() => { if (mine) return; const t0 = performance.now() + 250; requestAnimationFrame(function go(t) { if (mine) return; const k = Math.min(1, Math.max(0, (t - t0) / 1900)); put(C.start, k); if (k < 1) requestAnimationFrame(go); }); }); }, { threshold: .45 }); io.observe(document.querySelector('#wC'));
@@ -51,7 +51,7 @@ export default {
     const face = i => { let m = F[i]; if (!m || m.then) { load(i)?.then?.(() => n === i && face(i)); m = null; for (let d = 1; d < 30 && !m; d++) for (const q of [F[i - d], F[i + d]]) if (!m && q && !q.then) m = q; if (!m) return; } if (top.src === m.src) return; back.src = m.src; back.hidden = false; back.classList.add('on'); top.classList.remove('on'); [top, back] = [back, top]; };
     const show = i => { n = i; const c = calc(cfg, app.cat.items, i); $('#gN').textContent = i; $('#gW').textContent = word(i, ...G.names); $('#gK').textContent = kg(c.w); $('#gE').textContent = `по ${c.each} г каждому`; $('#heroGo').textContent = c.go; r.value = i; const end = i >= G.max, al = $('.gb .lnk'); $('.rl [data-act="less"]').disabled = i <= G.min; $('.rl [data-act="plus"]').disabled = end; al.textContent = end ? `Больше ${G.max}?` : 'Все торты'; al.dataset.act = end ? 'many' : 'all'; r.parentElement.style.setProperty('--p', (i - G.min) / (G.max - G.min) * 100 + '%'); face(i); };
     const wish = () => app.wish({ weight: kg(need(n)) }, `Цены на ${n} ${word(n, 'гостя', 'гостей', 'гостей')}, торт ${kg(need(n))}`);
-    this.set = (i, now) => { i = Math.max(G.min, Math.min(G.max, i)); mine = true; app.form.guests = String(i); if (i !== n || now) show(i); clearTimeout(this.t); this.t = setTimeout(wish, now ? 0 : 160); };
+    this.set = (i, now) => { i = Math.max(G.min, Math.min(G.max, i)); mine = true; if (app.form) app.form.guests = String(i); if (i !== n || now) show(i); clearTimeout(this.t); this.t = setTimeout(wish, now ? 0 : 160); };
     this.n = () => n; this.wish = () => { clearTimeout(this.t); wish(); };
     r.addEventListener('input', () => this.set(+r.value));
     // пальцем или мышью вбок прямо по торту
@@ -67,7 +67,7 @@ export default {
   },
   acts(app) { return {
     less: () => this.set(this.n() - 1), plus: () => this.set(this.n() + 1),
-    many: () => app.ask(app.cfg.guests.more), cake: () => { app.form.guests = String(this.n()); this.wish(); app.openItem(app.cat.get(app.cfg.guests.item) ? app.cfg.guests.item : app.cat.items[0].id); },
+    many: () => app.ask(app.cfg.guests.more), cake: () => { if (app.form) app.form.guests = String(this.n()); this.wish(); app.openItem(app.cat.get(app.cfg.guests.item) ? app.cfg.guests.item : app.cat.items[0].id); },
     all: () => { this.wish(); app.toCatalog(); },
     bento: () => app.openItem(app.cfg.cream.item)
   }; }

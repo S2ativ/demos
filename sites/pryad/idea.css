@@ -30,4 +30,4 @@ html:not(.past) .tph,html:not(.past) .icons>button{border-radius:var(--rb)!impor
 .opts .cs button small{font-size:var(--t2);font-weight:550}
 /* готовая картинка на телефоне внизу сходит на нет, а не обрывается по линейке */
 @media (max-width:899px) and (orientation:portrait){.hrs .hrp{-webkit-mask:linear-gradient(#000 84%,transparent 99%);mask:linear-gradient(#000 84%,transparent 99%)}}
-@media (min-width:900px) and (max-width:1199px){.nav{margin-left:22px;gap:14px}}
+@media (min-width:900px) and (max-width:1199px){.nav{margin-left:30px;gap:11px;letter-spacing:-.01em}}
