@@ -19,3 +19,7 @@
 @media (max-width:899px) and (max-height:620px){.tag3{--l:30px;font-size:var(--t1)}}
 @media (max-width:374px){.whb button{padding:0 9px;font-size:var(--t1)}.wht .facts{margin-top:10px}}
 .wht .facts{gap:0 28px}
+/* узкий и низкий телефон: все шесть признаков видны сразу, в три столбца по два слова */
+@media (max-width:389px) and (max-height:760px) and (orientation:portrait){.whs{max-height:calc(100svh - 462px);min-height:170px}.whb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:0;padding:0}.whb button{white-space:normal;line-height:1.2;font-size:var(--t1);padding:0 8px;min-height:46px}.hh h1{font-size:min(var(--t7),9.6vw)}.wht{gap:8px}}
+@media (max-width:339px) and (max-height:760px) and (orientation:portrait){.whs{max-height:calc(100svh - 484px);min-height:150px}.whb button{padding:0 6px;letter-spacing:-.02em}}
+@media (max-width:339px) and (max-height:760px) and (orientation:portrait){.whb{grid-template-columns:1.22fr 1fr 1.04fr;gap:5px}.whb button{padding:0 5px;letter-spacing:-.03em}.tag3{--l:22px;padding:2px 8px 3px}}
