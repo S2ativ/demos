@@ -6,7 +6,9 @@ export const rules = {
   /** Телефон по желанию: пусто можно, а недописанный номер - нет */
   phoneMaybe: v => phoneDigits(v) ? rules.phone(v) : '',
   need: (v, el) => v.trim() ? '' : el?.dataset.say || 'Заполните это поле',
-  address: v => v.trim().length < 6 ? 'Напишите город, улицу и дом' : ''
+  /** Место ограничено (надпись): лишнее не режем молча, а говорим, сколько убрать */
+  short: (v, el) => { const n = v.trim().length, m = +el?.dataset.max || 0; return m && n > m ? `Помещается ${m} знаков с пробелами, а здесь ${n}. Сократите, пожалуйста` : ''; },
+  address: v => v.trim().length < 6 ? 'Напишите улицу и дом' : ''
 };
 
 /** +7 900 000-00-00 по мере ввода. Чужие коды стран не трогает. */
@@ -25,7 +27,7 @@ export function formatPhone(v) {
  */
 export function bindForm(form, onOk, lack) {
   const check = el => {
-    const hid = el.closest('[hidden]'), msg = hid ? '' : rules[el.dataset.rule](el.value, el), box = form.querySelector(`#${el.id}-err`);
+    const hid = el.closest('[hidden]'), msg = hid ? '' : rules[el.dataset.rule](el.value, el), box = document.getElementById(`${el.id}-err`);
     el.setAttribute('aria-invalid', !!msg); if (box) box.textContent = msg; return !msg;
   };
   const els = () => [...form.querySelectorAll('[data-rule]')];

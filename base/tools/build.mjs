@@ -60,7 +60,7 @@ ${live ? `<base href="${new URL(live).pathname}"><link rel="canonical" href="${e
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="${esc(at)}"><meta property="og:site_name" content="${esc(config.name)}"><meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${esc(pic)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${config.color}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(config.icon)}">
-${(config.preload || []).map(f => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join('')}`; }, script = `<script type="module" src="app.js?v=${ver}"></script>`;
+${(config.preload || []).map(f => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join('')}`; }, script = `<script type="module" fetchpriority="high" src="app.js?v=${ver}"></script>`;
   const doc = `${head()}
 <style>${C}</style>${live ? shopData(config, items) : ''}</head><body>${html}
 <script type="application/json" id="data">${data}</script>${live ? metrika(config.metrika) : ''}${script}</body></html>`;

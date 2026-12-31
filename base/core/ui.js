@@ -67,11 +67,11 @@ export function fly(from, to) {
 }
 
 let tt;
-/** Короткое сообщение. Живет в элементе с role="status". */
-export function toast(text) {
+/** Короткое сообщение. Живет в элементе с role="status". go и undo - кнопка «Вернуть», тогда оно висит дольше. */
+export function toast(text, go, undo) {
   let t = $('#toast'); if (!t) { t = Object.assign(document.createElement('div'), { id: 'toast' }); t.setAttribute('role', 'status'); }
-  (layers.top() || document.body).append(t); t.textContent = text; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
-  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600);
+  (layers.top() || document.body).append(t); t.textContent = text; t.classList.toggle('acts', !!go); if (go) { const b = document.createElement('button'); b.type = 'button'; b.textContent = go; b.onclick = () => { t.classList.remove('on'); undo(); }; t.append(b); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), go ? 6000 : 2600);
 }
 
 /** Появление блоков при прокрутке: элементы с [data-in] получают класс in */

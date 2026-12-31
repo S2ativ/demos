@@ -17,3 +17,5 @@ export const norm = s => String(s ?? '').toLowerCase().replace(/ё/g, 'е').norm
 export const list = v => v == null || v === '' ? [] : Array.isArray(v) ? v : [v];
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const phoneDigits = s => { let d = String(s ?? '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if (d.length === 10) d = '7' + d; return d; };
+/** Интернет медленный: включена экономия трафика, связь 2G или 3G, либо первая картинка из fx/ шла дольше 2,5 секунд. Safari про связь не говорит, поэтому смотрим и на картинку */
+export const slowNet = () => { const c = navigator.connection; return !!(c?.saveData || /2g|3g/.test(c?.effectiveType || '') || performance.getEntriesByType('resource').some(r => /\/fx\//.test(r.name) && r.transferSize !== 0 && r.responseEnd - r.startTime > 2500)); };

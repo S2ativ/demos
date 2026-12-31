@@ -54,6 +54,15 @@
    ],
    "source": "https://www.pexels.com/photo/7273415/",
    "author": ""
+  },
+  "blond": {
+   "src": "sites/pryad/src/blond.jpg",
+   "widths": [
+    320,
+    560
+   ],
+   "source": "https://www.pexels.com/photo/7440131/",
+   "author": "cottonbro studio"
   }
  }
 }

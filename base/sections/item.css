@@ -44,3 +44,7 @@
 /* услуга без фото: крестик стоит выше текста, поля справа не нужны */
 .bare .ib>.ttl,.bare .ib>.tx,.bare .ib>.near,.bare .ib>.sp,.bare .ib>.ex,.bare .ib>.hint{padding-right:0}
 .opt .even.long button small{font-size:var(--t2);font-weight:600}
+
+/* телефон: фото уехало вверх - крестик стоит на полоске фона, а не на кнопках */
+@media (max-width:899px){.item.deep:not(:has(.bare))::before{content:"";position:sticky;top:0;display:block;height:64px;margin-bottom:-64px;z-index:3;background:var(--bg);pointer-events:none}.item.deep .x{z-index:4}}
+.hint.mark1{color:var(--ink);font-weight:650;overflow-wrap:anywhere}

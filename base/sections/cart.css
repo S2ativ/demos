@@ -3,3 +3,5 @@
 .promo{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0}.promo span{font-weight:600}.promo small{font-size:var(--t1);color:var(--mute);align-self:center}.promo i{grid-column:1/-1;height:5px;background:var(--rule);overflow:hidden}.promo i b{display:block;height:100%;background:var(--ink);transform-origin:0 0;transition:transform .5s var(--ease)}.promo.done i b{background:var(--accent)}.promo.done small{color:var(--accent-text);font-weight:650}
 .sum{padding-top:12px;display:grid;gap:6px}.sum div{display:flex;justify-content:space-between;gap:16px}.sum .red{color:var(--accent-text);font-weight:600}.sum .tot{font:var(--wd) var(--t5)/1 D,R;padding-top:8px}
 .nw{white-space:nowrap}
+
+#lw{display:grid;gap:inherit}

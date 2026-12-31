@@ -28,3 +28,6 @@ html:not(.past) .tph,html:not(.past) .icons>button{border-radius:var(--rb)!impor
 /* телефон: сначала слова, потом волосы и ножницы, под ними цены */
 @media (max-width:899px) and (orientation:portrait){.cut{padding-top:var(--sec);gap:12px}.cut1{display:contents}.cut1>*{margin:0 var(--g)}.cut1>h2,.cuq{order:0}.cuh{order:1;margin-top:4px}.cun,.cup1{order:2}.cuh canvas,.cuh .hrp{-webkit-mask:linear-gradient(transparent,#000 16%,#000 92%,transparent);mask:linear-gradient(transparent,#000 16%,#000 92%,transparent)}}
 .opts .cs button small{font-size:var(--t2);font-weight:550}
+/* готовая картинка на телефоне внизу сходит на нет, а не обрывается по линейке */
+@media (max-width:899px) and (orientation:portrait){.hrs .hrp{-webkit-mask:linear-gradient(#000 84%,transparent 99%);mask:linear-gradient(#000 84%,transparent 99%)}}
+@media (min-width:900px) and (max-width:1199px){.nav{margin-left:30px;gap:11px;letter-spacing:-.01em}}
