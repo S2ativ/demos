@@ -16,7 +16,7 @@ export function near(a, b) {
 
 export function indexItem(item, fields) {
   const own = Object.fromEntries(Object.entries(fields).filter(([, f]) => f.option).map(([k]) => [k, [...new Set((item.variants || []).filter(v => v.stock !== 0).flatMap(v => list(v[k])))]])); // цвета и размеры в наличии
-  const parts = [item.name, item.text, item.keywords, ...Object.values(own).flat(), ...Object.entries(item.fields || {}).filter(([k]) => fields[k] && fields[k].kind !== 'span').map(([k, v]) => show(fields[k], v))];
+  const parts = [item.name, item.text, item.keywords, ...Object.values(own).flat(), ...Object.entries(item.fields || {}).filter(([k]) => fields[k] && fields[k].kind !== 'span' && fields[k].find !== false).map(([k, v]) => show(fields[k], v))];
   const split = t => norm(t).split(' ').filter(Boolean), text = new Set(split(item.text)), strong = new Set(split(parts.filter((_, i) => i !== 1).flatMap(list).join(' ')));
   // Описание только помогает: если вещь нашлась по названию или характеристике, случайные упоминания в тексте уже не нужны
   return { name: norm(item.name), words: [...new Set([...strong, ...text])].map(w => ({ w, s: stem(w), weak: !strong.has(w) })) };

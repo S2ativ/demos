@@ -1,4 +1,4 @@
-import { esc, raw, I, inStock, price, wished, shot, favBtn } from '../ctx.js';
+import { esc, raw, I, inStock, price, timed, wished, shot, favBtn } from '../ctx.js';
 import { $, $$, layers, morph } from '../core/ui.js';
 import { brief } from '../core/fields.js';
 /**
@@ -17,7 +17,7 @@ const STEP = 24, opt = ctx => ctx.cfg.page.find(o => o.s === 'grid') || {};
 const range = (it, ctx, o) => { const f = o.range && ctx.cfg.fields[o.range], v = f ? [...new Set((it.variants || []).filter(x => x.stock !== 0).map(x => String(x[o.range])))].sort((a, b) => f.order.indexOf(a) - f.order.indexOf(b)) : []; return v.length ? `<small class="rng">${esc(f.label)} ${esc(v.length > 1 ? `${v[0]}-${v.at(-1)}` : v[0])}</small>` : ''; };
 /** Человек выбрал вариант на первом экране: под ценой пишем, за что она */
 const want = (it, ctx) => { const w = wished(it, ctx); return w ? `<small class="rng">${esc(w.label)}</small>` : ''; };
-const line = (it, ctx) => { const b = brief(it, ctx.cfg.fields), ok = inStock(it); return `<li class="card card-line${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}"><span class="cap"><span class="nm">${esc(it.name)}</span>${b || !ok ? `<span class="sm">${esc(ok ? b : ctx.T.noStock)}</span>` : ''}</span><span class="pr">${price(it, ctx)}</span>${I.right}</a></li>`; };
+const line = (it, ctx) => { const b = brief(timed(it, ctx), ctx.cfg.fields), ok = inStock(it); return `<li class="card card-line${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}"><span class="cap"><span class="nm">${esc(it.name)}</span>${b || !ok ? `<span class="sm">${esc(ok ? b : ctx.T.noStock)}</span>` : ''}</span><span class="pr">${price(it, ctx)}</span>${I.right}</a></li>`; };
 export function card(it, ctx, o, big) {
   const kind = o.card || 'plain', ok = inStock(it), sizes = `(min-width:900px) ${Math.round(100 / (o.cols || 4))}vw, ${big ? 100 : 50}vw`;
   return `<li class="card card-${kind}${big ? ' big' : ''}${ok ? '' : ' gone'}" data-id="${raw(it.id)}"><a href="${raw(ctx.href(it))}" data-act="open" data-id="${raw(it.id)}">
@@ -39,7 +39,7 @@ function fill(n, big, ctx, o) {
 function tile(ctx, f, x) { const c = ctx.cfg.channels[0], T = { ...ctx.T, ...x };
   return `<li class="fill ${Object.entries(f).filter(([, v]) => !v).map(([k]) => 'z-' + k).join(' ')}" style="${Object.entries(f).map(([k, v]) => `--${k}:${v || 1}`).join(';')}"><h3>${esc(T.fillTitle)}</h3><p>${esc(T.fillText)}</p><button class="btn" data-act="ask" data-c="${c}">${esc(T.fillGo)}</button></li>`;
 }
-const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p><button class="btn" data-act="reset">${ctx.t('showAll', { n: ctx.items.length })}</button></div>`;
+const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p><button class="btn" data-act="reset">${ctx.t('showAll', { n: ctx.items.length })}</button><button class="lnk" data-act="askQ">${esc(ctx.T.nothingAsk)}</button></div>`;
 /** plain: обычная сетка вместо полок, когда ищут или фильтруют */
 export function list(items, ctx, o, shown = STEP, plain) {
   if (!items.length) return nothing(ctx);

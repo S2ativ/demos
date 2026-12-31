@@ -11,3 +11,4 @@
 .bkf .cs button:has(small),.bkf .cs button:has(span){height:auto;padding-top:9px;padding-bottom:9px}.opts button{white-space:normal;text-align:left;line-height:1.2}
 @media (min-width:900px){.bkf .dayz{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0;padding:0;overflow:visible}.bkf .dayz button{min-width:0;padding-left:4px;padding-right:4px}}
 .opts .cs button{padding-left:12px;padding-right:8px}.bkf .dayz button:has(small){align-items:center;text-align:center}.bks>span{flex:1 0 100%}
+.cln{display:block;margin-top:10px;color:var(--mute)}.bkm.late{margin-bottom:12px;font-weight:600}

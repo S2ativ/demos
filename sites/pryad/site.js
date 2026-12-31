@@ -22,16 +22,16 @@ export const config = {
   contacts: { vk: '', telegram: '', phone: '+7 900 000-00-00', address: 'Казань, Садовая, 12 (адрес примерный)', hours: 'Вт-пт с 10 до 21, сб и вс с 10 до 19, пн выходной', map: 'https://yandex.ru/maps/?text=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C' },
   goal: 'booking', heroTo: 'booking', bare: true, favs: false,
 
-  sections: [{ id: 'hair', label: 'Волосы' }, { id: 'color', label: 'Цвет' }, { id: 'nails', label: 'Ногти' }, { id: 'brows', label: 'Брови и ресницы' }],
+  sections: [{ id: 'hair', label: 'Стрижки' }, { id: 'color', label: 'Окрашивание' }, { id: 'nails', label: 'Ногти' }, { id: 'brows', label: 'Брови и ресницы' }],
   fields: {
     len: { label: 'Длина волос', ask: 'Выберите длину волос', kind: 'one', option: true, order: LEN },
     min: { label: 'Займет', kind: 'number', time: true, card: true }
   },
   booking: {
-    minutes: 'min', days: 14, closed: ['31 декабря', '1 января', '2 января'], schedule: { пн: null, ...week, сб: ['10:00', '19:00'], вс: ['10:00', '19:00'] },
+    minutes: 'min', days: 14, closed: ['31 декабря', '1 января', '2 января'], closedNote: '31 декабря - 2 января не работаем. Понедельник выходной', schedule: { пн: null, ...week, сб: ['10:00', '19:00'], вс: ['10:00', '19:00'] },
     masters: [
-      { id: 'alina', name: 'Алина', note: 'стрижки и цвет', services: ['strizhka', 'muzhskaya', 'ukladka', 'uhod', 'ton', 'korni', 'balayazh', 'osvet'] },
-      { id: 'kamila', name: 'Камила', note: 'сложный цвет', services: ['ukladka', 'uhod', 'ton', 'korni', 'balayazh', 'osvet'], off: ['ср'] },
+      { id: 'alina', name: 'Алина', note: 'стрижки и окрашивание', services: ['strizhka', 'muzhskaya', 'ukladka', 'uhod', 'ton', 'korni', 'balayazh', 'osvet'] },
+      { id: 'kamila', name: 'Камила', note: 'сложное окрашивание', services: ['ukladka', 'uhod', 'ton', 'korni', 'balayazh', 'osvet'], off: ['ср'] },
       { id: 'vera', name: 'Вера', note: 'маникюр и педикюр', services: ['manikyur', 'manikyur-bez', 'pedikyur'] },
       { id: 'diana', name: 'Диана', note: 'брови и ресницы', services: ['brovi', 'laminirovanie', 'naraschivanie'], off: ['вт'] }
     ]
@@ -42,8 +42,8 @@ export const config = {
     { id: 'med', name: 'Медный', to: 'медный', c: '#b9501f', dot: '#d2622c', bg: '#dfe7ec', it: 'ton' },
     { id: 'vishnya', name: 'Вишня', to: 'вишневый', c: '#4a0a1c', dot: '#7a1231', bg: '#efdfe5', it: 'ton' },
     { id: 'shokolad', name: 'Шоколад', to: 'шоколадный', c: '#40241a', dot: '#5b3023', bg: '#dfe5dc', it: 'ton' },
-    { id: 'blond', name: 'Блонд', to: 'светлый', c: '#dcb987', dot: '#e4c89b', bg: '#dcd8ea', it: 'osvet' },
-    { id: 'pepel', name: 'Пепел', to: 'пепельный', c: '#959193', dot: '#c0bcbd', bg: '#d6e2e6', it: 'osvet' }
+    { id: 'blond', name: 'Блонд', to: 'светлый', c: '#dcb987', dot: '#e4c89b', bg: '#dcd8ea', it: 'osvet', fact: 'Цена за длину до плеч. С темных волос может понадобиться два визита' },
+    { id: 'pepel', name: 'Пепел', to: 'пепельный', c: '#959193', dot: '#c0bcbd', bg: '#d6e2e6', it: 'osvet', fact: 'Цена за длину до плеч. С темных волос может понадобиться два визита' }
   ],
   // Секция «Длина» (idea.js, view): stops - где на картинке проходит срез, items - чьи цены показать
   cut: { field: 'len', start: 1, title: 'Покажите свою длину', text: 'Тяните ножницы по волосам. От длины зависит, сколько уйдет краски и времени.', stops: [{ v: 'До плеч', y: .34 }, { v: 'До лопаток', y: .61 }, { v: 'Ниже лопаток', y: .9 }], items: ['strizhka', 'ton', 'balayazh', 'osvet'] },
@@ -70,20 +70,21 @@ export const config = {
   },
   // it - услуга, на которую ведет подпись
   works: { sample: true, list: [
+    { photo: 'blond', text: 'Осветление и локоны', it: 'osvet' },
     { photo: 'kare', text: 'Каре по прямой линии', it: 'strizhka' },
     { photo: 'volna', text: 'Легкая волна', it: 'ukladka' },
     { photo: 'manikyur', text: 'Яркий маникюр', it: 'manikyur' },
     { photo: 'strizhka', text: 'Каскад до шеи', it: 'strizhka' }] },
   team: { sample: true, list: [
-    { id: 'alina', name: 'Алина', note: 'Стрижки и цвет, 8 лет', text: 'Если сомневаетесь в длине, сначала состригает меньше.' },
-    { id: 'kamila', name: 'Камила', note: 'Сложный цвет, 6 лет', text: 'Исправляет цвет после домашней краски. Заранее говорит, если нужно два визита.' },
+    { id: 'alina', name: 'Алина', note: 'Стрижки и окрашивание, 8 лет', text: 'Если сомневаетесь в длине, сначала состригает меньше.' },
+    { id: 'kamila', name: 'Камила', note: 'Сложное окрашивание, 6 лет', text: 'Исправляет цвет после домашней краски. Заранее говорит, если нужно два визита.' },
     { id: 'vera', name: 'Вера', note: 'Маникюр и педикюр, 5 лет', text: 'Инструмент вскрывает из пакета при вас.' },
     { id: 'diana', name: 'Диана', note: 'Брови и ресницы, 4 года', text: 'Рисует форму карандашом до того, как взять пинцет.' }
   ] },
   about: { sample: true, photo: 'zal', title: 'Салон на Садовой', text: 'Четыре мастера, шесть кресел. Кофе есть, музыка негромкая. Если пришли раньше, подождать можно в зале.', facts: [['Работаем', 'с 2019 года'], ['Парковка', 'во дворе']] },
   reviews: { sample: true, list: [
     { text: 'Показала оттенок с сайта, Камила сказала, что возьмет на полтона темнее. Так и вышло лучше.', name: 'Ралина', what: 'Окрашивание в один тон' },
-    { text: 'Записалась ночью, утром пришло подтверждение. Звонить никуда не пришлось.', name: 'Ольга', what: 'Маникюр с покрытием' },
+    { text: 'Записалась ночью, утром пришло подтверждение. Звонить никуда не пришлось.', name: 'Ольга', what: 'Маникюр с гель-лаком' },
     { text: 'Попросил покороче, но без машинки. Поняли с первого раза.', name: 'Тимур', what: 'Мужская стрижка' }] },
   faq: [
     ['Как понять, какая у меня длина?', 'Смотрите по самым длинным прядям сзади. Сомневаетесь - берите длиннее: если выйдет меньше, посчитаем дешевле.'],

@@ -138,3 +138,10 @@ test('база не знает нишу: ни одного слова про о�
 test('размер текста берется только из восьми ступеней', () => {
   for (const f of [...files(''), ...files('core'), ...files('sections'), ...files('addons')].filter(f => f.endsWith('.css'))) for (const m of read(f).matchAll(/font-size:([^;}]+)|font:([^;}]+)/g)) { const v = m[1] || m[2]; assert.ok(/var\(--t[1-8]\)|inherit/.test(v) || (f === 'sections/hero.css' && /^min\(/.test(v)), `${f}: ${m[0]}`); }
 });
+
+test('корзина: одна позиция - один вариант, надпись не режется молча', () => {
+  let st = { cart: [] }; const store = { get: () => st, set: p => { st = { ...st, ...p }; } }, F = { weight: { label: 'Вес', kind: 'one', option: true } }, it = { id: 'a', name: 'А', price: 1, fields: {}, variants: [{ weight: '1 кг', price: 100 }, { weight: '2 кг', price: 200 }] };
+  const cart = createCart({ store, catalog: () => new Map([['a', it]]), fields: F, single: true });
+  assert.equal(cart.add('a', { weight: '2 кг' }), true); assert.equal(cart.add('a', { weight: '1 кг' }), 'swap'); assert.equal(cart.lines().length, 1); assert.equal(cart.lines()[0].price, 100);
+  assert.equal(rules.short('Мише 7 лет', { dataset: { max: 30 } }), ''); assert.match(rules.short('Ж'.repeat(31), { dataset: { max: 30 } }), /30 букв, а здесь 31/);
+});

@@ -5,8 +5,8 @@ import { validate } from './core/fields.js';
 import { loadSheet } from './core/source.js';
 import { copyText, openMessenger, pasted } from './core/messenger.js';
 import { $, $$, act, calm, layers, reveal, toast } from './core/ui.js';
-import { makeCtx } from './ctx.js';
-import { HOME } from './page.js';
+import { head, makeCtx, sentView } from './ctx.js';
+import { dialog, HOME } from './page.js';
 /**
  * Запуск сайта. Собирает каталог, корзину и секции, которые есть на странице. Про нишу не знает ничего.
  * Состояние: app.st - раздел, поиск, фильтры, порядок; ctx.scene - что посетитель сам выбрал на первом экране.
@@ -25,14 +25,19 @@ export async function boot({ sections, addons }) {
     wish(values, text) { ctx.want = values && { values, text }; app.draw(false); },
     toCatalog() { if (paged) return leave(); const go = () => { const c = $('#catalog'); c?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); c?.focus({ preventScroll: true }); }; if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
     goTo(id) { if (paged && !$('#' + id)) return leave(null, '#' + id); const go = () => $('#' + id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
-    ask: (text, c = cfg.channels[0]) => { openMessenger(c, cfg.contacts[c], text); if (pasted(c)) toast(ctx.T.pasteToast); },
+    /** Вопрос магазину. В ВК и MAX текст надо вставить самому, поэтому он остается на экране, а не гаснет в подсказке */
+    ask(text, c = cfg.channels[0]) {
+      openMessenger(c, cfg.contacts[c], text); if (!pasted(c)) return; app.sent = { text, c };   // дальше окно с текстом
+      let d = $('#told'); if (!d) { document.body.insertAdjacentHTML('beforeend', dialog('told', 'side', ctx.T.askReady)); d = $('#told'); }
+      d.innerHTML = head(ctx.T.askReady, ctx) + sentView({ text, c, note: ctx.T.askNote, act: 'close' }, ctx); layers.open(d); d.scrollTop = 0;
+    },
     /** Личные данные живут только в памяти страницы и уходят только в текст сообщения */
     send(text, c) { c = cfg.channels.includes(c) ? c : cfg.channels[0]; app.sent = { text, c }; app.track('order_sent'); openMessenger(c, cfg.contacts[c], text); return app.sent; }
   };
   /** Метрика есть только в боевом режиме. В нее уходит одно имя цели, без текста и данных покупателя. */
   app.track = goal => { if (cfg.metrika) globalThis.ym?.(cfg.metrika, 'reachGoal', goal); };
   app.seen = it => { if (cfg.metrika) globalThis.ym?.(cfg.metrika, 'hit', new URL(ctx.href(it), document.baseURI).href, { title: it.name }); };
-  app.cart = createCart({ store, catalog: () => app.cat, fields: cfg.fields, promos: cfg.promos, delivery: cfg.delivery });
+  app.cart = createCart({ store, catalog: () => app.cat, fields: cfg.fields, promos: cfg.promos, delivery: cfg.delivery, single: cfg.single });
   const opt = v => v === 'true' ? true : v;
 
   act(Object.assign({
@@ -46,7 +51,7 @@ export async function boot({ sections, addons }) {
       const id = el.dataset.id, f = store.get().favs, on = !f.includes(id); store.set({ favs: on ? [...f, id] : f.filter(x => x !== id) });
       $$(`.fav[data-id="${CSS.escape(id)}"]`).forEach(b => { b.setAttribute('aria-pressed', on); if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } });
     },
-    ask: el => app.ask(ctx.T.helloAsk, el.dataset.c), look: el => app.ask(ctx.t('helloLook', { name: el.dataset.n })),
+    ask: el => app.ask(ctx.T.helloAsk, el.dataset.c), askQ: () => app.ask(app.st.q ? ctx.t('helloQ', { q: app.st.q }) : ctx.T.helloAsk), look: el => app.ask(ctx.t('helloLook', { name: el.dataset.n })),
     finish: () => { app.onFinish?.(); app.onFinish = null; layers.size ? layers.closeAll() : app.closeForm?.(); },
     again: el => openMessenger(el.dataset.c, cfg.contacts[el.dataset.c], app.sent.text),
     copy: async el => { const ok = await copyText(app.sent.text), s = $('span', el); s.textContent = ok ? ctx.T.copied : ctx.T.copyFail; setTimeout(() => { if (el.isConnected) s.textContent = ctx.T.copy; }, 2200); }

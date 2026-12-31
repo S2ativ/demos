@@ -7,7 +7,8 @@ const keyOf = (id, sel) => id + (Object.keys(sel).length ? '|' + Object.keys(sel
 /** Корзина хранит только id, выбор и количество. Цены всегда берутся из каталога заново. */
 /** «размер малый», но «XL» и «42» как есть */
 const low = s => /^[А-ЯЁ][а-яё]+$/.test(s) ? s.toLowerCase() : s;
-export function createCart({ store, catalog, fields, promos = [], delivery = [] }) {
+/** single: одна позиция - один вариант: выбрали другой вес, прежний заменяется, а не ложится рядом. add тогда возвращает 'swap' */
+export function createCart({ store, catalog, fields, promos = [], delivery = [], single = false }) {
   const rows = () => store.get().cart || [];
   const lines = () => rows().map(r => {
     const item = catalog().get(r.id); if (!item) return null;                 // позицию сняли с продажи
@@ -23,11 +24,11 @@ export function createCart({ store, catalog, fields, promos = [], delivery = [] 
     has: (id, sel) => rows().some(r => String(r.id) === String(id) && (!sel || keyOf(r.id, r.sel) === keyOf(id, sel))),
     /** false, если больше нет в наличии */
     add(id, sel = {}, qty = 1) {
-      const key = keyOf(id, sel), all = rows().map(r => ({ ...r })), it = all.find(r => keyOf(r.id, r.sel) === key);
+      const key = keyOf(id, sel), own = r => single && String(r.id) === String(id) && keyOf(r.id, r.sel) !== key, swap = rows().some(own), all = rows().filter(r => !own(r)).map(r => ({ ...r })), it = all.find(r => keyOf(r.id, r.sel) === key);
       const left = resolve(catalog().get(id), fields, sel).left ?? 99;
       if ((it?.qty || 0) + qty > left) return false;
       if (it) it.qty += qty; else all.push({ id, sel, qty });
-      store.set({ cart: all }); return true;
+      store.set({ cart: all }); return swap ? 'swap' : true;
     },
     setQty(key, qty) {
       store.set({ cart: rows().map(r => keyOf(r.id, r.sel) === key ? { ...r, qty: Math.min(qty, lines().find(l => l.key === key)?.max ?? 99) } : r).filter(r => r.qty > 0) });
