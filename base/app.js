@@ -24,7 +24,7 @@ export async function boot({ sections, addons }) {
     /** Выбор с первого экрана (начальный - wish в site.js): app.wish({ weight: '2 кг' }, 'Цены на 12 гостей'). Каталог показывает цену этого варианта, страница товара открывается с ним. */
     wish(values, text) { ctx.want = values && { values, text }; app.draw(false); },
     toCatalog() { if (paged) return leave(); const go = () => { const c = $('#catalog'); c?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); c?.focus({ preventScroll: true }); }; if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
-    goTo(id) { if (paged && !$('#' + id)) return leave(null, '#' + id); const go = () => $('#' + id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
+    goTo(id) { if (paged && !$('#' + id)) return leave(null, '#' + id); const go = () => { /* «Назад» возвращает туда, откуда прыгнули, а не уводит с сайта */ if (!history.state?.spot) history.pushState({ depth: 0, spot: 1 }, ''); $('#' + id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }; if (layers.size) { layers.closeAll(); setTimeout(go, 120); } else go(); },
     /** Вопрос магазину. В ВК и MAX текст надо вставить самому, поэтому он остается на экране, а не гаснет в подсказке */
     ask(text, c = cfg.channels[0]) {
       openMessenger(c, cfg.contacts[c], text); if (!pasted(c)) return; app.sent = { text, c };   // дальше окно с текстом
@@ -51,7 +51,8 @@ export async function boot({ sections, addons }) {
       const id = el.dataset.id, f = store.get().favs, on = !f.includes(id); store.set({ favs: on ? [...f, id] : f.filter(x => x !== id) });
       $$(`.fav[data-id="${CSS.escape(id)}"]`).forEach(b => { b.setAttribute('aria-pressed', on); if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } });
     },
-    ask: el => app.ask(ctx.T.helloAsk, el.dataset.c), askQ: () => app.ask(app.st.q ? ctx.t('helloQ', { q: app.st.q }) : ctx.T.helloAsk), look: el => app.ask(ctx.t('helloLook', { name: el.dataset.n })),
+    ask: el => app.ask(ctx.T.helloAsk, el.dataset.c), askOwn: () => app.ask(ctx.T.helloOwn || ctx.T.helloAsk), askQ: () => app.ask(app.st.q ? ctx.t('helloQ', { q: app.st.q }) : ctx.T.helloAsk), look: el => app.ask(ctx.t('helloLook', { name: el.dataset.n })),
+    edit: () => app.onEdit?.(),
     finish: () => { app.onFinish?.(); app.onFinish = null; layers.size ? layers.closeAll() : app.closeForm?.(); },
     again: el => openMessenger(el.dataset.c, cfg.contacts[el.dataset.c], app.sent.text),
     copy: async el => { const ok = await copyText(app.sent.text), s = $('span', el); s.textContent = ok ? ctx.T.copied : ctx.T.copyFail; setTimeout(() => { if (el.isConnected) s.textContent = ctx.T.copy; }, 2200); }

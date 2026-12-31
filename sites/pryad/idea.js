@@ -80,7 +80,7 @@ export default {
   hero: (o, ctx) => { const { cfg, items, T } = ctx, s0 = cfg.shades[0]; return `<div class="hrs" id="hrs"><picture>${`<img class="hrp" id="hrp" src="fx/${s0.id}.webp" srcset="fx/${s0.id}-m.webp 640w, fx/${s0.id}.webp 900w" sizes="(max-width:899px) 40vw, 900px" alt="Длинные волосы, оттенок ${esc(s0.name.toLowerCase())}" width="1100" height="1650" fetchpriority="high">`}</picture><canvas id="hrc" aria-hidden="true"></canvas></div>
 <div class="hrt"><p class="kind">${esc(cfg.kind)}</p><h1>${esc(cfg.h1)}</h1><div class="hrw" role="group" aria-label="Оттенок">${cfg.shades.map((s, i) => `<button data-act="shade" data-i="${i}" aria-pressed="${!i}"><i style="--c:${s.dot || s.c}"></i><span>${esc(s.name)}</span></button>`).join('')}</div>
 <p class="hrl" id="hrl" role="status">${cfg.shades.map((s, i) => { const it = (items.find(x => x.id === s.it) || items[0]); return `<span${i ? ' hidden' : ''}><b>${esc(it.name)}</b> ${from(it, T)}</span>`; }).join('')}</p>
-<button class="btn" id="heroGo" data-act="shadeBook">Хочу такой цвет</button><p class="facts" id="hrf">${cfg.facts.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`; },
+<button class="btn" id="heroGo" data-act="shadeBook">Хочу такой цвет</button><p class="facts" id="hrf">${cfg.facts.map(x => `<span>${esc(`Цена за длину ${cfg.cut.stops[0].v.toLowerCase()}. ${s0.fact || x}`)}</span>`).join('')}</p></div>`; },
 
   /** Секция «длина»: волосы свисают из-под первого экрана, линия с ножницами отрезает лишнее, справа цены на эту длину */
   view: (ctx, o) => { const { cfg, items } = ctx, C = cfg.cut, s0 = cfg.shades[0], n = C.start, F = cfg.fields[C.field], list = C.items.map(id => items.find(i => i.id === id)).filter(i => i?.variants); if (!list.length) return ''; const v = (it, k) => it.variants.find(x => x[C.field] === C.stops[k].v) || it.variants[0];
@@ -92,11 +92,14 @@ export default {
     const $ = s => document.querySelector(s), box = $('#hrs'), im = $('#hrp'), S = app.cfg.shades; let cur = 0, job = null, own = false; if (!box) return;
     const still = () => { im.srcset = im.src = pic(S[cur].id); im.alt = `Длинные волосы, оттенок ${S[cur].name.toLowerCase()}`; };
     const main = strands({ box, cv: $('#hrc'), im, base: app.cfg.base, color: S[0].c, onQuit: still });
-    const say = i => { document.querySelectorAll('.hrw button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); [...$('#hrl').children].forEach((e, k) => { e.hidden = k !== i; }); /* пока сайт сам показывает оттенки, кнопка не прыгает */ if (own) $('#heroGo').textContent = `Хочу ${S[i].to} цвет`; $('#hrf').innerHTML = (S[i].fact ? [S[i].fact] : app.cfg.facts).map(x => `<span>${esc(x)}</span>`).join(''); $('#hero').style.setProperty('--hb', S[i].bg); };
+    /** Цена под кнопкой - за ту длину, которую человек выбрал ножницами. Пока не выбирал - за самую короткую */
+    const fact = i => { $('#hrf').innerHTML = `<span>${esc(`Цена за длину ${(this.long?.v || app.cfg.cut.stops[0].v).toLowerCase()}. ${S[i].fact || app.cfg.facts[0]}`)}</span>`; };
+    this.relong = () => { [...$('#hrl').children].forEach((e, k) => { const it = app.ctx.items.find(x => x.id === S[k].it), v = it?.variants?.find(x => x.len === this.long?.v); if (v) e.innerHTML = `<b>${esc(it.name)}</b> ${money(v.price)}`; }); fact(cur); };
+    const say = i => { document.querySelectorAll('.hrw button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); [...$('#hrl').children].forEach((e, k) => { e.hidden = k !== i; }); /* пока сайт сам показывает оттенки, кнопка не прыгает */ if (own) $('#heroGo').textContent = `Хочу ${S[i].to} цвет`; fact(i); $('#hero').style.setProperty('--hb', S[i].bg); };
     this.pick = i => { if (i === cur) { if (own) say(i); return; } cur = i; say(i); this.paint?.(S[i]); if (main?.live) main.paint(S[i].c); else still(); };
     this.cur = () => S[cur];
     const stop = () => { own = true; clearTimeout(job); job = null; }; addEventListener('pointerdown', stop, { once: true, passive: true, capture: true }); addEventListener('keydown', stop, { once: true });
-    const ends = () => main?.cut(innerWidth < 900 && innerWidth < innerHeight ? .915 : 0, 0, 0); ends(); addEventListener('resize', ends, { passive: true });   // на телефоне видны концы волос: пряди разной длины, а не ровный край
+    const ends = () => main?.cut(innerWidth < 900 && innerWidth < innerHeight ? 1 - .085 * Math.max(1, 1.18 * box.clientWidth / box.clientHeight) : 0, 0, 0); ends(); addEventListener('resize', ends, { passive: true });   // на телефоне видны концы волос: пряди разной длины, а не ровный край
     main?.start().then(() => { const show = n => { if (own) return; job = setTimeout(() => { if (own || scrollY > 200) return; this.pick(n % S.length); if (n < 2) show(n + 1); else job = setTimeout(() => this.pick(0), 3600); }, 3600); }; show(1); }, () => {});   // один раз показывает два оттенка и возвращается к первому
     this.scissors(app, $);
   },
@@ -113,7 +116,7 @@ export default {
     /** Режем: линия доезжает до отметки, все, что ниже, падает. Стало длиннее - волосы отрастают */
     const snip = (i, ms = 260) => { const b = Y[i], long = was; if (i !== at) word(i); const done = () => { h?.cut(b); if (long > b + .02) { h?.drop(b, Math.min(long, 1)); line.classList.remove('snip'); void line.offsetWidth; line.classList.add('snip'); } was = b; }; if (h?.live) go = { a: y, b, t: performance.now(), ms, ghost: long > b ? long : 0, end: done }; else { place(b); was = b; } };
     this.stop = i => { mine = true; go = null; snip(i, 420); wish(); };
-    const wish = () => app.wish({ [key]: C.stops[at].v }, `Цены на длину ${C.stops[at].v.toLowerCase()}`);
+    const wish = () => { this.long = C.stops[at]; this.relong?.(); app.wish({ [key]: C.stops[at].v }, `Цены на длину ${C.stops[at].v.toLowerCase()}`); };
     this.len = () => ({ [key]: C.stops[at].v });
     this.paint = s => { if (h?.live) h.paint(s.c); else { im.loading = 'eager'; im.srcset = im.src = pic(s.id); } };
     const near = v => Y.reduce((n, q, i) => Math.abs(q - v) < Math.abs(Y[n] - v) ? i : n, 0), pos = e => { const b = box.getBoundingClientRect(); return Math.min(.97, Math.max(.2, (e.clientY - b.top) / b.height)); };
@@ -126,9 +129,9 @@ export default {
       new IntersectionObserver((l, o) => { if (!l[0].isIntersecting) return; o.disconnect(); setTimeout(() => { if (mine) return; place(1); go = { a: 1, b: Y[C.start], t: performance.now(), ms: 1500, ghost: FULL, end: () => { h.cut(Y[C.start]); h.drop(Y[C.start], 1); was = Y[C.start]; line.classList.add('snip'); } }; }, 350); }, { threshold: .55 }).observe(box);
     }, () => {}); }, { rootMargin: '700px 0px' }).observe(box);
   },
-  acts(app) { return {
-    shade: el => this.pick(+el.dataset.i), stop: el => this.stop(+el.dataset.i),
+  acts(app) { /* выбранный цвет идет в запись с любой кнопки, лишь бы услуга была про цвет */ const tag = () => app.tagFor?.(app.ctx.items.filter(i => [].concat(i.section).includes('color')).map(i => i.id), `Цвет с сайта: ${(this.cur?.() || app.cfg.shades[0]).name.toLowerCase()}`); return {
+    shade: el => { this.pick(+el.dataset.i); tag(); }, stop: el => this.stop(+el.dataset.i),
     cutBook: el => { app.addService(app.cat.get(el.dataset.id) || app.ctx.items.find(i => i.id === el.dataset.id), this.len?.() || {}); },
-    shadeBook: () => { const s = this.cur?.() || app.cfg.shades[0]; app.addService(app.cat.get(s.it) || app.cat.items[0], {}, `Цвет: ${s.name.toLowerCase()}, выбрали на сайте`); }
+    shadeBook: () => { const s = this.cur?.() || app.cfg.shades[0]; tag(); app.addService(app.cat.get(s.it) || app.cat.items[0], this.long ? this.len() : {}); }
   }; }
 };

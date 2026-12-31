@@ -20,17 +20,18 @@ export const view = (ctx, o) => `<section class="ask1" id="${o.id || 'inquiry'}"
 export const dialogs = ctx => dialog('inquire', 'side', ctx.T.askTitle);
 export function acts(app) {
   const { ctx, cfg } = app, q = cfg.inquiry || {}, kinds = q.kinds || [{ id: 'ask', label: ctx.T.askTitle, text: 'Хочу оставить заявку' }], own = (q.fields || []).map(f => f.name);
-  const text = (d, it) => inquiryText({ kind: kinds.find(k => k.id === d.kind) || kinds[0], items: it ? [it] : [], brief: i => brief(i, cfg.fields), extra: (q.fields || []).map(f => [f.label, d[f.name]]), data: d, when: d.when });
+  /** Что показал первый экран вместе с ответом: работа и цена. Уходит в сообщение, пока сам ответ не стерли */
+  const seen = d => { const l = app.toldLine; return l && String(d[l.k] || '').startsWith(l.x) ? l.line : ''; };
+  const text = (d, it) => inquiryText({ kind: kinds.find(k => k.id === d.kind) || kinds[0], items: it ? [it] : [], brief: i => brief(i, cfg.fields), extra: (q.fields || []).map(f => [f.label, d[f.name]]), note: it ? '' : seen(d), data: d, when: d.when });
   /** Свои вопросы ниши и имя переносятся между формами */
   const keep = f => { for (const [k, v] of Object.entries(app.said)) if (f.elements[k] && !f.elements[k].value) f.elements[k].value = v; f.addEventListener('input', e => { if ([...own, 'name', 'phone', 'when'].includes(e.target.name)) app.said[e.target.name] = e.target.value; }); };
   /** Сайт вписывает ответ за человека. Что человек написал сам, не стираем: дописываем рядом. Прошлую подсказку сайта меняем на новую */
   const told = {};
-  app.tell = v => { const f = $('#ask'); for (const [k, x] of Object.entries(v)) { const e = f?.elements?.[k], was = (e?.value ?? app.said[k] ?? '').trim(), mine = told[k] && was.startsWith(told[k]) ? was.slice(told[k].length).replace(/^[.,\s]+/, '') : was, next = !mine || mine === x ? x : `${x}. ${mine}`; told[k] = x; app.said[k] = next; if (e) e.value = next; } };
+  app.tell = (v, line) => { app.toldLine = line ? { k: Object.keys(v)[0], x: Object.values(v)[0], line } : null; const f = $('#ask'); for (const [k, x] of Object.entries(v)) { const e = f?.elements?.[k], was = (e?.value ?? app.said[k] ?? '').trim(), mine = told[k] && was.startsWith(told[k]) ? was.slice(told[k].length).replace(/^[.,\s]+/, '') : was, next = !mine || mine === x ? x : `${x}. ${mine}`; told[k] = x; app.said[k] = next; if (e) e.value = next; } };
   app.openInquiry = (it, name, price) => {
-    const d = $('#inquire'); d.innerHTML = head(kinds.length > 1 ? ctx.T.askTitle : kinds[0].label, ctx) + `<p class="about1">${esc(name || it.name)}</p><form class="frm">${body(ctx, 'i', it)}</form>`; keep($('form', d));
-    bindForm($('form', d), (data, c) => { const s = app.send(text(data, { ...it, name: name || it.name, price: price ?? it.price }), c); morph(() => { d.innerHTML = head(ctx.T.sentForm, ctx) + sentView(s, ctx); d.scrollTop = 0; }); }); layers.open(d);
+    const d = $('#inquire'), put = () => { d.innerHTML = head(kinds.length > 1 ? ctx.T.askTitle : kinds[0].label, ctx) + `<p class="about1">${esc(name || it.name)}</p><form class="frm">${body(ctx, 'i', it)}</form>`; keep($('form', d)); bindForm($('form', d), (data, c) => { const s = app.send(text(data, { ...it, name: name || it.name, price: price ?? it.price }), c); morph(() => { d.innerHTML = head(ctx.T.sentForm, ctx) + sentView({ ...s, edit: true }, ctx); d.scrollTop = 0; }); app.onEdit = put; }); d.scrollTop = 0; }; put(); layers.open(d);
   };
-  app.bindAsk = () => { const f = $('#ask'); if (!f) return; keep(f); bindForm(f, (data, c) => { const s = app.send(text(data), c), html = f.innerHTML; f.innerHTML = sentView({ ...s, title: ctx.T.sentForm }, ctx); f.scrollIntoView({ block: 'start', behavior: 'instant' }); app.closeForm = () => { f.innerHTML = `<p class="small again">${esc(ctx.T.askAgain)}</p>${html}`; f.scrollIntoView({ block: 'start', behavior: 'instant' }); }; }); };
+  app.bindAsk = () => { const f = $('#ask'); if (!f) return; keep(f); bindForm(f, (data, c) => { const s = app.send(text(data), c), html = f.innerHTML; f.innerHTML = sentView({ ...s, title: ctx.T.sentForm, edit: true }, ctx); app.onEdit = () => { f.innerHTML = html; for (const [k, v] of Object.entries(data)) if (f.elements[k]) f.elements[k].value = v; f.scrollIntoView({ block: 'start', behavior: 'instant' }); }; f.scrollIntoView({ block: 'start', behavior: 'instant' }); app.closeForm = () => { f.innerHTML = `<p class="small again">${esc(ctx.T.askAgain)}</p>${html}`; f.scrollIntoView({ block: 'start', behavior: 'instant' }); }; }); };
   return {};
 }
 export const init = app => app.bindAsk();

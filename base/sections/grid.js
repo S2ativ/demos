@@ -37,9 +37,9 @@ function fill(n, big, ctx, o) {
   return Object.values(f).some(Boolean) ? tile(ctx, f) : '';
 }
 function tile(ctx, f, x) { const c = ctx.cfg.channels[0], T = { ...ctx.T, ...x };
-  return `<li class="fill ${Object.entries(f).filter(([, v]) => !v).map(([k]) => 'z-' + k).join(' ')}" style="${Object.entries(f).map(([k, v]) => `--${k}:${v || 1}`).join(';')}"><h3>${esc(T.fillTitle)}</h3><p>${esc(T.fillText)}</p><button class="btn" data-act="ask" data-c="${c}">${esc(T.fillGo)}</button></li>`;
+  return `<li class="fill ${Object.entries(f).filter(([, v]) => !v).map(([k]) => 'z-' + k).join(' ')}" style="${Object.entries(f).map(([k, v]) => `--${k}:${v || 1}`).join(';')}"><h3>${esc(T.fillTitle)}</h3><p>${esc(T.fillText)}</p><button class="btn" data-act="askOwn" data-c="${c}">${esc(T.fillGo)}</button></li>`;
 }
-const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p><button class="btn" data-act="reset">${ctx.t('showAll', { n: ctx.items.length })}</button><button class="lnk" data-act="askQ">${esc(ctx.T.nothingAsk)}</button></div>`;
+const nothing = ctx => `<div class="none"><h3>${ctx.q ? esc(ctx.t('nothingFor', { q: ctx.q })) : esc(ctx.T.nothing)}</h3><p>${esc(ctx.q ? ctx.T.nothingHintQ : ctx.T.nothingHint)}</p>${ctx.q ? `<button class="btn" data-act="askQ">${esc(ctx.T.nothingAsk)}</button><button class="lnk" data-act="reset">` : '<button class="btn" data-act="reset">'}${ctx.t('showAll', { n: ctx.items.length })}</button></div>`;
 /** plain: обычная сетка вместо полок, когда ищут или фильтруют */
 export function list(items, ctx, o, shown = STEP, plain) {
   if (!items.length) return nothing(ctx);

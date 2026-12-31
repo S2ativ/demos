@@ -23,7 +23,7 @@ main h2{font-size:var(--t7)}s{color:var(--mute);text-decoration-thickness:1px;fo
 .chips button,.cs button,.cs label span{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 15px;box-shadow:inset 0 0 0 1.5px var(--edge,#b9bec2);font-weight:550;white-space:nowrap;border-radius:var(--rb);transition:background-color .15s}
 .chips [aria-pressed=true],.chips .on,.cs [aria-pressed=true],.cs input:checked+span{background:var(--btn,var(--ink));color:var(--btn-ink,var(--bg));box-shadow:none}.cs button:disabled{opacity:.35}
 input::placeholder,textarea::placeholder{color:#666b70;opacity:1}
-#toast{position:fixed;left:50%;bottom:92px;z-index:50;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:13px 20px;font-weight:600;pointer-events:none;border-radius:var(--rb);max-width:calc(100vw - 32px)}#toast.on{animation:toast 2.6s var(--ease)}@keyframes toast{0%{opacity:0;transform:translate(-50%,30px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+#toast{position:fixed;left:50%;bottom:92px;z-index:50;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:13px 20px;font-weight:600;pointer-events:none;border-radius:var(--rb);max-width:calc(100vw - 32px)}#toast.on{animation:toast 2.6s var(--ease)}#toast.acts{width:max-content;border-radius:min(var(--rb),22px)}#toast.acts.on{animation-duration:6s;pointer-events:auto}#toast button{margin:-8px -8px -8px 14px;min-height:44px;padding:0 8px;color:inherit;font-weight:750;text-decoration:underline;text-underline-offset:4px}@keyframes toast{0%{opacity:0;transform:translate(-50%,30px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
 /* слои */
 dialog[open]{display:block}.side,.wide,.item{width:100%;height:100%;height:100dvh;background:var(--bg);overflow:auto}
 .sh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:8px 6px 8px var(--g)}.sh h2{font-size:var(--t5)}.sh button,.x{width:52px;height:52px;display:grid;place-items:center}
@@ -37,3 +37,6 @@ dialog[open]{display:block}.side,.wide,.item{width:100%;height:100%;height:100dv
 ::view-transition-group(shot){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}::view-transition-old(shot),::view-transition-new(shot){height:100%;object-fit:cover;animation-duration:.42s}::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}.vt-list::view-transition-old(root),.vt-list::view-transition-new(root){animation-duration:.18s}
 @media (hover:hover){.btn:hover{background:var(--btn-hover,#3a4046)}.btn.line:hover{background:var(--ink);color:var(--bg)}}
 @media (min-width:900px){.side{width:500px;margin-left:auto;--g:28px}.side[open]{animation-name:sideD}@keyframes sideD{from{transform:translate3d(100%,0,0)}}#toast{bottom:40px}}
+
+.sfin{display:flex;flex-wrap:wrap;gap:4px 28px}#ask,.book{scroll-margin-top:84px}
+.sh button{flex:none}.sh h2{min-width:0}

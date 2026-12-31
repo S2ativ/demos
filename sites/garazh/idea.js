@@ -44,8 +44,10 @@ export default {
     const step = now => { const a = Math.min(1, (now - t) / (long || 1)); pos = from + (goal - from) * (a < .5 ? 4 * a ** 3 : 1 - (-2 * a + 2) ** 3 / 2); if (a >= 1) pos = goal; const on = pos >= N && goal === N; glow += ((on ? 1 : 0) - glow) * .14; if (Math.abs(glow - (on ? 1 : 0)) < .01) glow = on ? 1 : 0; const T = aim(), e = calm ? 1 : .11; let far = 0; for (const k in T) { V[k] += (T[k] - V[k]) * e; far = Math.max(far, Math.abs(T[k] - V[k])); } if (far < .0008) Object.assign(V, T); paint(); raf = a < 1 || (glow > 0 && glow < 1) || far >= .0008 ? requestAnimationFrame(step) : 0; };
     const run = (to, ms) => { goal = to; from = pos; t = performance.now(); long = calm ? 1 : ms; if (!raf) raf = requestAnimationFrame(step); };
     /** Что выбрали: признак, деталь, текст. Если колесо еще собрано, сначала разбираем */
-    this.pick = i => { mine = said = true; sel = i; document.querySelectorAll('.whb button').forEach((b, n) => { b.setAttribute('aria-pressed', n === i); if (n === i) { const r = b.parentElement; r.scrollTo?.({ left: b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' }); } }); [...$('#whi').children].forEach((e, n) => { e.classList.toggle('no', n !== i); e.inert = n !== i; }); glow = pos >= N ? .25 : 0; run(N, pos >= N ? 1 : 900); };
+    this.pick = i => { mine = said = true; sel = i; this.tell(); document.querySelectorAll('.whb button').forEach((b, n) => { b.setAttribute('aria-pressed', n === i); if (n === i) { const r = b.parentElement; r.scrollTo?.({ left: b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' }); } }); [...$('#whi').children].forEach((e, n) => { e.classList.toggle('no', n !== i); e.inert = n !== i; }); glow = pos >= N ? .25 : 0; run(N, pos >= N ? 1 : 900); };
     this.cur = () => S[sel]; this.said = () => said;
+    /** Признак сразу стоит в заявке, с какой бы кнопки ее ни открыли. Выбрали другой - меняется */
+    this.tell = () => { const s = S[sel], it = app.ctx.items.find(x => x.id === s.item); app.tell({ what: s.label }, it && app.ctx.t('seenAt', { name: it.name.toLowerCase(), sum: priceOf(it, app.ctx.T) })); };
     /** Крупный последний кадр догружаем в конце: вблизи деталь остается резкой */
     const sharp = () => load(0, 'fx/big.webp').then(i => { if (!i) return; F[N] = i; C.grey = null; L.length = 0; if (!raf) paint(); });
     const ready = Promise.all([frame(N), frame(0), ...S.map(s => load(0, `fx/mask-${s.part}.webp`).then(m => { M[s.part] = m; }))]);
@@ -66,6 +68,6 @@ export default {
   },
   acts(app) { return {
     sign: el => this.pick(+el.dataset.i),
-    signGo: () => { const s = this.cur?.() || app.cfg.signs[0]; if (this.said?.()) app.tell({ what: s.label }); app.goTo('inquiry'); }
+    signGo: () => { this.tell?.(); app.goTo('inquiry'); }   // нажал под подсвеченным признаком - значит, про него
   }; }
 };

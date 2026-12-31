@@ -143,5 +143,5 @@ test('корзина: одна позиция - один вариант, над�
   let st = { cart: [] }; const store = { get: () => st, set: p => { st = { ...st, ...p }; } }, F = { weight: { label: 'Вес', kind: 'one', option: true } }, it = { id: 'a', name: 'А', price: 1, fields: {}, variants: [{ weight: '1 кг', price: 100 }, { weight: '2 кг', price: 200 }] };
   const cart = createCart({ store, catalog: () => new Map([['a', it]]), fields: F, single: true });
   assert.equal(cart.add('a', { weight: '2 кг' }), true); assert.equal(cart.add('a', { weight: '1 кг' }), 'swap'); assert.equal(cart.lines().length, 1); assert.equal(cart.lines()[0].price, 100);
-  assert.equal(rules.short('Мише 7 лет', { dataset: { max: 30 } }), ''); assert.match(rules.short('Ж'.repeat(31), { dataset: { max: 30 } }), /30 букв, а здесь 31/);
+  assert.equal(rules.short('Мише 7 лет', { dataset: { max: 30 } }), ''); assert.match(rules.short('Ж'.repeat(31), { dataset: { max: 30 } }), /30 знаков с пробелами, а здесь 31/);
 });

@@ -56,10 +56,13 @@ export function acts(app) {
     const it = cur, d = $('#item'), y = d.scrollTop, gx = $('#gal')?.scrollLeft, s = ctx.scene, ok = s?.match && new Set(app.cat.query({ filters: s.match }).items), fits = !!ok && ok.has(it);
     const near = mates(it, similar(it, app.cat.items, cfg.fields), cfg);
     d.innerHTML = render(it, ctx, { sel, r: resolve(it, cfg.fields, sel), inCart: app.cart.has(it.id, sel), like: (fits ? near.filter(x => ok.has(x)) : near).slice(0, 4), fits });
+    const L = cfg.lineField, w = L && app.lineWords?.(it), max = L && (it[L.name] || L.tight); if (w) $('#hint').insertAdjacentHTML('afterend', `<p class="hint mark1">${esc(ctx.t(w.length > max ? 'lineLong' : 'lineMark', { text: w, n: max }))}</p>`);
     fit(keep); d.classList.toggle('slim', !!cfg.bare && !it.photos?.length); if (keep) { d.scrollTop = y; if ($('#gal')) $('#gal').scrollLeft = gx; } else { d.scrollTop = 0; ix = 0; }
     gal = $('#gal') && gallery($('#gal'), (i, n) => { ix = i; if ($('#galN')) $('#galN').textContent = `${i + 1}/${n}`; });
   }
   const card = () => $$('#list .card').find(c => c.dataset.id === String(cur?.id))?.querySelector('.shot img'), name = (e, v) => { if (e) e.style.viewTransitionName = v; };
+  // Фото уехало вверх - под крестиком появляется полоска фона, и он не ложится на кнопки и слова
+  const box = $('#item'); if (box && !ctx.page) box.addEventListener('scroll', () => box.classList.toggle('deep', box.scrollTop > ($('.gal', box)?.offsetHeight || 0) - 60), { passive: true });
   addEventListener('resize', () => { if (cur && (ctx.page || $('#item').open)) fit(); });
   app.showPage = () => { cur = app.cat.get(ctx.page) || ctx.items.find(i => String(i.id) === ctx.page); sel = preselect(cur, cfg.fields, ctx.want?.values); draw(); };
   app.openItem = (id, from) => {
@@ -73,13 +76,13 @@ export function acts(app) {
   };
   const chosen = () => cur.name + (Object.values(sel).length ? ', ' + Object.values(sel).join(', ') : '');
   /** Не выбран вариант: подсказка, легкая тряска и фокус на нужный выбор */
-  const need = keys => { const f = cfg.fields[keys[0]], o = $('#opt-' + keys[0]), h = $('#hint'); h.textContent = ctx.t('choose', { field: f.label.toLowerCase() }); h.classList.add('warn'); o?.classList.remove('shake'); void o?.offsetWidth; o?.classList.add('shake'); o?.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); o?.querySelector('button:not(.out)')?.focus({ preventScroll: true }); };
+  const need = keys => { const f = cfg.fields[keys[0]], o = $('#opt-' + keys[0]), h = $('#hint'); h.textContent = f.ask || ctx.t('choose', { field: f.label.toLowerCase() }); h.classList.add('warn'); o?.classList.remove('shake'); void o?.offsetWidth; o?.classList.add('shake'); o?.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); o?.querySelector('button:not(.out)')?.focus({ preventScroll: true }); };
   const ready = () => { const r = resolve(cur, cfg.fields, sel); if (r.missing.length) need(r.missing); return !r.missing.length; };
   return {
     open: el => app.openItem(el.dataset.id, el), swap: el => app.openItem(el.dataset.id),
     pick: el => { sel = { ...sel, [el.dataset.k]: el.dataset.v }; draw(true); $(`#opt-${el.dataset.k} [aria-pressed="true"]`)?.focus({ preventScroll: true }); },
     add: async () => {
-      if (!ready()) return; const put = app.cart.add(cur.id, sel); if (!put) return toast(T.noMore); if (put === 'swap') toast(T.swapped);
+      if (!ready()) return; const put = app.cart.add(cur.id, sel); if (!put) return toast(T.noMore); app.placeWords?.(); if (put === 'swap') toast(T.swapped);
       draw(true); const g = $$('#gal img'), b = $('#item .buy .btn'), img = g[ix] || g[0];
       b.focus({ preventScroll: true }); await fly(innerWidth < 900 ? img : g[0], b);
     },
